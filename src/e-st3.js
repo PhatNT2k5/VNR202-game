@@ -13,7 +13,7 @@ const ST3={fxN:650,
  build(c){const s=this,p=c.m.geometry.attributes.position,col=c.m.geometry.attributes.color;for(let i=0;i<p.count;i++){const X=p.getX(i),w=c.wc-p.getZ(i),y=s.h3(X,w);p.setY(i,y);const b=s.bioAt(w),a=Math.abs(X-cx3(w)),n=fbm(X*.06,w*.06,3),T=TCOL[b];
    const k=_c.set(T[n>.5?1:0]);if(b==='caonguyen'&&n>.58)k.set(0x4a6a2a);if(a<9.5)k.lerp(_c2.set(SHC[b]),.6);if(y<-.25)k.set(0xb0a070);if(y>10)k.lerp(_c2.set(0x2a4420),.5);k.convertSRGBToLinear();col.setXYZ(i,k.r,k.g,k.b)}
   p.needsUpdate=col.needsUpdate=true;c.m.geometry.computeVertexNormals();c.m.geometry.computeBoundingSphere()},
- init(){const s=this;G.si=2;Object.assign(s,{L:3000,d:0,base:30,boost:0,slow:0,shield:0,inv:0,lane:1,x:0,obs:[],sh:[],es:[],items:[],spT:2.5,itT:5,rl:0,t:0,done:false,recoil:0,bio:'rung',pend:[]});aimLayer();
+ init(){const s=this;G.si=2;Object.assign(s,{L:3000,d:0,base:30,boost:0,slow:0,shield:0,inv:0,lane:1,x:0,vx:0,yo:0,roll:0,cx:0,obs:[],sh:[],es:[],items:[],spT:2.5,itT:5,rl:0,t:0,done:false,recoil:0,bio:'rung',pend:[]});aimLayer();
  s.st=QB[3].map((x,i)=>({name:x[0],date:x[1],q:pick(x.slice(2)),at:(i+1)/6*s.L,sign:null,asked:false}));
  s.bioAt=w=>BIO[clamp(Math.floor(w/(s.L/6)),0,5)];s.off=w=>cx3(w)-cx3(s.d);
  scene.fog=new THREE.Fog(0xbcd2e2,110,520);
@@ -56,8 +56,8 @@ const ST3={fxN:650,
  s.M={vm:VM({roughness:1}),vmf:VMF(),decal:new THREE.MeshStandardMaterial({map:TX.crater,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}),shell:new THREE.MeshBasicMaterial({color:0xffe9a0}),eshell:new THREE.MeshBasicMaterial({color:0xff7050}),red:new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false})};
  s.etM=makeEnemyTank();
  setHud({name:'Chặng 3 · Tiến về Sài Gòn',sub:'Tiếp theo: '+s.st[0].name,date:'1-1975',stat:'Bình thường',statL:'Tốc độ',prog:0});pad('lrf');
- intro('CHẶNG 3 · 1 – 4/1975','Tiến về Sài Gòn',`<p>Hiệp định Paris đã buộc Mỹ rút quân, nhưng chính quyền Sài Gòn phá hoại hiệp định. Bộ Chính trị quyết tâm giải phóng hoàn toàn miền Nam.</p><p>Lái xe tăng <b>390</b> qua rừng Phước Long, cao nguyên đất đỏ Buôn Ma Thuột, đồng bằng và Kỳ Đài Huế, bờ biển Đà Nẵng tới cửa ngõ Sài Gòn. ◀ ▶ hoặc A / D để đổi làn, <b>Space</b> hoặc nút <b>BẮN</b> để phá vật cản. <b>Pháo thủ:</b> xe tăng địch hiện kèm <b>vòng ngắm co lại</b>, khi vòng chuyển xanh thì bấm Space hoặc chạm thẳng vào xe địch để bắn trúng (+100). Hố bom không phá được, phải tránh.</p><p><b>Canh nhịp:</b> tới mỗi thành phố, bấm đúng lúc kim vào vùng xanh để húc cổng, cắm cờ giải phóng. Sau đó trả lời câu hỏi, đúng thì được <b>“thần tốc”</b>.</p>`)},
- key(c){if(c==='Space')this.fire();if(c==='ArrowLeft'||c==='KeyA')this.lane=Math.max(0,this.lane-1);if(c==='ArrowRight'||c==='KeyD')this.lane=Math.min(2,this.lane+1)},point(e){const s=this;const o=s.obs.find(o=>o.type==='etank'&&!o.fired&&!o.dead&&o.el&&o.scr&&Math.hypot(o.scr[0]-e.clientX,o.scr[1]-e.clientY)<95);if(o)return s.aimShot(o,o.aim.t>=AIM1);this.fire()},
+ intro('CHẶNG 3 · 1 – 4/1975','Tiến về Sài Gòn',`<p>Hiệp định Paris đã buộc Mỹ rút quân, nhưng chính quyền Sài Gòn phá hoại hiệp định. Bộ Chính trị quyết tâm giải phóng hoàn toàn miền Nam.</p><p>Lái xe tăng <b>390</b> qua rừng Phước Long, cao nguyên đất đỏ Buôn Ma Thuột, đồng bằng và Kỳ Đài Huế, bờ biển Đà Nẵng tới cửa ngõ Sài Gòn. ◀ ▶ hoặc A / D để đổi làn, <b>Space</b> hoặc nút <b>BẮN</b> để phá vật cản. <b>Pháo thủ:</b> xe tăng địch hiện kèm <b>vòng ngắm co lại</b>, khi vòng chuyển xanh thì bấm Space hoặc chạm thẳng vào xe địch để bắn trúng (+100). Hố bom không phá được, phải tránh.</p><p>Tới mỗi thành phố, trả lời câu hỏi, đúng thì được <b>“thần tốc”</b>.</p>`)},
+ key(c){if(c==='Space')this.fire();const l0=this.lane;if(c==='ArrowLeft'||c==='KeyA')this.lane=Math.max(0,this.lane-1);if(c==='ArrowRight'||c==='KeyD')this.lane=Math.min(2,this.lane+1);if(this.lane!==l0)sfx('clank',.45)},point(e){const s=this;const o=s.obs.find(o=>o.type==='etank'&&!o.fired&&!o.dead&&o.el&&o.scr&&Math.hypot(o.scr[0]-e.clientX,o.scr[1]-e.clientY)<95);if(o)return s.aimShot(o,o.aim.t>=AIM1);this.fire()},
  aimShot(o,perfect){const s=this;if(s.rl>0||s.done)return;s.rl=.45;s.recoil=.45;o.dead=true;const u=s.tk.userData,p=new V3();
   const tp=o.m.position.clone();tp.y+=1.4;u.tur.rotation.y=Math.atan2(-(tp.x-s.x),-tp.z)-s.tk.rotation.y;u.tur.updateMatrixWorld&&u.tur.updateMatrixWorld(true);u.muz.getWorldPosition(p);
   fx.flash(p,6,40,.25,0xffd080);for(let i=0;i<8;i++)fx.spawn(p,{v:new V3(rnd(-3,3),rnd(-1,2),rnd(-14,-6)),life:rnd(.1,.25),s0:1.4,s1:2.6,c0:0xfff0b0,c1:0xff6010,add:true});
@@ -89,7 +89,11 @@ const ST3={fxN:650,
   for(const it of s.apc.it){const z=s.d-it.w;if(it.s>0&&z>-160&&z<20&&Math.random()<.08)fx.spawn(new V3(it.x+s.off(it.w),2,z),{v:new V3(rnd(-.4,.4),rnd(2,4),0),life:rnd(3,5),s0:1.5,s1:6,c0:0x2e2a26,a:.55,smoke:true});if(it.s>0&&z>-80&&z<10&&Math.random()<.1)fx.spawn(new V3(it.x+s.off(it.w)+rnd(-.8,.8),1.2,z+rnd(-1,1)),{v:new V3(0,rnd(1,2),0),life:.7,s0:.8,s1:.3,c0:0xffa040,c1:0xff3000,add:true})}
   s.deco.forEach(d=>d.upd(s.d,s.off));
   for(const l of s.lm){const z=s.d-l.w;l.g.visible=z<120&&z>-700;l.g.position.set(l.x+s.off(l.w),Math.min(0,s.h3(cx3(l.w)+l.x,l.w)),z);if(l.fl&&l.g.visible)l.fl.userData.wave(s.t)}
-  const tx=LANES3[s.lane];s.x+=(tx-s.x)*Math.min(1,dt*6);const u=s.tk.userData;s.tk.position.set(s.x,Math.sin(s.t*14)*.02,0);s.tk.rotation.y=hd+(tx-s.x)*.06;
+  // đổi làn có quán tính: lò xo giảm chấn kéo xe sang làn mới, thân xe bẻ lái theo hướng chạy, nghiêng ra ngoài khi ôm cua, tháp pháo trễ nhịp rồi về giữa
+  const tx=LANES3[s.lane],ax=58*(tx-s.x)-12.5*s.vx;s.vx+=ax*dt;s.x+=s.vx*dt;const u=s.tk.userData;
+  const yo=-Math.atan2(s.vx,Math.max(10,v))*1.6;s.yo+=(yo-s.yo)*Math.min(1,dt*10);s.roll+=(clamp(ax*.0005,-.055,.055)-s.roll)*Math.min(1,dt*8);
+  const sq=Math.min(.07,Math.abs(s.vx)*.012);s.tk.position.set(s.x,Math.sin(s.t*14)*.02-sq*.5,0);s.tk.rotation.set(Math.sin(s.t*7.3)*.006-sq*.25,hd+s.yo,s.roll);
+  if(Math.abs(s.vx)>2.2&&Math.random()<.75){const sd=Math.sign(s.vx);for(const z of[-2.4,2.2])fx.spawn(new V3(s.x-sd*1.6,.25,z),{v:new V3(-sd*rnd(2,5),rnd(.8,2.2),rnd(0,2)),life:rnd(.6,1.1),s0:.6,s1:2.2,c0:s.bio==="caonguyen"?0xa86a48:0xb09a7a,a:.3,smoke:true})}
   u.roll(s.d);u.tick(s.t);s.recoil=Math.max(0,s.recoil-dt*1.6);u.gun.position.z=-1.2+s.recoil;s.tk.visible=s.inv>0&&s.shield<=0?Math.floor(s.t*12)%2===0:true;
   s.shieldM.visible=s.shield>0;if(s.shield>0)s.shieldM.material.opacity=.12+.08*Math.sin(s.t*8);
   if(Math.random()<.6)for(const sx of[-1.3,1.3])fx.spawn(new V3(s.x+sx,.3,3.2),{v:new V3(rnd(-1,1),rnd(.5,1.5),2),life:1.4,s0:.8,s1:3.2,c0:s.bio==='caonguyen'?0xa86a48:0xb09a7a,a:.4,smoke:true});
@@ -105,7 +109,7 @@ const ST3={fxN:650,
    if(z>-3.8&&z<3&&!o.hit){if(Math.abs(s.x-LANES3[o.ln])<1.7){o.hit=true;
      if(o.type==='crater'){s.hit(20,'Sa xuống hố bom!');dust(new V3(s.x,.5,-1),1.4,0x8a7458)}else{boom(new V3(o.m.position.x,1,z),1.4,null,{ground:true});s.hit(40,o.type==='etank'?'Đâm vào xe tăng địch!':'Va phải vật cản!');rm(o.m);if(o.ring)rm(o.ring);if(o.el)o.el.remove();s.obs.splice(i,1);continue}}}
    if(z>25){rm(o.m);if(o.ring)rm(o.ring);if(o.el)o.el.remove();s.obs.splice(i,1)}}
-  s.tk.userData.tur.rotation.y*=Math.max(0,1-dt*2.5);
+  {const tu=s.tk.userData.tur;tu.rotation.y+=(-s.yo*.75-tu.rotation.y)*Math.min(1,dt*2.5)}
   for(let i=s.pend.length-1;i>=0;i--){const q=s.pend[i];q.t-=dt;if(q.t>0)continue;s.pend.splice(i,1);const o=q.o,k=s.obs.indexOf(o);if(k<0)continue;
    boom(new V3(o.m.position.x,1.2,o.m.position.z),2.2,.8,{ground:true});const pts=q.perfect?100:50;addScore(pts);toast(q.perfect?'CHÍNH XÁC! Diệt xe tăng địch +100':'Diệt xe tăng địch +50',q.perfect?'#ffd27a':'#fff');
    rm(o.m);if(o.ring)rm(o.ring);if(o.el)o.el.remove();s.obs.splice(k,1)}
@@ -119,13 +123,13 @@ const ST3={fxN:650,
    if(Math.abs(z)<2.6&&Math.abs(s.x-LANES3[it.ln])<1.7){sfx('pick');if(it.type==='shield'){s.shield=8;toast('Khiên bảo vệ 8 giây','#8cf0a0')}else{s.boost=5;toast('Thần tốc!','#ffd27a');addScore(15)}rm(it.m);s.items.splice(i,1);continue}
    if(z>25){rm(it.m);s.items.splice(i,1)}}
   let cur=null;for(const st of s.st){if(st.sign===null&&st.at-s.d<300)st.sign=s.sign(st);if(st.sign){const z=s.d-st.at+2;st.sign.position.set(8.5+s.off(st.at),0,z);st.sign.rotation.y=-.35-Math.atan(dcx3(st.at));st.sign.children.forEach(c=>c.userData.wave&&c.userData.wave(s.t));if(z>40){rm(st.sign);st.sign=false}}
-   if(!st.asked&&s.d>=st.at){st.asked=true;rhythm(st,()=>ask(st.q,'TRẠM '+st.name.toUpperCase(),ok=>{if(ok){s.boost=6;toast('THẦN TỐC! Tăng tốc','#ffd27a')}else{s.slow=3;toast('Chậm lại…','#ffb0a0')}}))}
+   if(!st.asked&&s.d>=st.at){st.asked=true;ask(st.q,'TRẠM '+st.name.toUpperCase(),ok=>{if(ok){s.boost=6;toast('THẦN TỐC! Tăng tốc','#ffd27a')}else{s.slow=3;toast('Chậm lại…','#ffb0a0')}})}
    if(st.asked)cur=st}
   const nx=s.st.find(st=>!st.asked);
   setHud({prog:s.d/s.L,date:cur?cur.date:'1-1975',sub:(nx?'Tiếp theo: '+nx.name:'Tiến vào Dinh Độc Lập')+(s.shield>0?' · Khiên '+Math.ceil(s.shield)+' s':''),stat:s.boost>0?'Thần tốc':s.slow>0?'Chậm':'Bình thường'});
   if(!s.done&&s.d>=s.L){s.done=true;pad(null);openCard(`<div class="tag">26 – 30/4/1975 · CHIẾN DỊCH HỒ CHÍ MINH</div><h2>Tiến vào trung tâm Sài Gòn</h2><p>Sau 4 ngày đêm tiến công, các cánh quân tiến vào nội đô. Mục tiêu cuối cùng: <b>Dinh Độc Lập</b>.</p><div class="row"><button id="cN">Xem trận cuối</button></div>`);$('#cN').onclick=()=>{closeCard();go(END)}}
   const fw=new V3(-Math.sin(hd),0,-Math.cos(hd)),rt=new V3(Math.cos(hd),0,-Math.sin(hd));
-  cam.position.set(s.x,5.4,0).addScaledVector(fw,-12.5).addScaledVector(rt,1.6);cam.lookAt(s.off(s.d+18)+s.x*.6,1.6,-18);sunFollow(s.x,0,-10)}
+  s.cx+=(s.x-s.cx)*Math.min(1,dt*3.2);cam.position.set(s.cx,5.4,0).addScaledVector(fw,-12.5).addScaledVector(rt,1.6);cam.lookAt(s.off(s.d+18)+s.cx*.6+(s.x-s.cx)*.5,1.6,-18);sunFollow(s.x,0,-10)}
 };
 
 /* ---- pháo thủ: vòng ngắm co lại quanh xe tăng địch (vẽ bằng DOM, chiếu từ 3D ra màn hình) ---- */
@@ -136,19 +140,3 @@ const _ap=new V3();
 function aimUpd(o){const e=o.el;_ap.copy(o.m.position);_ap.y+=1.5;_ap.project(cam);const W=innerWidth,H=innerHeight,x=(_ap.x+1)/2*W,y=(1-_ap.y)/2*H;o.scr=[x,y];
  const t=o.aim.t,r=t<AIM1?150-110*(t/AIM1):40,on=_ap.z<1&&x>-50&&x<W+50;e.style.display=on?'':'none';e.style.transform=`translate(${x}px,${y}px)`;e.style.setProperty('--r',r+'px');
  e.classList.toggle('go',t>=AIM1);e.querySelector('b').textContent=t>=AIM1?'BẮN!':''}
-/* ---- canh nhịp: kim chạy qua lại, bấm khi kim trong vùng xanh để húc cổng, cắm cờ ---- */
-function rhythm(st,cb){if(ADM.autoQ||performance.now()<ADM.skipUntil||G.locked){cb();return}
- openCard(`<div class="tag">GIẢI PHÓNG ${esc(st.name.toUpperCase())} · ${esc(st.date)}</div><h3>Canh nhịp: húc cổng, cắm cờ!</h3><p class="note">Bấm <b>Space</b>, chạm vào thanh hoặc nút <b>BẤM</b> khi kim nằm trong vùng xanh. Giữa vùng xanh là hoàn hảo.</p>
- <div class="rbar" id="rBar"><div class="rz"></div><div class="rp"></div><div class="rn" id="rN"></div></div><div class="row"><button id="rGo">BẤM!</button></div><p id="rFb" style="font-weight:700;min-height:1.5em"></p>`,true);
- const t0=performance.now(),P=1.9,N=$('#rN');let done=false,last=0;
- const pos=()=>{const u=((performance.now()-t0)/1000/P)%1;return u<.5?u*2:2-u*2};
- const iv=setInterval(()=>{if(G.locked){fin(true);return}const p=pos();N.style.left=(p*100)+'%';const e=p<.04||p>.96;if(e&&!last)sfx('tick');last=e},16);
- const key=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();hit()}};
- function fin(silent){if(done)return;done=true;clearInterval(iv);removeEventListener('keydown',key,true)}
- function hit(){if(done)return;const p=pos(),d=Math.abs(p-.5);fin();let pts,msg,c;
-  if(d<=.04){pts=150;msg='HOÀN HẢO! Xe tăng húc đổ cổng, cờ Giải phóng tung bay trên '+st.name+'! +150';c='#1f7a2a';sfx('win')}
-  else if(d<=.13){pts=80;msg='Tốt! Cờ Giải phóng tung bay trên '+st.name+'. +80';c='#2e6a1a';sfx('ok')}
-  else{pts=20;msg='Lệch nhịp, phải đánh thêm một đợt mới chiếm được '+st.name+'. +20';c='#8b1c1c';sfx('bad')}
-  addScore(pts);const f=$('#rFb');f.textContent=msg;f.style.color=c;$('#rGo').disabled=true;N.classList.add(d<=.13?'ok':'bad');
-  setTimeout(()=>{if(G.locked)return;closeCard();cb()},1500)}
- addEventListener('keydown',key,true);$('#rGo').onclick=hit;$('#rBar').onpointerdown=hit}

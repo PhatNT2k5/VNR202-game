@@ -90,3 +90,7 @@ Toàn bộ câu hỏi và số liệu lấy từ giáo trình Lịch sử Đản
 - **Diễn biến:** xe 843 húc cổng phụ bên trái và bị kẹt. Chính trị viên Vũ Đăng Toàn ra lệnh "Lập tức đâm thẳng vào", xe 390 húc đổ cổng chính để mở đường cho bộ đội theo sau. Đại đội trưởng Bùi Quang Thận cắm cờ trên nóc Dinh, có Vũ Đăng Toàn yểm trợ. Người dân Sài Gòn đổ ra đường khi cờ được kéo lên. Nguồn: [Nhân Dân – Chuyện về kíp xe tăng 390](https://special.nhandan.vn/chuyen-ve-kip-xe-tang-390/index.html), [Đại biểu Nhân dân – Thời khắc xe tăng húc đổ cổng Dinh](https://daibieunhandan.vn/print/10371074.html).
 - **Phần dựng thêm để cảnh sinh động, không lấy từ một bức ảnh cụ thể:** đoàn xe tăng theo sau (không ghi số hiệu), bộ binh chạy vào sân, dân chúng hai bên đại lộ vẫy cờ, đàn chim bay lên khi cổng đổ.
 - **Âm thanh:** mọi tiếng động và nhạc nền được tổng hợp bằng WebAudio, gồm động cơ, xích xe, tiếng húc kim loại, trống, kèn, tiếng hò reo. Giai điệu do nhóm tự sáng tác, không dùng bản nhạc có sẵn.
+
+## 11. Bộ đội có khớp xương (bản 5, 11/12/2026)
+- Mỗi người gồm hông, thân, đầu, hai cánh tay, hai cẳng tay, hai đùi, hai cẳng chân, nối theo chuỗi khớp. Chạy có vung tay, co gối, nghiêng người, nhún theo bước; tới nơi thì giơ súng, nhảy mừng, vẫy cờ.
+- Trang bị theo hình ảnh quen thuộc của Quân Giải phóng năm 1975: mũ cối có sao đỏ, quân phục xanh lá, áo đạn (túi băng đạn) trước ngực, ba lô con cóc, dép cao su, súng AK báng gỗ; vài chiến sĩ cầm cờ Mặt trận Dân tộc Giải phóng (nửa đỏ, nửa xanh, sao vàng). Đây là dựng minh hoạ, không mô phỏng một người cụ thể.

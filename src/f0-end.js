@@ -9,8 +9,88 @@ function makePavilion(){const m=new MB(),WH=0xece8dc,TL=0x8a3a28;m.add(C(5.2,5.6
  for(let i=0;i<8;i++){const a=i/8*PI*2;m.add(B(.25,.25,1.4),TL,{x:Math.cos(a)*6,z:Math.sin(a)*6,y:4.8,ry:-a,rz:.5})}return m.mesh(VM({roughness:.8}),true)}
 function lampGeo(){const m=new MB();m.add(C(.09,.13,4.6,8),0x2a2c2a,{y:2.3});m.add(C(.25,.3,.3,8),0x2a2c2a,{y:.15});m.add(S(.3,10,8),0xf4f0e0,{y:4.85});m.add(C(.08,.2,.2,8),0x2a2c2a,{y:4.55});return m.geo()}
 function birdGeo(){const m=new MB();m.add(B(.9,.04,.22),0x1c1c1c,{x:-.42,rz:.35});m.add(B(.9,.04,.22),0x1c1c1c,{x:.42,rz:-.35});m.add(B(.16,.12,.45),0x1c1c1c);return m.geo()}
+/* ---- Bộ đội có khớp xương: hông, thân, đầu, cánh tay, cẳng tay, đùi, cẳng chân. Mỗi bộ phận là một InstancedMesh,
+   ma trận tính theo chuỗi khớp mỗi khung hình nên chạy có vung tay, co gối, nghiêng người, nhún theo bước.
+   Quân phục xanh, mũ cối, áo đạn trước ngực, ba lô con cóc, dép cao su, súng AK; vài người cầm cờ Giải phóng. ---- */
+function troopGeos(){const UN=0x4e5e36,UN2=0x58683e,SK=0xc4946a,HL=0x6c7646,DK=0x24241f,WD=0x6e4626,BT=0x1e1e1a,mb=f=>{const m=new MB();f(m);return m.geo()};
+ return{
+  hip:mb(m=>{m.add(B(.3,.18,.2),UN,{y:-.04});m.add(B(.32,.06,.22),0x3a3626,{y:.05});m.add(B(.07,.06,.03),0xb8a050,{y:.05,z:-.115})}),
+  tor:mb(m=>{m.add(C(.155,.15,.5,8),UN2,{y:.27,sz:.7});m.add(B(.34,.1,.17),UN2,{y:.49});
+   m.add(B(.28,.2,.06),0x46522f,{y:.22,z:-.11});for(const x of[-.085,0,.085])m.add(B(.07,.11,.04),0x3a4428,{x,y:.19,z:-.145});
+   m.add(B(.3,.3,.14),0x5e6844,{y:.3,z:.17});m.add(B(.26,.08,.12),0x535c3a,{y:.47,z:.18});m.add(C(.045,.045,.32,6).rotateZ(PI/2),0x47552f,{y:.13,z:.2});
+   m.add(B(.04,.36,.02),0x3a4428,{x:-.08,y:.32,z:-.12,rz:.35})}),
+  head:mb(m=>{m.add(C(.05,.055,.1,6),SK,{y:.04});m.add(S(.105,10,8),SK,{y:.16,sz:1.05});m.add(B(.09,.02,.02),0x3a2a20,{y:.17,z:-.1});
+   m.add(new THREE.SphereGeometry(.165,12,6,0,PI*2,0,PI/2),HL,{y:.19,sy:.78});m.add(C(.225,.235,.022,14),HL,{y:.19});m.add(S(.026,6,4),0xd8261c,{y:.25,z:-.145,sz:.4})}),
+  ua:mb(m=>{m.add(S(.062,8,6),UN2);m.add(C(.056,.047,.3,7),UN2,{y:-.15})}),
+  fa:mb(m=>{m.add(C(.048,.04,.24,7),UN2,{y:-.12});m.add(S(.046,8,6),SK,{y:-.27,sx:.85})}),
+  th:mb(m=>{m.add(C(.088,.066,.45,7),UN,{y:-.22})}),
+  sh:mb(m=>{m.add(C(.064,.05,.38,7),UN,{y:-.19});m.add(C(.042,.045,.07,6),SK,{y:-.41});m.add(B(.1,.025,.25),BT,{y:-.455,z:-.05});m.add(B(.11,.02,.025),BT,{y:-.43,z:-.11});m.add(B(.11,.05,.02),BT,{y:-.43,z:.03})}),
+  // AK: báng gỗ phía sau (+z), nòng hướng -z, gốc toạ độ ở tay cầm
+  gun:mb(m=>{m.add(B(.05,.11,.26),WD,{y:-.03,z:.3});m.add(B(.055,.09,.3),DK,{z:-.02});m.add(B(.045,.2,.07),DK,{y:-.12,z:-.1,rx:.35});m.add(B(.04,.1,.05),WD,{y:-.07,z:.1,rx:-.3});
+   m.add(B(.06,.06,.17),WD,{y:.005,z:-.25});m.add(C(.013,.013,.3,6).rotateX(PI/2),DK,{z:-.45});m.add(C(.01,.01,.2,5).rotateX(PI/2),DK,{y:.035,z:-.36})}),
+  pole:mb(m=>{m.add(C(.017,.017,1.7,6),0x7a6040,{y:.62});m.add(S(.03,6,4),0xc8a040,{y:1.48})}),
+  // cờ Mặt trận Dân tộc Giải phóng: nửa trên đỏ, nửa dưới xanh, sao vàng giữa; gốc ở cán, lá cờ kéo về -z
+  cloth:mb(m=>{const W=.7,H=.46,n=6;for(let i=0;i<n;i++){const z=-(i+.5)*W/n,x=Math.sin(i*1.1)*.035;m.add(B(.015,H/2,W/n+.005),0xd8261c,{x,y:H/4,z,vary:.03});m.add(B(.015,H/2,W/n+.005),0x1a72c8,{x,y:-H/4,z,vary:.03})}
+   for(const sx of[-1,1])m.add(new THREE.CircleGeometry(.09,5).rotateY(sx*PI/2),0xf6d020,{x:sx*.012+Math.sin(2.2)*.035,z:-W/2,rx:0})})}}
+const TROOP_PARTS=['hip','tor','head','ua','ua','fa','fa','th','th','sh','sh','gun','pole','cloth'];
+function makeTroops(n,nFlag){const GE=troopGeos(),mt=VM({roughness:.9}),ims={};
+ for(const k of['hip','tor','head','ua','fa','th','sh','gun','pole','cloth']){const cnt=k==='ua'||k==='fa'||k==='th'||k==='sh'?n*2:k==='pole'||k==='cloth'?nFlag:k==='gun'?n-nFlag:n;
+  const im=new THREE.InstancedMesh(GE[k],k==='cloth'?VM({roughness:.95,side:THREE.DoubleSide}):mt,cnt);im.castShadow=true;im.frustumCulled=false;scene.add(im);ims[k]=im;
+  const H=new THREE.Object3D();H.position.set(0,-60,0);H.updateMatrix();for(let i=0;i<cnt;i++)im.setMatrixAt(i,H.matrix)}
+ // sắc độ quân phục hơi khác nhau giữa từng người (vải bạc màu, lấm bụi)
+ const L=[];for(let i=0;i<n;i++){const f=rnd(.82,1.08),dusty=rnd(0,.25),c=new THREE.Color(f,f*(1-dusty*.15),f*(1-dusty*.35));
+  ['hip','tor','ua','fa','th','sh'].forEach(k=>{const im=ims[k];if(k==='ua'||k==='fa'||k==='th'||k==='sh'){im.setColorAt(i*2,c);im.setColorAt(i*2+1,c)}else im.setColorAt(i,c)});
+  ims.head.setColorAt(i,new THREE.Color(rnd(.9,1.08),rnd(.9,1.05),rnd(.88,1)));
+  const flag=i<nFlag,W1=new THREE.Color(1,1,1);if(!flag)ims.gun.setColorAt(i-nFlag,W1);else{ims.pole.setColorAt(i,W1);ims.cloth.setColorAt(i,W1)}
+  L.push({i,flag,gi:i-nFlag,mode:flag?2:(Math.random()<.5?0:1),sc:rnd(.95,1.06),x:0,z:0,v:0,yaw:PI,ph:rnd(0,6.3),ph2:rnd(0,6.3),k:0,path:null,run:0,ta:0,on:false,y:0,jump:rnd(0,1)<.55})}
+ return{ims,L,n,nFlag}}
+const _tm=[...Array(15)].map(()=>new THREE.Matrix4()),_tT=new THREE.Matrix4(),_tE=new THREE.Euler(),_tQ=new THREE.Quaternion(),_tP=new V3(),_tS=new V3(1,1,1),_tI=new THREE.Matrix4();
+function tj(out,par,x,y,z,rx,ry,rz,ord){_tE.set(rx,ry,rz,ord||'YXZ');_tQ.setFromEuler(_tE);_tP.set(x,y,z);_tT.compose(_tP,_tQ,_tS);return out.multiplyMatrices(par,_tT)}
+/* tư thế: trộn giữa chạy (k=1) và mừng chiến thắng (k=0) */
+function troopPose(q,t){const w=q.run,ph=q.ph,s=Math.sin(ph),c=Math.cos(ph),ch=t*(q.jump?5.2:3.4)+q.ph2,cs=Math.sin(ch);
+ const P={};
+ // chân: đùi vung trước sau, gối gập mạnh lúc nhấc chân về trước
+ const knee=a=>-(.18+1.25*Math.pow(Math.max(0,Math.cos(a+.35)),1.6));
+ P.tL=lerp(0,.12+.78*s,w);P.tR=lerp(0,.12-.78*s,w);P.kL=lerp(-.05,knee(ph),w);P.kR=lerp(-.05,knee(ph+PI),w);
+ const hop=q.jump?Math.max(0,Math.sin(ch))*.32:0;
+ if(w<1&&hop>0){const bend=(1-Math.max(0,Math.sin(ch)))*.5*(1-w);P.tL+=bend;P.tR+=bend;P.kL-=bend*2;P.kR-=bend*2}
+ P.bob=lerp(hop,.075*Math.abs(Math.sin(ph))-.03,w);P.lean=lerp(-.04+(q.jump?.0:Math.sin(ch*.5)*.05),-.3,w);P.tw=lerp(0,.16*s,w);P.sway=lerp(Math.sin(t*1.3+q.ph2)*.04,.05*c,w);
+ P.hd=lerp(-.25,.22,w);P.look=lerp(Math.sin(t*.7+q.ph2)*.35,0,w);
+ // tay
+ if(q.mode===0){// ôm súng chéo ngực khi chạy, giơ súng ngang đầu khi mừng
+  const g=.06*Math.sin(ph*2)*w;
+  P.aL=[lerp(2.75+cs*.15,.95+g,w),lerp(-.25,.35,w)];P.eL=lerp(.25,1.35,w);
+  P.aR=[lerp(2.75+cs*.15,.35+g,w),lerp(.25,-.15,w)];P.eR=lerp(.25,1.55,w);
+  P.gun=[lerp(0,.04,w),lerp(1.22+cs*.06,.26,w),lerp(-.12,-.24,w),lerp(0,1.0,w),lerp(PI/2,0,w),lerp(0,-.85,w)]}
+ else{// tay phải xách súng, tay trái vung; khi mừng giơ súng lên trời, tay trái vẫy
+  P.aL=[lerp(2.6+cs*.25,-.85*s+.25,w),lerp(-.35+cs*.15,-.08,w)];P.eL=lerp(.35+cs*.3,1.45+.2*c,w);
+  P.aR=q.mode===2?[lerp(2.95+cs*.1,2.35+.08*s,w),lerp(.12,.15,w)]:[lerp(2.9+cs*.12,.55*s+.55,w),lerp(.15,-.05,w)];P.eR=q.mode===2?lerp(.15,.3,w):lerp(.15,1.25,w)}
+ return P}
+function troopDraw(T,q,t){const P=troopPose(q,t),M=_tm,ims=T.ims,i=q.i,sc=q.sc;
+ tj(M[0],_tI,q.x,q.y+P.bob,q.z,0,q.yaw,0);if(sc!==1)M[0].scale(_tP.set(sc,sc,sc));
+ tj(M[1],M[0],0,.92,0,0,P.tw,P.sway);tj(M[2],M[1],0,.07,0,P.lean,-P.tw*1.7,-P.sway*.6);tj(M[3],M[2],0,.55,0,P.hd+(-P.lean*.6),P.look,0);
+ tj(M[4],M[2],-.215,.48,0,P.aL[0],0,P.aL[1]);tj(M[5],M[4],0,-.3,0,P.eL,0,0);
+ tj(M[6],M[2],.215,.48,0,P.aR[0],0,P.aR[1]);tj(M[7],M[6],0,-.3,0,P.eR,0,0);
+ tj(M[8],M[1],-.1,0,0,P.tL,0,-.03);tj(M[9],M[8],0,-.45,0,P.kL,0,0);tj(M[10],M[1],.1,0,0,P.tR,0,.03);tj(M[11],M[10],0,-.45,0,P.kR,0,0);
+ ims.hip.setMatrixAt(i,M[1]);ims.tor.setMatrixAt(i,M[2]);ims.head.setMatrixAt(i,M[3]);
+ ims.ua.setMatrixAt(i*2,M[4]);ims.fa.setMatrixAt(i*2,M[5]);ims.ua.setMatrixAt(i*2+1,M[6]);ims.fa.setMatrixAt(i*2+1,M[7]);
+ ims.th.setMatrixAt(i*2,M[8]);ims.sh.setMatrixAt(i*2,M[9]);ims.th.setMatrixAt(i*2+1,M[10]);ims.sh.setMatrixAt(i*2+1,M[11]);
+ if(q.mode===0){const g=P.gun;tj(M[12],M[2],g[0],g[1],g[2],g[3],g[4],g[5],'ZXY');ims.gun.setMatrixAt(q.gi,M[12])}
+ else if(q.mode===1){tj(M[12],M[7],0,-.27,0,-PI/2,0,0);ims.gun.setMatrixAt(q.gi,M[12])}
+ else{tj(M[12],M[7],0,-.27,0,0,0,PI);ims.pole.setMatrixAt(i,M[12]);const wv=Math.sin(t*7+q.ph2)*.35+Math.sin(t*11.3+q.ph)*.12;tj(M[13],M[12],0,1.22,0,0,wv+(q.run>.5?0:Math.sin(t*2.4+q.ph)*.6),0);ims.cloth.setMatrixAt(i,M[13])}}
+function troopHide(T,q){const H=_tm[14];H.makeTranslation(0,-60,0);const ims=T.ims,i=q.i;
+ ['hip','tor','head'].forEach(k=>ims[k].setMatrixAt(i,H));['ua','fa','th','sh'].forEach(k=>{ims[k].setMatrixAt(i*2,H);ims[k].setMatrixAt(i*2+1,H)});
+ if(q.flag){ims.pole.setMatrixAt(i,H);ims.cloth.setMatrixAt(i,H)}else ims.gun.setMatrixAt(q.gi,H)}
+/* di chuyển: tăng tốc, đi theo các điểm mốc, tránh xe tăng, giảm tốc rồi dừng lại mừng */
+function troopStep(T,q,dt,t,obst){if(!q.path)return;const tg=q.path[Math.min(q.k,q.path.length-1)],dx=tg[0]-q.x,dz=tg[1]-q.z,L=Math.hypot(dx,dz),last=q.k>=q.path.length-1;
+ const want=last?Math.min(q.sp,L*1.4):q.sp;q.v+=(want-q.v)*Math.min(1,dt*(want>q.v?2.2:4));
+ if(!last&&L<2.5)q.k++;
+ if(L>.15&&q.v>.2){const yw=Math.atan2(-dx,-dz);let d=yw-q.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));q.yaw+=d*Math.min(1,dt*6);q.x-=Math.sin(q.yaw)*q.v*dt;q.z-=Math.cos(q.yaw)*q.v*dt}
+ else{q.ta+=dt;let d=q.fy-q.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));q.yaw+=d*Math.min(1,dt*2.5)}
+ for(const o of obst){const ox=q.x-o.x,oz=q.z-o.z,r=Math.hypot(ox,oz);if(r<o.r&&r>1e-3){q.x=o.x+ox/r*o.r;q.z=o.z+oz/r*o.r}}
+ q.ph+=q.v*dt/2.3*PI*2;q.run=clamp(q.v/4,0,1)}
 
-const END={fxN:900,init(){const s=this;Object.assign(s,{t:0,st:0,crash:-1,v:18,cap:0,leaves:[],ph:0,done:false,dist:0,ft:0,sl:1,mus:0,cheer:0,title:0});
+const END={fxN:900,init(){const s=this;Object.assign(s,{t:0,st:0,crash:-1,v:18,cap:0,leaves:[],ph:0,done:false,dist:0,ft:0,sl:1,mus:0,cheer:0,title:0,cc:null});
  const D=24,LZ=D/2+70,GZ=131;s.GZ=GZ;
  scene.fog=new THREE.Fog(0xc8d8e4,220,1100);
  makeSky(0x3a7ac8,0xc4d8ea,0x9aa8a0,new V3(-.4,.7,.5),0xfff4d8,600);clouds(22,[220,320],[500,1000],0xffffff,.8);
@@ -57,9 +137,9 @@ const END={fxN:900,init(){const s=this;Object.assign(s,{t:0,st:0,crash:-1,v:18,c
  const mkC=(geo,L)=>{const im=new THREE.InstancedMesh(geo,F,L.length);L.forEach((p,i)=>im.setColorAt(i,LIN(pick([0xf4f4f0,0xe8e0d0,0x3a5aa0,0xd8c890,0xf0f0f0,0x8a9aa8,0xc84a3a,0x404040]))));im.castShadow=true;im.frustumCulled=false;scene.add(im);s.crowd.push({im,L})};
  mkC(tg('person'),cP);mkC(tg('flagger'),cF);
  // bộ binh chạy vào sân sau khi cổng đổ
- s.inf=[];const iA=new THREE.InstancedMesh(soldierGeo(false,false),VM(),22),iB=new THREE.InstancedMesh(soldierGeo(false,true),VM(),8);
- [iA,iB].forEach((im,b)=>{im.castShadow=true;im.frustumCulled=false;scene.add(im);for(let i=0;i<im.count;i++){const tx=rnd(-26,26),tz=rnd(17,22)+(b?0:rnd(0,8));
-  s.inf.push({im,i,x:rnd(-6,6),z:GZ+rnd(6,22),tx,tz,d:rnd(.5,4.5)+b*.6,sp:rnd(5,7),ph:rnd(0,6),y:-50})}});
+ s.tr=makeTroops(36,5);
+ s.tr.L.forEach((q,j)=>{const x0=rnd(-5,5),flagLead=j===0;q.x=x0;q.z=GZ+rnd(5,28);q.yaw=0;q.sp=flagLead?7.2:rnd(5.4,7);q.d=flagLead?1.2:rnd(.5,3.2)+(q.z-GZ)*.04;
+  const tx=flagLead?0:rnd(-27,27),tz=flagLead?14:q.flag?rnd(16,26):rnd(22,98);q.path=[[x0*.5,GZ-3],[lerp(x0,tx,.45)+rnd(-3,3),lerp(GZ,tz,.5)],[tx,tz]];q.fy=Math.atan2(tx,tz)});
  // chim trong vườn cây bay lên khi cổng đổ
  s.birds=[];const bm=new THREE.InstancedMesh(birdGeo(),VM(),36);bm.frustumCulled=false;scene.add(bm);s.bm=bm;
  for(let i=0;i<36;i++){const sx=Math.random()<.5?-1:1;s.birds.push({p:new V3(sx*rnd(60,85),rnd(18,24),rnd(40,128)),v:new V3(sx*rnd(2,5),rnd(5,9),rnd(-6,-1)),ph:rnd(0,6),on:false})}
@@ -100,17 +180,19 @@ const END={fxN:900,init(){const s=this;Object.assign(s,{t:0,st:0,crash:-1,v:18,c
   // dân chúng nhảy mừng, vẫy cờ (mạnh hơn sau khi cổng đổ)
   const ex=s.crash<0?.5:1.3,O=END._o||(END._o=new THREE.Object3D());
   for(const cr of s.crowd){cr.L.forEach((p,i)=>{const b=Math.abs(Math.sin(s.t*p.sp+p.ph))*p.j*ex;O.position.set(p.x,b,p.z);O.rotation.set(0,p.r+Math.sin(s.t*2+p.ph)*.25,Math.sin(s.t*p.sp*.5+p.ph)*.06*ex);O.scale.setScalar(1);O.updateMatrix();cr.im.setMatrixAt(i,O.matrix)});cr.im.instanceMatrix.needsUpdate=true}
-  // bộ binh
-  let ims=new Set();for(const q of s.inf){ims.add(q.im);if(c<q.d){q.y=-50}else{const dx=q.tx-q.x,dz=q.tz-q.z,L=Math.hypot(dx,dz);let run=0;if(L>.4){const k=Math.min(1,q.sp*dt/L);q.x+=dx*k;q.z+=dz*k;run=1}q.y=0;
-    const r=Math.atan2(dx,dz)+PI;O.position.set(q.x,run?Math.abs(Math.sin(s.t*11+q.ph))*.18:0,q.z);O.rotation.set(run?.25:0,run?r:PI+Math.sin(s.t+q.ph)*.4,0);O.scale.setScalar(1.05);O.updateMatrix();q.im.setMatrixAt(q.i,O.matrix);continue}
-   O.position.set(0,-50,0);O.updateMatrix();q.im.setMatrixAt(q.i,O.matrix)}ims.forEach(im=>im.instanceMatrix.needsUpdate=true);
+  // bộ binh: chạy có khớp, tránh xe tăng, tới nơi thì giơ súng, vẫy cờ mừng
+  {const tr=s.tr,ob=[{x:T.position.x,z:T.position.z+1.5,r:2.6},{x:T.position.x,z:T.position.z-1.6,r:2.6},{x:s.t843.position.x,z:s.t843.position.z,r:3.4}];for(const f of s.fol)ob.push({x:f.m.position.x,z:f.m.position.z,r:3.4});
+   for(const q of tr.L){if(c<q.d){troopHide(tr,q);continue}troopStep(tr,q,dt,s.t,ob);troopDraw(tr,q,s.t)}
+   for(const k in tr.ims)tr.ims[k].instanceMatrix.needsUpdate=true}
   // chim
   s.birds.forEach((b,i)=>{if(b.on){b.p.addScaledVector(b.v,dt);b.v.y+=dt*.6}O.position.copy(b.on?b.p:new V3(0,-80,0));O.rotation.set(0,Math.atan2(b.v.x,b.v.z),0);O.scale.set(1,1+Math.sin(s.t*14+b.ph)*.8,1);O.updateMatrix();s.bm.setMatrixAt(i,O.matrix)});s.bm.instanceMatrix.needsUpdate=true;
   // máy quay
   if(s.crash<0){if(s.t<4.6){cam.position.set(T.position.x+9,2.4,T.position.z+5);cam.lookAt(T.position.x,1.6,T.position.z-8)}else{cam.position.set(9,1.8,GZ-11);cam.lookAt(0,2.2,T.position.z-2)}}
   else if(c<2.4){const k=c/2.4;cam.position.set(9-2*k,1.8+.6*k,GZ-11-2*k);cam.lookAt(0,2,T.position.z-2)}
-  else if(c<8){const k=Math.min(1,(c-2.4)/2);cam.position.set(T.position.x+7+3*k,4+3*k,T.position.z+12+6*k);cam.lookAt(0,9,T.position.z-60)}
-  else if(c<14){const k=(c-8)/6,e=k*k*(3-2*k);cam.position.set(70-25*e,26-8*e,150-40*e);cam.lookAt(0,8,60-20*e)}
+  else if(c<4.6){const k=Math.min(1,(c-2.4)/2);cam.position.set(T.position.x+7+3*k,4+3*k,T.position.z+12+6*k);cam.lookAt(0,9,T.position.z-60)}
+  else if(c<9.6){// máy quay thấp trong sân nhìn ra cổng: bộ đội ùa qua cổng, chạy ào qua hai bên máy quay
+   const k=(c-4.6)/5,e=k*k*(3-2*k);cam.position.set(4.5-1.5*e,2.3+.4*e,GZ-34-16*e);cam.lookAt(-.5,1.5-.3*e,GZ-2-22*e)}
+  else if(c<14){const k=(c-9.6)/4.4,e=k*k*(3-2*k);cam.position.set(70-25*e,26-8*e,150-40*e);cam.lookAt(0,8,60-20*e)}
   else if(c<19){const k=Math.min(1,(c-14)/5),e=k*k*(3-2*k);cam.position.set(45*(1-e)+20*e,18+18*e,110*(1-e)+56*e);cam.lookAt(0,8+23*e,40*(1-e))}
   else{const a=(c-19)*.08;cam.position.set(Math.sin(a)*58+0,36+Math.sin(c*.2)*2,Math.cos(a)*58);cam.lookAt(0,30.5,0)}
   sunFollow(cam.position.x*.5,0,cam.position.z*.5+20);
