@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Về Dinh Độc Lập</title>
+<meta name="claude:search" content="Game 3D trên trình duyệt về kháng chiến chống Mỹ 1969 đến 1975, ba chặng: lái xe tải trên đường Trường Sơn, bắn B-52 bằng tên lửa trên bầu trời Hà Nội, và lái xe tăng tiến về Dinh Độc Lập. Mỗi chặng có câu hỏi lịch sử gắn với tiến độ, hiệu ứng bom đạn và bảng điểm. Giống game chạy vô tận kết hợp bắn súng và đố vui.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Saira+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: trang trọng, hùng tráng, như phim tài liệu chiến trường
+   IDEA: màn hình chỉ huy kiểu bảng tin chiến sự, khung ô liu và đỏ cờ
+   PICTURE: cảnh 3D toàn màn hình, HUD mảnh phía trên
+   COLOUR+TYPE: ô liu đậm, đỏ cờ, vàng sao; Saira Condensed + Be Vietnam Pro
+   LAYOUT: canvas phủ kín, HUD trên, nút cảm ứng dưới, thẻ giữa màn hình */
+:root{color-scheme:dark;--olive:#2f3a22;--red:#c8102e;--gold:#f2c230;--paper:#efe6cc;--ink:#20211a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b0f08;color:#fff;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;left:0;right:0;top:0;display:none;gap:8px 20px;align-items:center;flex-wrap:wrap;padding:10px max(14px,2vw);background:linear-gradient(#000c,#0000);pointer-events:none}
+#hud.on{display:flex}
+#stName{font:800 clamp(18px,2.6vw,26px)/1.05 "Saira Condensed",sans-serif;letter-spacing:.4px;flex:1 1 220px}
+#stName small{display:block;font:600 13px "Be Vietnam Pro";color:var(--gold)}
+.hs{font:800 22px "Saira Condensed";white-space:nowrap;text-align:right}.hs span{display:block;font:400 12px "Be Vietnam Pro";opacity:.75}
+#progW{flex:1 1 100%;height:8px;border-radius:4px;background:#fff2;overflow:hidden;order:9}
+#prog{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold))}
+#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);font:800 clamp(20px,3.4vw,34px) "Saira Condensed";text-shadow:0 2px 10px #000;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center;white-space:nowrap}
+#cap{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);max-width:min(760px,92vw);text-align:center;font:600 clamp(16px,2.2vw,22px)/1.4 "Be Vietnam Pro";background:#000a;padding:12px 18px;border-radius:10px;opacity:0;transition:opacity .6s;pointer-events:none}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:#000a;z-index:5}
+.ov.on{display:flex}
+.card{background:var(--paper);color:var(--ink);border-radius:14px;max-width:620px;width:100%;padding:22px 24px;border-top:10px solid var(--red);box-shadow:0 20px 60px #000c;max-height:94vh;overflow:auto;user-select:text}
+.card .tag{font:800 15px "Saira Condensed";color:var(--red);letter-spacing:.5px}
+.card h2{font:800 clamp(24px,3.6vw,36px)/1.05 "Saira Condensed";margin:4px 0 10px}
+.card h3{font:800 clamp(20px,2.6vw,26px)/1.15 "Saira Condensed";margin:4px 0 12px}
+.card p{margin:0 0 10px}
+.opts{display:grid;gap:8px;margin-top:10px}
+button{font:700 16px "Be Vietnam Pro";min-height:44px;border-radius:8px;border:0;padding:10px 18px;cursor:pointer;background:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opts button{background:#fff9;color:var(--ink);border:2px solid #0002;text-align:left;font-weight:600}
+.opts button:hover{border-color:var(--red)}
+.opts button.ok{background:#2e7d32;color:#fff}.opts button.bad{background:#8b1c1c;color:#fff}
+.ghost{background:transparent;color:var(--ink);border:2px solid #0003}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.timer{height:6px;background:#0002;border-radius:3px;overflow:hidden}.timer i{display:block;height:100%;background:var(--red);width:100%}
+label{display:block;font-weight:600;font-size:14px;margin-top:8px}
+input{width:100%;font:16px "Be Vietnam Pro";padding:10px 12px;border-radius:8px;border:2px solid #0002;background:#fff;color:var(--ink);min-height:44px;user-select:text}
+.steps{display:grid;gap:6px;margin:10px 0;padding:0;list-style:none}
+.steps li{padding:8px 10px;background:#0000000d;border-radius:8px;font-size:15px}
+.steps b{color:var(--red)}
+.note{font-size:13px;opacity:.75}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 4px;border-bottom:1px solid #0002;text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
+#menu .card{max-width:560px}
+.big{font:800 clamp(40px,7vw,64px)/.95 "Saira Condensed";color:var(--red);margin:4px 0 6px}
+#pad{position:fixed;left:0;right:0;bottom:14px;display:none;justify-content:space-between;padding:0 14px;pointer-events:none}
+#pad.on{display:flex}
+#pad button{pointer-events:auto;width:72px;height:72px;border-radius:50%;font-size:26px;background:#000a;border:2px solid #fff5}
+#pad .fire{width:88px;height:88px;background:var(--red);font:800 18px "Saira Condensed"}
+#snd{position:fixed;right:12px;bottom:12px;z-index:6;background:#000a;font-size:13px;min-height:36px;padding:6px 12px}
+#ref a{color:#7a1022;overflow-wrap:anywhere}
+.cross{cursor:crosshair}
+#roomBar{margin:6px 0 4px;padding:10px 12px;border-radius:8px;background:#2f3a2214;border-left:5px solid var(--red);font-size:15px}
+#roomBar a,#hostLink a{color:#7a1022}
+.err{color:#a3121f;font-weight:600}
+#hRoom{color:var(--gold)}#hRoom.warn{color:#ff6b6b}
+.stats{gap:24px;align-items:flex-end}.stats .big{font-size:clamp(34px,6vw,52px)}
+tr.me td{background:#f2c23055;font-weight:700}
+.timer i.wait{width:30%;animation:wt 1.4s ease-in-out infinite alternate}@keyframes wt{from{margin-left:0}to{margin-left:70%}}
+@media(prefers-reduced-motion:reduce){#toast,#cap{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><div id="stName">–<small id="stSub"></small></div><div class="hs" id="hDate">–<span>Thời gian</span></div><div class="hs" id="hStat">–<span id="hStatL">–</span></div><div class="hs" id="hScore">0<span>Điểm</span></div><div class="hs" id="hRoom" hidden>--:--<span id="hRoomL">Phòng</span></div><div id="progW"><div id="prog"></div></div></div>
+<div id="toast"></div>
+<div id="cap"></div>
+<div id="pad"><div><button id="bL" aria-label="Sang trái">◀</button> <button id="bR" aria-label="Sang phải">▶</button></div><button id="bF" class="fire">BẮN</button></div>
+<button id="snd">Âm thanh: Bật</button>
+
+<div class="ov on" id="menu"><div class="card">
+ <div class="tag">VNR202 · NHÓM 9 · KHÁNG CHIẾN CHỐNG MỸ, CỨU NƯỚC</div>
+ <div class="big">VỀ DINH ĐỘC LẬP</div>
+ <p>Ba chặng đường từ hậu phương lớn tới ngày toàn thắng. Mỗi chặng có 5 câu hỏi lấy từ giáo trình. Trả lời đúng và nhanh thì được nhiều điểm hơn.</p>
+ <ul class="steps">
+  <li><b>Chặng 1 · Đường Trường Sơn (1969–1972).</b> Lái xe ZIL‑157 né bom, chở hàng chi viện vào tiền tuyến. Phím ◀ ▶ hoặc A / D.</li>
+  <li><b>Chặng 2 · Hà Nội 12 ngày đêm (12/1972).</b> Bấm vào B‑52 để phóng tên lửa SAM‑2. Bắn rơi đủ 34 chiếc.</li>
+  <li><b>Chặng 3 · Tiến về Sài Gòn (1–4/1975).</b> Lái xe tăng 390, bấm Space hoặc nút BẮN để phá vật cản.</li>
+ </ul>
+ <div id="roomBar" hidden></div>
+ <form id="fStart"><label for="iName">Họ và tên</label><input id="iName" autocomplete="name" required maxlength="60">
+ <label for="iId">Mã số sinh viên</label><input id="iId" required maxlength="20">
+ <div class="row"><button type="submit" id="bGo">Bắt đầu</button><button type="button" class="ghost" id="bScores">Điểm của tôi</button><button type="button" class="ghost" id="bRef">Tư liệu tham khảo</button></div></form>
+ <p class="note" id="hostLink" style="margin-top:12px">Chơi cả lớp? <a href="host.html">Tạo phòng chơi có mã QR và bảng xếp hạng</a></p>
+</div></div>
+<div class="ov" id="ov"><div class="card" id="card"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

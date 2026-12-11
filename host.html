@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phòng chơi · Về Dinh Độc Lập</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Saira+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Màn hình chủ phòng: chiếu lên máy chiếu cho cả lớp quét mã và xem bảng xếp hạng */
+:root{color-scheme:dark;--olive:#2f3a22;--olive2:#3d4a2c;--red:#c8102e;--gold:#f2c230;--paper:#efe6cc;--ink:#20211a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -20%,#4a5a32 0%,#1d2414 55%,#0d1109 100%) fixed;color:#fff;font:18px/1.45 "Be Vietnam Pro",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:14px max(18px,3vw);border-bottom:3px solid var(--red);background:#0006}
+header .t{font:800 clamp(22px,2.6vw,32px)/1 "Saira Condensed",sans-serif;letter-spacing:.5px;flex:1}
+header .t small{display:block;font:600 13px "Be Vietnam Pro";color:var(--gold);letter-spacing:0}
+button,select{font:700 17px "Be Vietnam Pro";min-height:46px;border-radius:9px;border:0;padding:10px 20px;cursor:pointer;background:var(--red);color:#fff}
+button.ghost{background:transparent;border:2px solid #fff5;color:#fff}
+button.gold{background:var(--gold);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+select{background:#fff;color:var(--ink);padding:8px 12px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{padding:clamp(14px,2.4vw,32px) max(18px,3vw)}
+.scr{display:none}.scr.on{display:block}
+.card{background:var(--paper);color:var(--ink);border-radius:16px;border-top:10px solid var(--red);padding:26px 28px;box-shadow:0 20px 60px #000a}
+.tag{font:800 15px "Saira Condensed";color:var(--red);letter-spacing:.6px}
+h1,h2{font:800 clamp(28px,4vw,48px)/1.02 "Saira Condensed";margin:4px 0 12px}
+.note{font-size:14px;opacity:.75}
+.err{background:#8b1c1c;color:#fff;padding:12px 16px;border-radius:10px;margin:12px 0;display:none;white-space:pre-line}
+.err.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* tạo phòng */
+#sCreate .card{max-width:620px;margin:6vh auto}
+/* sảnh chờ */
+.lobby{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start}
+.qrbox{background:#fff;border-radius:16px;padding:16px;box-shadow:0 18px 50px #000a;text-align:center;color:var(--ink)}
+.qrbox svg{display:block;width:min(52vh,40vw);height:auto;aspect-ratio:1}
+.qrbox .u{font:600 clamp(14px,1.4vw,18px) "Be Vietnam Pro";margin-top:8px;word-break:break-all}
+.code{font:800 clamp(64px,10vw,140px)/.9 "Saira Condensed";letter-spacing:.06em;color:var(--gold);text-shadow:0 4px 20px #0008}
+.lbl{font:800 16px "Saira Condensed";letter-spacing:1px;color:#fffa;text-transform:uppercase}
+.cnt{font:800 clamp(36px,4vw,56px)/1 "Saira Condensed"}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;max-height:34vh;overflow:auto}
+.chip{background:#fff1;border:1px solid #fff3;border-radius:999px;padding:6px 14px;font-weight:600;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* đang chơi */
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:clamp(16px,2.4vw,36px)}
+.clock{font:800 clamp(80px,12vw,170px)/.85 "Saira Condensed";font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.clock.warn{color:#ff6b6b;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.6}}
+.bar{height:12px;border-radius:6px;background:#fff2;overflow:hidden;margin:10px 0 20px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .5s linear}
+.lb{position:relative}
+.lr{position:absolute;left:0;right:0;height:58px;display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px;padding:0 16px;border-radius:12px;background:#0005;border:1px solid #fff2;overflow:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.lr .fill{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#c8102e66,#f2c23033);transition:width .8s ease;z-index:-1}
+.lr .rk{font:800 30px "Saira Condensed";color:var(--gold);text-align:center}
+.lr .nm{font-weight:700;font-size:clamp(17px,1.7vw,23px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .nm small{font-weight:400;font-size:13px;opacity:.7;margin-left:8px}
+.lr .sc{font:800 clamp(26px,2.6vw,34px) "Saira Condensed";font-variant-numeric:tabular-nums}
+.lr.up{animation:flash 1s}@keyframes flash{from{background:#f2c23088}}
+.side{background:#0005;border:1px solid #fff2;border-radius:16px;padding:16px;text-align:center}
+.side svg{width:100%;height:auto;background:#fff;border-radius:10px;padding:8px}
+.side .code{font-size:clamp(44px,4.6vw,64px)}
+/* kết thúc */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;max-width:980px;margin:10px auto 26px}
+.pd{text-align:center}
+.pd .nm{font-weight:800;font-size:clamp(18px,2vw,26px);margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd .sc{font:800 clamp(24px,2.4vw,32px) "Saira Condensed";color:var(--gold)}
+.pd .blk{border-radius:12px 12px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font:800 clamp(48px,6vw,80px)/1 "Saira Condensed";animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+.p1 .blk{height:240px;background:linear-gradient(#f2c230,#b8901a);color:var(--ink);animation-delay:.8s}
+.p2 .blk{height:170px;background:linear-gradient(#d8d8d8,#9a9a9a);color:var(--ink);animation-delay:.4s}
+.p3 .blk{height:120px;background:linear-gradient(#d08a50,#8a5428);color:var(--ink)}
+table{width:100%;max-width:980px;margin:0 auto;border-collapse:collapse;font-size:17px}
+td,th{padding:8px 10px;border-bottom:1px solid #fff2;text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ctr{text-align:center}
+@media (max-width:820px){.lobby,.play{grid-template-columns:1fr}.qrbox svg{width:min(80vw,60vh)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="t">VỀ DINH ĐỘC LẬP · PHÒNG CHƠI<small>VNR202 · Nhóm 9 · Màn hình chủ phòng</small></div>
+<button class="ghost" id="bFull" title="Toàn màn hình (phím F)">Toàn màn hình</button></header>
+<main>
+<div class="err" id="err" role="alert"></div>
+
+<section class="scr on" id="sCreate"><div class="card">
+ <div class="tag">CHƠI CẢ LỚP</div><h1>Tạo phòng chơi</h1>
+ <p>Mở trang này trên máy nối máy chiếu. Cả lớp quét mã QR để vào phòng, bấm <b>Bắt đầu</b> thì mọi người cùng chơi. Hết giờ, điểm được chốt và bảng xếp hạng hiện lên.</p>
+ <div class="row"><label for="selMin"><b>Thời gian chơi</b></label>
+ <select id="selMin"><option value="5">5 phút</option><option value="10">10 phút</option><option value="15" selected>15 phút</option><option value="20">20 phút</option><option value="25">25 phút</option><option value="30">30 phút</option></select>
+ <button id="bCreate">Tạo phòng</button></div>
+ <div id="resumeBox" class="row" style="margin-top:14px" hidden><span>Phòng <b id="resumeCode"></b> bạn tạo trước đó vẫn còn.</span><button class="ghost" id="bResume" style="color:var(--ink);border-color:#0003">Mở lại phòng đó</button></div>
+</div></section>
+
+<section class="scr" id="sLobby"><div class="lobby">
+ <div class="qrbox"><div id="qrBig"></div><div class="u" id="urlBig"></div></div>
+ <div>
+  <div class="lbl">Mã phòng</div><div class="code" id="codeBig">------</div>
+  <p>Quét mã QR bằng camera điện thoại, hoặc mở đường link bên dưới mã rồi nhập họ tên và MSSV.</p>
+  <div class="row" style="gap:16px"><div><div class="lbl">Đã vào phòng</div><div class="cnt" id="cntL">0</div></div></div>
+  <div class="chips" id="chips"></div>
+  <div class="row"><button class="gold" id="bStart">Bắt đầu · 15 phút</button><button class="ghost" id="bNew1">Tạo phòng khác</button></div>
+ </div>
+</div></section>
+
+<section class="scr" id="sPlay"><div class="play">
+ <div>
+  <div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="lbl">Thời gian còn lại</div><div class="clock" id="clock">15:00</div></div>
+  <div style="text-align:right"><div class="lbl">Người chơi</div><div class="cnt" id="cntP">0</div></div></div>
+  <div class="bar"><i id="barT" style="width:100%"></i></div>
+  <div class="lbl" style="margin-bottom:10px">Bảng xếp hạng trực tiếp · top 10</div>
+  <div class="lb" id="lb"></div>
+ </div>
+ <aside class="side"><div class="lbl">Vào muộn? Quét mã</div><div id="qrSmall" style="margin:10px 0"></div><div class="code" id="codeSmall">------</div>
+  <p class="note" id="urlSmall" style="word-break:break-all"></p><button class="ghost" id="bEnd">Kết thúc sớm</button></aside>
+</div></section>
+
+<section class="scr" id="sEnd">
+ <div class="ctr"><div class="tag" style="color:var(--gold)">HẾT GIỜ · ĐIỂM ĐÃ CHỐT</div><h1>Bảng xếp hạng chung cuộc</h1><p class="note" id="endNote"></p></div>
+ <div class="podium" id="podium"></div>
+ <table><thead><tr><th>#</th><th>Họ và tên</th><th>MSSV</th><th>Tiến độ</th><th class="n">Điểm</th></tr></thead><tbody id="tEnd"></tbody></table>
+ <div class="row" style="justify-content:center;margin-top:20px"><button id="bCsv">Tải bảng điểm (CSV)</button><button class="ghost" id="bNew2">Tạo phòng mới</button></div>
+</section>
+</main>
+
+<script src="vendor/qrcode.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const API='/api/room';
+const H={code:'',key:'',state:'',endsAt:0,startAt:0,minutes:15,off:0,players:[],poll:0,tick:0,endPoll:0,known:new Set()};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>Date.now()+H.off;
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const STAGE=['Chặng 1','Chặng 2','Chặng 3','Về đích'];
+
+async function api(method,body,qs){const t0=Date.now();
+ const r=await fetch(API+(qs||''),{method,headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error(j.error||('Máy chủ lỗi '+r.status+'. Kiểm tra lại cấu hình Vercel và Upstash Redis.'));e.status=r.status;throw e}
+ if(j.now)H.off=j.now-(t0+Date.now())/2;return j}
+function err(m){const e=$('#err');e.textContent=m||'';e.classList.toggle('on',!!m)}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+const joinUrl=()=>location.origin+location.pathname.replace(/host(\.html)?$/,'')+'?room='+H.code;
+
+function qrSvg(text){
+ if(typeof qrcode!=='function')return '<p style="color:#20211a">Không tải được thư viện QR. Hãy dùng đường link bên dưới.</p>';
+ const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=2;let d='';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+m} ${y+m}h1v1h-1z`;
+ return `<svg viewBox="0 0 ${n+2*m} ${n+2*m}" role="img" aria-label="Mã QR vào phòng ${H.code}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#20211a"/></svg>`}
+
+function save(){try{localStorage.setItem('vdl-host',JSON.stringify({code:H.code,key:H.key}))}catch(e){}}
+function setRoom(code,key){H.code=code;H.key=key;H.known=new Set();save();const u=joinUrl();
+ $('#qrBig').innerHTML=qrSvg(u);$('#qrSmall').innerHTML=qrSvg(u);$('#urlBig').textContent=u.replace(/^https?:\/\//,'');$('#urlSmall').textContent=u.replace(/^https?:\/\//,'');
+ $('#codeBig').textContent=code;$('#codeSmall').textContent=code}
+
+async function create(){err('');const b=$('#bCreate');b.disabled=true;
+ try{const j=await api('POST',{action:'create',minutes:+$('#selMin').value});H.minutes=j.minutes;setRoom(j.code,j.key);enter('lobby')}
+ catch(e){err(e.message)}finally{b.disabled=false}}
+async function resume(code,key){err('');try{const j=await api('GET',null,`?code=${code}&lb=1&key=${encodeURIComponent(key)}`);if(!j.players)throw new Error('Không mở lại được phòng này.');setRoom(code,key);apply(j);enter(j.state)}catch(e){err(e.message);localStorage.removeItem('vdl-host');$('#resumeBox').hidden=true}}
+
+function enter(state){H.state=state;clearInterval(H.poll);clearInterval(H.tick);
+ if(state==='lobby'){show('sLobby');$('#bStart').textContent='Bắt đầu · '+H.minutes+' phút';H.poll=setInterval(poll,2000);poll()}
+ else if(state==='playing'){show('sPlay');H.poll=setInterval(poll,2000);H.tick=setInterval(tick,200);poll();tick()}
+ else if(state==='ended'){show('sEnd');renderEnd();let n=0;H.poll=setInterval(()=>{if(++n>8)clearInterval(H.poll);else poll()},2500)}
+}
+async function poll(){try{const j=await api('GET',null,`?code=${H.code}&lb=1&key=${encodeURIComponent(H.key)}`);const prev=H.state;apply(j);
+  if(j.state!==prev&&!(prev==='ended'))enter(j.state);else render();err('')}
+ catch(e){err(e.status===404?'Phòng đã hết hạn. Hãy tạo phòng mới.':'Mất kết nối máy chủ: '+e.message)}}
+function apply(j){H.state=j.state;H.endsAt=j.endsAt;H.startAt=j.startAt;H.minutes=j.minutes||H.minutes;if(j.players)H.players=j.players}
+function render(){if(H.state==='lobby')renderLobby();else if(H.state==='playing')renderLb();else if(H.state==='ended')renderEnd()}
+
+function renderLobby(){$('#cntL').textContent=H.players.length;const c=$('#chips');
+ const fresh=H.players.filter(p=>!H.known.has(p.sid));if(!fresh.length&&c.children.length===H.players.length)return;
+ c.innerHTML=[...H.players].sort((a,b)=>a.t-b.t).map(p=>`<span class="chip"${H.known.has(p.sid)?' style="animation:none"':''}>${esc(p.n)}</span>`).join('');
+ H.players.forEach(p=>H.known.add(p.sid))}
+
+const ROWH=66,rows=new Map();
+function renderLb(){$('#cntP').textContent=H.players.length;const lb=$('#lb');const top=H.players.slice(0,10),max=Math.max(1,...top.map(p=>p.s));
+ lb.style.height=Math.max(1,top.length)*ROWH+'px';const keep=new Set();
+ top.forEach((p,i)=>{keep.add(p.sid);let r=rows.get(p.sid);
+  if(!r){r=document.createElement('div');r.className='lr';r.innerHTML='<div class="fill"></div><div class="rk"></div><div class="nm"></div><div class="sc"></div>';r.style.transform=`translateY(${(top.length)*ROWH}px)`;lb.appendChild(r);rows.set(p.sid,r);r._s=-1;void r.offsetWidth}
+  r.querySelector('.rk').textContent=i+1;r.querySelector('.nm').innerHTML=esc(p.n)+`<small>${STAGE[p.d?3:Math.min(2,p.si|0)]}</small>`;
+  if(r._s!==p.s){if(r._s>=0){r.classList.remove('up');void r.offsetWidth;r.classList.add('up')}r._s=p.s;r.querySelector('.sc').textContent=p.s}
+  r.querySelector('.fill').style.width=(p.s/max*100)+'%';r.style.transform=`translateY(${i*ROWH}px)`});
+ for(const[k,r]of rows)if(!keep.has(k)){r.remove();rows.delete(k)}
+ if(!top.length)lb.innerHTML='<p class="note">Chưa có điểm.</p>',rows.clear()}
+
+function tick(){const left=H.endsAt-now(),tot=H.minutes*60000;$('#clock').textContent=mmss(left);$('#clock').classList.toggle('warn',left<60000);
+ $('#barT').style.width=Math.max(0,Math.min(100,left/tot*100))+'%';
+ if(left<=0&&H.state==='playing'){H.state='ended';enter('ended')}}
+
+function renderEnd(){const p=H.players;$('#endNote').textContent=`Phòng ${H.code} · ${p.length} người chơi · ${H.minutes} phút`;
+ const pod=[[1,'p2'],[0,'p1'],[2,'p3']].map(([i,c])=>p[i]?`<div class="pd ${c}"><div class="nm">${esc(p[i].n)}</div><div class="sc">${p[i].s}</div><div class="blk">${i+1}</div></div>`:'<div></div>').join('');
+ if($('#podium')._k!==JSON.stringify(p.slice(0,3).map(x=>[x.sid,x.s]))){$('#podium').innerHTML=pod;$('#podium')._k=JSON.stringify(p.slice(0,3).map(x=>[x.sid,x.s]))}
+ $('#tEnd').innerHTML=p.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td>${esc(x.sid)}</td><td>${STAGE[x.d?3:Math.min(2,x.si|0)]}</td><td class="n">${x.s}</td></tr>`).join('')||'<tr><td colspan="5">Không có người chơi.</td></tr>'}
+
+function csv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const lines=[['Hạng','Họ và tên','MSSV','Tiến độ','Điểm'].map(q).join(',')].concat(H.players.map((x,i)=>[i+1,x.n,x.sid,STAGE[x.d?3:Math.min(2,x.si|0)],x.s].map(q).join(',')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=`bang-diem-phong-${H.code}.csv`;document.body.appendChild(a);a.click();a.remove()}
+
+function newRoom(){clearInterval(H.poll);clearInterval(H.tick);localStorage.removeItem('vdl-host');rows.clear();$('#lb').innerHTML='';$('#chips').innerHTML='';$('#resumeBox').hidden=true;show('sCreate')}
+
+$('#bCreate').onclick=create;
+$('#bStart').onclick=async()=>{const b=$('#bStart');b.disabled=true;try{const j=await api('POST',{action:'start',code:H.code,key:H.key});apply(j);enter('playing')}catch(e){err(e.message)}finally{b.disabled=false}};
+$('#bEnd').onclick=async()=>{if(!confirm('Kết thúc phòng ngay bây giờ và chốt điểm?'))return;try{const j=await api('POST',{action:'end',code:H.code,key:H.key});apply(j);await poll();enter('ended')}catch(e){err(e.message)}};
+$('#bNew1').onclick=$('#bNew2').onclick=()=>{if(H.state!=='ended'&&H.players.length&&!confirm('Bỏ phòng hiện tại và tạo phòng khác?'))return;newRoom()};
+$('#bCsv').onclick=csv;
+const full=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})};
+$('#bFull').onclick=full;addEventListener('keydown',e=>{if(e.code==='KeyF'&&e.target.tagName!=='SELECT')full()});
+
+try{const s=JSON.parse(localStorage.getItem('vdl-host')||'null');if(s&&s.code&&s.key){$('#resumeCode').textContent=s.code;$('#resumeBox').hidden=false;$('#bResume').onclick=()=>resume(s.code,s.key)}}catch(e){}
+window.__host=H;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "vnr202-game",
+  "private": true,
+  "description": "Về Dinh Độc Lập: game 3D VNR202 nhóm 9, có phòng chơi kiểu Kahoot",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node dev/server.js"
+  }
+}
