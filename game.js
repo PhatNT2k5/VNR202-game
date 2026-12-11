@@ -1201,7 +1201,7 @@ const REF=[["Xe tải ZIL‑157, đường Trường Sơn (chặng 1)","Dài 6,9
  ["Dinh Độc Lập","Cao 26 m, rèm hoa đá đốt trúc ở tầng 2, mái hiên và ban công tạo 3 nét ngang, lầu chữ KHẨU với cột cờ giữa, hồ bán nguyệt, bãi cỏ bầu dục 102 m, hàng rào và cổng sắt.",[["Dinh Độc Lập: Kiến trúc","https://dinhdoclap.gov.vn/en/?p=409"]]]];
 function refCard(back){openCard(`<div class="tag">TƯ LIỆU THAM KHẢO</div><h3>Model tự dựng theo tư liệu</h3><div id="ref">${REF.map(r=>`<p><b>${r[0]}.</b> ${r[1]}<br>${r[2].map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join(' · ')}</p>`).join('')}</div><p class="note">Mọi model, texture và âm thanh được dựng bằng mã, không dùng tài nguyên của người khác. Câu hỏi và số liệu lấy từ giáo trình Lịch sử Đảng Cộng sản Việt Nam, Chương 2, mục II.2.c và II.3.</p><div class="row"><button id="cB">Quay lại</button></div>`);$('#cB').onclick=back}
 function toMenu(){closeCard();endTitle(false);G.score=0;G.parts=[0,0,0];go(MENU);paused=false;$('#menu').classList.add('on')}
-$('#fStart').addEventListener('submit',e=>{e.preventDefault();G.name=$('#iName').value.trim();G.id=$('#iId').value.trim();if(!G.name||!G.id)return;if(RM.on)return roomJoin();audio();G.score=0;G.parts=[0,0,0];$('#menu').classList.remove('on');go(ST1)});
+$('#fStart').addEventListener('submit',e=>{e.preventDefault();G.name=$('#iName').value.trim();G.id=$('#iId').value.trim();if(!G.name||!G.id)return;if(!ADM.on&&roomFromInput()===false)return;if(RM.on)return roomJoin();audio();G.score=0;G.parts=[0,0,0];$('#menu').classList.remove('on');go(ST1)});
 const backMenu=()=>{closeCard();$('#menu').classList.add('on')};
 $('#bScores').onclick=()=>{$('#menu').classList.remove('on');scoresCard(backMenu)};
 $('#bRef').onclick=()=>{$('#menu').classList.remove('on');refCard(backMenu)};
@@ -1228,9 +1228,19 @@ function rmLoad(){try{const o=JSON.parse(localStorage.getItem('vdl-room')||'null
 
 function roomBoot(){
  const code=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'');
+ const inp=$('#iRoom');
+ inp.addEventListener('input',()=>{const v=inp.value.replace(/\D/g,'').slice(0,6);if(inp.value!==v)inp.value=v;
+  if(v.length===6&&v!==RM.code)rmSetCode(v,true);else if(!v&&RM.on&&!RM.started){RM.on=false;RM.code='';$('#roomBar').hidden=true;$('#bGo').textContent='Bắt đầu';$('#hostLink').hidden=false}});
  if(!/^\d{6}$/.test(code))return;
+ inp.value=code;rmSetCode(code)}
+// kiểm tra ô mã phòng khi bấm nút; trả về false nếu mã sai định dạng
+function roomFromInput(){const v=$('#iRoom').value.replace(/\D/g,'');if(!v)return true;
+ if(v.length!==6){rmBar('<span class="err">Mã phòng phải gồm đúng 6 chữ số.</span>');$('#iRoom').focus();return false}
+ if(v!==RM.code)rmSetCode(v,true);return true}
+function rmSetCode(code,typed){
  RM.on=true;RM.code=code;$('#bGo').textContent='Vào phòng';$('#hostLink').hidden=true;
- const sv=rmLoad();if(sv){$('#iName').value=sv.name||'';$('#iId').value=sv.id||''}
+ if(typed)try{history.replaceState(null,'',location.pathname+'?room='+code)}catch(e){}
+ const sv=rmLoad();if(sv){if(!$('#iName').value)$('#iName').value=sv.name||'';if(!$('#iId').value)$('#iId').value=sv.id||''}
  rmBar(`<b>Phòng ${code}</b> · đang kiểm tra…`);
  rmApi('GET',null,'?code='+code).then(j=>{
   const st={lobby:'đang chờ chủ phòng bắt đầu',playing:'đang chơi, còn '+mmss(RM.endsAt-rmNow()),ended:'đã kết thúc'}[j.state]||j.state;

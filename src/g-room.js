@@ -20,9 +20,19 @@ function rmLoad(){try{const o=JSON.parse(localStorage.getItem('vdl-room')||'null
 
 function roomBoot(){
  const code=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'');
+ const inp=$('#iRoom');
+ inp.addEventListener('input',()=>{const v=inp.value.replace(/\D/g,'').slice(0,6);if(inp.value!==v)inp.value=v;
+  if(v.length===6&&v!==RM.code)rmSetCode(v,true);else if(!v&&RM.on&&!RM.started){RM.on=false;RM.code='';$('#roomBar').hidden=true;$('#bGo').textContent='Bắt đầu';$('#hostLink').hidden=false}});
  if(!/^\d{6}$/.test(code))return;
+ inp.value=code;rmSetCode(code)}
+// kiểm tra ô mã phòng khi bấm nút; trả về false nếu mã sai định dạng
+function roomFromInput(){const v=$('#iRoom').value.replace(/\D/g,'');if(!v)return true;
+ if(v.length!==6){rmBar('<span class="err">Mã phòng phải gồm đúng 6 chữ số.</span>');$('#iRoom').focus();return false}
+ if(v!==RM.code)rmSetCode(v,true);return true}
+function rmSetCode(code,typed){
  RM.on=true;RM.code=code;$('#bGo').textContent='Vào phòng';$('#hostLink').hidden=true;
- const sv=rmLoad();if(sv){$('#iName').value=sv.name||'';$('#iId').value=sv.id||''}
+ if(typed)try{history.replaceState(null,'',location.pathname+'?room='+code)}catch(e){}
+ const sv=rmLoad();if(sv){if(!$('#iName').value)$('#iName').value=sv.name||'';if(!$('#iId').value)$('#iId').value=sv.id||''}
  rmBar(`<b>Phòng ${code}</b> · đang kiểm tra…`);
  rmApi('GET',null,'?code='+code).then(j=>{
   const st={lobby:'đang chờ chủ phòng bắt đầu',playing:'đang chơi, còn '+mmss(RM.endsAt-rmNow()),ended:'đã kết thúc'}[j.state]||j.state;

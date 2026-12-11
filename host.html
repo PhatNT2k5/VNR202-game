@@ -109,7 +109,7 @@ td,th{padding:8px 10px;border-bottom:1px solid #fff2;text-align:left}td.n,th.n{t
  <div class="qrbox"><div id="qrBig"></div><div class="u" id="urlBig"></div></div>
  <div>
   <div class="lbl">Mã phòng</div><div class="code" id="codeBig">------</div>
-  <p>Quét mã QR bằng camera điện thoại, hoặc mở đường link bên dưới mã rồi nhập họ tên và MSSV.</p>
+  <p>Quét mã QR bằng camera điện thoại. Hoặc mở <b id="siteL"></b>, nhập họ tên, MSSV và <b>mã phòng</b> ở trên.</p>
   <div class="row" style="gap:16px"><div><div class="lbl">Đã vào phòng</div><div class="cnt" id="cntL">0</div></div></div>
   <div class="chips" id="chips"></div>
   <div class="row"><button class="gold" id="bStart">Bắt đầu · 15 phút</button><button class="ghost" id="bNew1">Tạo phòng khác</button></div>
@@ -172,7 +172,7 @@ function qrSvg(text){
 function save(){try{localStorage.setItem('vdl-host',JSON.stringify({code:H.code,key:H.key}))}catch(e){}}
 function setRoom(code,key){H.code=code;H.key=key;H.known=new Set();save();const u=joinUrl();
  $('#qrBig').innerHTML=qrSvg(u);$('#qrSmall').innerHTML=qrSvg(u);$('#urlBig').textContent=u.replace(/^https?:\/\//,'');$('#urlSmall').textContent=u.replace(/^https?:\/\//,'');
- $('#codeBig').textContent=code;$('#codeSmall').textContent=code}
+ $('#codeBig').textContent=code;$('#siteL').textContent=location.host;$('#codeSmall').textContent=code}
 
 async function create(){ac();err('');const b=$('#bCreate');b.disabled=true;
  try{const j=await api('POST',{action:'create',minutes:+$('#selMin').value});H.minutes=j.minutes;setRoom(j.code,j.key);enter('lobby')}

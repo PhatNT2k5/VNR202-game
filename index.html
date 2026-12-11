@@ -103,6 +103,7 @@ body.admHide #adm{opacity:.35}
  <div id="roomBar" hidden></div>
  <form id="fStart"><label for="iName">Họ và tên</label><input id="iName" autocomplete="name" required maxlength="60">
  <label for="iId">Mã số sinh viên</label><input id="iId" required maxlength="20">
+ <label for="iRoom">Mã phòng <span class="note">(chỉ nhập khi chơi cả lớp, 6 chữ số trên màn hình chiếu)</span></label><input id="iRoom" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="Để trống nếu chơi một mình" pattern="[0-9 ]*">
  <div class="row"><button type="submit" id="bGo">Bắt đầu</button><button type="button" class="ghost" id="bScores">Điểm của tôi</button><button type="button" class="ghost" id="bRef">Tư liệu tham khảo</button></div></form>
  <p class="note" id="hostLink" style="margin-top:12px">Chơi cả lớp? <a href="host.html">Tạo phòng chơi có mã QR và bảng xếp hạng</a></p>
 </div></div>
