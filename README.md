@@ -87,9 +87,9 @@ node dev/server.js
 Sửa các file trong `src/`, rồi chạy lệnh sau để tạo lại `game.js`:
 
 ```bash
-node build.js
+node build.js        # hoặc: npm run build:game
 ```
 
-Commit cả `src/` và `game.js`. Vercel phục vụ `game.js` trực tiếp, không có bước build.
+Commit cả `src/` và `game.js`. Vercel phục vụ `game.js` trực tiếp, không có bước build. Đừng thêm script tên `build` vào `package.json`: Vercel sẽ chạy nó rồi đòi thư mục `public` và báo lỗi `STATIC_BUILD_NO_OUT_DIR`.
 
 Three.js r128 được tải từ cdnjs, và phông chữ được tải từ Google Fonts.
