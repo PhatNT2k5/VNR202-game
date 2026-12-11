@@ -80,6 +80,15 @@ tr.me td{background:#f2c23055;font-weight:700}
 #adm .aR{display:flex;flex-wrap:wrap;gap:4px}#adm .aN{margin:6px 0 0;opacity:.7;font-size:11px;line-height:1.4}
 body.admHide #hud,body.admHide #cap,body.admHide #toast,body.admHide #snd,body.admHide #pad,body.admHide #adm #aBody{display:none!important}
 body.admHide #adm{opacity:.35}
+#tach{position:fixed;left:max(14px,2vw);bottom:18px;width:min(300px,62vw);background:#000b;border:1px solid #fff3;border-radius:12px;padding:10px 12px;font-size:12px;z-index:3;pointer-events:none}
+#tach .sp{display:flex;align-items:baseline;gap:6px}#tach .sp b{font:800 44px/1 "Saira Condensed";font-variant-numeric:tabular-nums}#tach .sp span{opacity:.7}
+#tach .bar{position:relative;height:8px;border-radius:4px;background:#fff2;margin:6px 0;overflow:visible}#tach .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#6ac04a,var(--gold),var(--red))}
+#tach .bar em{position:absolute;top:-4px;width:3px;height:16px;background:#fff;box-shadow:0 0 6px #fff;display:none}
+#tach .bar.f i{background:#e8a030}#tach .bar.f i.low{background:#ff4a4a;animation:blink .6s steps(2) infinite}
+#tach .row2{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}#tkT{font:800 20px "Saira Condensed"}#tkT.low{color:#ff6b6b}
+#tkW{font-weight:700;margin-top:4px;min-height:1em}#tkW.bad{color:#ff6b6b}#tkW.ok{color:#a6e88a}
+@keyframes blink{50%{opacity:.4}}
+@media(pointer:coarse){#tach{bottom:120px}}
 @media(prefers-reduced-motion:reduce){#toast,#cap{transition:none}}
 </style>
 </head>
@@ -98,7 +107,7 @@ body.admHide #adm{opacity:.35}
  <ul class="steps">
   <li><b>Chặng 1 · Đường Trường Sơn (1969–1972).</b> Lái xe ZIL‑157 né bom, chở hàng chi viện vào tiền tuyến. Phím ◀ ▶ hoặc A / D.</li>
   <li><b>Chặng 2 · Hà Nội 12 ngày đêm (12/1972).</b> Bấm vào B‑52 để phóng tên lửa SAM‑2. Bắn rơi đủ 34 chiếc.</li>
-  <li><b>Chặng 3 · Tiến về Sài Gòn (1–4/1975).</b> Lái xe tăng 390, bấm Space hoặc nút BẮN để phá vật cản.</li>
+  <li><b>Chặng 3 · Tiến về Sài Gòn (1–4/1975).</b> Lái xe tăng 390 “thần tốc”: giữ Space hoặc nút GA để tăng tốc, nhả ra để phanh khi vào cua gắt, nhớ tiếp nhiên liệu.</li>
  </ul>
  <div id="roomBar" hidden></div>
  <form id="fStart"><label for="iName">Họ và tên</label><input id="iName" autocomplete="name" required maxlength="60">

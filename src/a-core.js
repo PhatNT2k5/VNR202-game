@@ -216,7 +216,7 @@ let toastT=0;function toast(m,c){const t=$('#toast');t.textContent=m;t.style.col
 function caption(m){const c=$('#cap');if(!m){c.style.opacity=0;return}c.textContent=m;c.style.opacity=1}
 function addScore(n){if(G.locked)return;G.score=Math.max(0,G.score+n);G.parts[G.si]+=n;$('#hScore').firstChild.nodeValue=G.score}
 const COARSE=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
-function pad(m){$('#pad').classList.toggle('on',!!m&&COARSE);const lr=m==='lr'||m==='lrf';$('#bL').style.display=$('#bR').style.display=lr?'':'none';$('#bF').style.display=(m==='fire'||m==='lrf')?'':'none'}
+function pad(m){$('#pad').classList.toggle('on',!!m&&COARSE);const lr=m==='lr'||m==='lrf';$('#bL').style.display=$('#bR').style.display=lr?'':'none';$('#bF').style.display=(m==='fire'||m==='lrf'||m==='gas')?'':'none';$('#bF').textContent=m==='gas'?'GA':'BẮN'}
 function openCard(html,nf,force){if(G.locked&&!force)return;card.innerHTML=html;ov.classList.add('on');if(/HOÀN THÀNH|CHIẾN DỊCH HỒ CHÍ MINH/.test(html))sfx('win');paused=true;const b=card.querySelector('button');if(b&&!nf)setTimeout(()=>b.focus(),30)}
 function closeCard(){if(G.locked)return;ov.classList.remove('on');paused=false}
 function intro(tag,title,html,cb){if(ADM.autoQ){setTimeout(()=>{if(cb)cb()},0);return}openCard(`<div class="tag">${tag}</div><h2>${title}</h2>${html}<div class="row"><button id="cGo">Bắt đầu</button></div>`);$('#cGo').onclick=()=>{closeCard();if(cb)cb()}}
@@ -237,14 +237,16 @@ function resize(){R.setSize(window.innerWidth,window.innerHeight,false);if(cam){
 window.addEventListener('resize',resize);
 function disposeScene(){if(!scene)return;scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())})}
 let onGo=null;
-function go(st){disposeScene();scene=new THREE.Scene();sun=null;cam=new THREE.PerspectiveCamera(60,1,.1,3200);fx=new FX(st.fxN||500);stage=st;resize();paused=false;caption('');$('#c').classList.remove('cross');st.init();audioStage(st);if(onGo)onGo(st);if(ADM.on)ADM.onGo(st)}
+function go(st){disposeScene();{const tk=document.getElementById('tach');if(tk)tk.hidden=true}scene=new THREE.Scene();sun=null;cam=new THREE.PerspectiveCamera(60,1,.1,3200);fx=new FX(st.fxN||500);stage=st;resize();paused=false;caption('');$('#c').classList.remove('cross');st.init();audioStage(st);if(onGo)onGo(st);if(ADM.on)ADM.onGo(st)}
 function step(dt){dt*=ADM.ts;audioTick(dt);if(stage&&!paused){stage.update(dt);fx.update(dt);if(shk.t>0){shk.t-=dt;const a=shk.a*Math.min(1,shk.t*3);cam.position.x+=rnd(-a,a);cam.position.y+=rnd(-a,a)}}
  if(ADM.fly&&cam)ADM.flyCam(dt/ADM.ts);if(scene){const u=scene.userData;if(u.sky)u.sky.position.copy(cam.position);if(u.ridges)u.ridges.position.set(cam.position.x,0,cam.position.z)}}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);if(scene&&cam)R.render(scene,cam)}
-const KEYS=['Space','ArrowLeft','ArrowRight','KeyA','KeyD'];
+const KEYS=['Space','ArrowLeft','ArrowRight','ArrowUp','KeyA','KeyD'];
+window.addEventListener('keyup',e=>{if(stage&&stage.keyUp)stage.keyUp(e.code)});
+const relG=()=>{if(stage&&stage.keyUp)stage.keyUp('Space');if(stage&&stage.pointUp)stage.pointUp()};
 window.addEventListener('keydown',e=>{if(paused||!stage||e.target.tagName==='INPUT'||ADM.fly)return;if(KEYS.includes(e.code))e.preventDefault();if(e.repeat)return;if(stage.key)stage.key(e.code)});
 const press=code=>e=>{e.preventDefault();if(!paused&&stage&&stage.key)stage.key(code)};
-$('#bL').addEventListener('pointerdown',press('ArrowLeft'));$('#bR').addEventListener('pointerdown',press('ArrowRight'));$('#bF').addEventListener('pointerdown',press('Space'));
+$('#bL').addEventListener('pointerdown',press('ArrowLeft'));$('#bR').addEventListener('pointerdown',press('ArrowRight'));$('#bF').addEventListener('pointerdown',press('Space'));['pointerup','pointercancel','pointerleave'].forEach(k=>{$('#bF').addEventListener(k,relG);$('#c').addEventListener(k,relG)});
 $('#c').addEventListener('pointerdown',e=>{if(!paused&&stage&&stage.point&&!ADM.fly)stage.point(e)});
 $('#snd').onclick=()=>{G.sound=!G.sound;$('#snd').textContent='Âm thanh: '+(G.sound?'Bật':'Tắt');if(G.sound)audio();audioMute()};
 function rm(o,disp){if(!o)return;if(o.parent)o.parent.remove(o);if(disp)o.traverse(c=>{if(c.geometry)c.geometry.dispose()})}

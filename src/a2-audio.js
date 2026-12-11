@@ -101,7 +101,7 @@ function audioStage(st){if(!AC)return;mkBus();
 let lastPz=null,ambT=3;
 function audioTick(dt){if(!AC||!BUS)return;const t=AC.currentTime,p=!!(paused||G.locked),s=stage;
  if(p!==lastPz){lastPz=p;BUS.mus.gain.setTargetAtTime(p?.2:.5,t,.25);BUS.amb.gain.setTargetAtTime(p?.2:.6,t,.25)}
- if(ENG.n){let sp=0;if(s===ST1)sp=(s.v||0)*(s.boost>0?1.6:1);else if(s===ST3)sp=(s.base||0)*(s.boost>0?1.5:1);else if(s===END)sp=s.v||0;
+ if(ENG.n){let sp=0;if(s===ST1)sp=(s.v||0)*(s.boost>0?1.6:1);else if(s===ST3)sp=(s.v||0)*(s.gas?1.15:.9);else if(s===END)sp=s.v||0;
   engineSet(sp,!p&&(sp>.5||s===END));if(ENG.kind==='tank'&&!p){ENG.clank+=sp*dt;if(ENG.clank>2.4){ENG.clank=0;sfx('clank',Math.min(1,sp/25))}}}
  if(!p&&s&&s!==MENU&&s!==END){ambT-=dt;if(ambT<=0){ambT=rnd(2.5,6);sfx(s===ST2&&Math.random()<.6?'flak':'far',rnd(.5,1))}}}
 
@@ -119,6 +119,7 @@ const SFX2={
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.8);g.gain.setValueAtTime(.09,t+8);g.gain.exponentialRampToValueAtTime(.0001,t+8.8);o.start(t);o.stop(t+9)},
  far(v){const t=AC.currentTime;hiss(t,1.6,.25*v,BUS.amb,{ft:'lowpass',f:260,f1:60,a:.02,rv:.6});tone('sine',55,t,1,.25*v,BUS.amb,{f1:30})},
  clank(v){const t=AC.currentTime;hiss(t,.05,.07*v,BUS.sfx,{ft:'highpass',f:2600});tone('square',420+Math.random()*120,t,.04,.025*v,BUS.sfx,{lp:2000})},
+ skid(v){const t=AC.currentTime;hiss(t,1.1,.35,BUS.sfx,{f:1300,q:4,f1:700,a:.02,rv:.2});hiss(t,.8,.3,BUS.sfx,{ft:'lowpass',f:500});tone('sawtooth',70,t,.9,.1,BUS.sfx,{f1:40,lp:300})},
  gear(v){const t=AC.currentTime;tone('sawtooth',90,t,.5,.12,BUS.sfx,{f1:160,lp:600});hiss(t,.3,.1,BUS.sfx,{f:300})},
  crash(v){const t=AC.currentTime,o=BUS.sfx;
   hiss(t,1.9,1,o,{ft:'lowpass',f:4200,f1:160,a:.002,rv:.5});tone('sine',64,t,1.2,1,o,{f1:24,ft:.8,rv:.4});

@@ -4,7 +4,7 @@ Game 3D trên trình duyệt cho phần thuyết trình VNR202, nhóm 9: kháng 
 
 1. **Đường Trường Sơn (1969–1972).** Lái xe ZIL‑157 trên đường 4 làn, né bom, nhặt vật phẩm.
 2. **Hà Nội 12 ngày đêm (12/1972).** Phóng SAM‑2 bắn hạ B‑52.
-3. **Tiến về Sài Gòn (1–4/1975).** Lái xe tăng 390 từ Tây Nguyên, qua Huế, Đà Nẵng về Sài Gòn. Cảnh cuối là xe tăng húc đổ cổng Dinh Độc Lập rồi kéo cờ.
+3. **Thần tốc về Sài Gòn (1–4/1975).** Lái xe tăng 390 từ Tây Nguyên, qua Huế, Đà Nẵng về Sài Gòn. Giữ ga để tăng tốc và nhả ra để phanh trước biển CUA GẮT. Phải tiếp nhiên liệu và về trước hạn. Cảnh cuối là xe tăng húc đổ cổng Dinh Độc Lập rồi kéo cờ.
 
 Mỗi chặng có 5 câu hỏi lấy từ giáo trình. Model, texture và âm thanh đều dựng bằng mã, theo tư liệu ghi trong [docs/tu-lieu-model.md](docs/tu-lieu-model.md).
 
