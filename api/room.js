@@ -17,8 +17,16 @@ const MAX_SCORE = 20000;
 const GRACE = 5000;            // nhận điểm trễ tối đa 5 giây sau khi hết giờ (mạng chậm)
 
 function env() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  const E = process.env;
+  let url = E.KV_REST_API_URL || E.UPSTASH_REDIS_REST_URL;
+  let token = E.KV_REST_API_TOKEN || E.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) {
+    // Khi Connect database, Vercel có thể thêm tiền tố tuỳ chọn (vd. STORAGE_KV_REST_API_URL)
+    for (const [suf, tsuf] of [['KV_REST_API_URL', 'KV_REST_API_TOKEN'], ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']]) {
+      const k = Object.keys(E).find(n => n.endsWith('_' + suf) && E[n.slice(0, -suf.length) + tsuf]);
+      if (k) { url = E[k]; token = E[k.slice(0, -suf.length) + tsuf]; break; }
+    }
+  }
   return url && token ? { url: url.replace(/\/$/, ''), token } : null;
 }
 
