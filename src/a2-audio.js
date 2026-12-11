@@ -101,7 +101,7 @@ function audioStage(st){if(!AC)return;mkBus();
 let lastPz=null,ambT=3;
 function audioTick(dt){if(!AC||!BUS)return;const t=AC.currentTime,p=!!(paused||G.locked),s=stage;
  if(p!==lastPz){lastPz=p;BUS.mus.gain.setTargetAtTime(p?.2:.5,t,.25);BUS.amb.gain.setTargetAtTime(p?.2:.6,t,.25)}
- if(ENG.n){let sp=0;if(s===ST1)sp=(s.v||0)*(s.boost>0?1.6:1);else if(s===ST3)sp=(s.v||0)*(s.gas?1.15:.9);else if(s===END)sp=s.v||0;
+ if(ENG.n){let sp=0;if(s===ST1)sp=(s.v||0)*(s.boost>0?1.6:1);else if(s===ST3)sp=(s.base||0)*(s.boost>0?1.5:1)*(s.slow>0?.55:1);else if(s===END)sp=s.v||0;
   engineSet(sp,!p&&(sp>.5||s===END));if(ENG.kind==='tank'&&!p){ENG.clank+=sp*dt;if(ENG.clank>2.4){ENG.clank=0;sfx('clank',Math.min(1,sp/25))}}}
  if(!p&&s&&s!==MENU&&s!==END){ambT-=dt;if(ambT<=0){ambT=rnd(2.5,6);sfx(s===ST2&&Math.random()<.6?'flak':'far',rnd(.5,1))}}}
 

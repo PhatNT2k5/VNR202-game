@@ -3,12 +3,7 @@
 const BIO=['rung','caonguyen','dongbang','venbien','venbien','dothi'];
 const BIOC={rung:0x5a7a3a,caonguyen:0xa0603a,dongbang:0xffffff,venbien:0xd8c89a,dothi:0x8a8478};
 const SHC={rung:0x8a6a48,caonguyen:0x9a4a2a,dongbang:0x8a7a5a,venbien:0xd0c094,dothi:0xa8a49a};
-/* Khúc cua gắt: mỗi cua là một đoạn đường lượn chữ S (lệch A mét trên quãng W mét). Tốc độ an toàn tính theo bán kính cong. */
-const BENDS=[[240,18,70],[420,-20,60],[700,16,90],[880,-18,64],[1250,20,58],[1400,-16,100],[1700,18,62],[1860,-20,76],[2250,16,56],[2400,-18,84],[2750,20,60],[2880,-16,70]].map(([w,A,W])=>{const R=1/(Math.abs(A)*Math.pow(PI/W,2)/2);return{w,A,W,safe:Math.round(Math.sqrt(11*R)*1.1/5)*5}});
-const bendX=w=>{let x=0;for(const b of BENDS){const t=(w-b.w)/b.W;x+=t<=0?0:t>=1?b.A:b.A*(1-Math.cos(PI*t))/2}return x},
- bendD=w=>{let x=0;for(const b of BENDS){const t=(w-b.w)/b.W;if(t>0&&t<1)x+=b.A*PI/(2*b.W)*Math.sin(PI*t)}return x};
-const cx3=w=>14*Math.sin(w/170)+6*Math.sin(w/61+1.3)+bendX(w),dcx3=w=>14/170*Math.cos(w/170)+6/61*Math.cos(w/61+1.3)+bendD(w);
-const KMH=v=>Math.round(v*1.1),DEPOTS=[1120,2120];
+const cx3=w=>22*Math.sin(w/170)+10*Math.sin(w/61+1.3),dcx3=w=>22/170*Math.cos(w/170)+10/61*Math.cos(w/61+1.3);
 const T3L=200,AMP={rung:14,caonguyen:22,dongbang:0,venbien:2.5,dothi:0};
 const TCOL={rung:[0x2e4a22,0x3a5a2a],caonguyen:[0x8a4226,0x4a6a2a],dongbang:[0x4e6e34,0x5a7a3a],venbien:[0xd8c89a,0xc8b88a],dothi:[0x6e6a5e,0x7a7468]};
 const ST3={fxN:650,
@@ -18,7 +13,7 @@ const ST3={fxN:650,
  build(c){const s=this,p=c.m.geometry.attributes.position,col=c.m.geometry.attributes.color;for(let i=0;i<p.count;i++){const X=p.getX(i),w=c.wc-p.getZ(i),y=s.h3(X,w);p.setY(i,y);const b=s.bioAt(w),a=Math.abs(X-cx3(w)),n=fbm(X*.06,w*.06,3),T=TCOL[b];
    const k=_c.set(T[n>.5?1:0]);if(b==='caonguyen'&&n>.58)k.set(0x4a6a2a);if(a<9.5)k.lerp(_c2.set(SHC[b]),.6);if(y<-.25)k.set(0xb0a070);if(y>10)k.lerp(_c2.set(0x2a4420),.5);k.convertSRGBToLinear();col.setXYZ(i,k.r,k.g,k.b)}
   p.needsUpdate=col.needsUpdate=true;c.m.geometry.computeVertexNormals();c.m.geometry.computeBoundingSphere()},
- init(){const s=this;G.si=2;Object.assign(s,{L:3000,d:0,v:10,gas:false,boost:0,inv:0,x:0,t:0,done:false,bio:'rung',fuel:80,T:140,left:140,skid:0,skX:0,bi:0,bMax:0,artT:3,warn:'',lowF:false,bends:BENDS.map(b=>({...b,sign:null,done:false,max:0,sk:false})),dep:DEPOTS.map(w=>({w,sign:null,on:false}))});
+ init(){const s=this;G.si=2;Object.assign(s,{L:3000,d:0,base:30,boost:0,slow:0,shield:0,inv:0,lane:1,x:0,obs:[],sh:[],es:[],items:[],spT:2.5,itT:5,rl:0,t:0,done:false,recoil:0,bio:'rung',pend:[]});aimLayer();
  s.st=QB[3].map((x,i)=>({name:x[0],date:x[1],q:pick(x.slice(2)),at:(i+1)/6*s.L,sign:null,asked:false}));
  s.bioAt=w=>BIO[clamp(Math.floor(w/(s.L/6)),0,5)];s.off=w=>cx3(w)-cx3(s.d);
  scene.fog=new THREE.Fog(0xbcd2e2,110,520);
@@ -53,27 +48,39 @@ const ST3={fxN:650,
  s.lm=[];const kd=makeKyDai();scene.add(kd);s.lm.push({g:kd,w:s.st[2].at+40,x:62,fl:kd.userData.flag});
  const k1=makeKarst();scene.add(k1);s.lm.push({g:k1,w:s.st[3].at+70,x:115});const k2=makeKarst();k2.rotation.y=2;k2.scale.setScalar(.8);scene.add(k2);s.lm.push({g:k2,w:s.st[3].at+260,x:140});
  s.tk=makeTank('390',false,true);scene.add(s.tk);
- setHud({name:'Chặng 3 · Thần tốc về Sài Gòn',sub:'Tiếp theo: '+s.st[0].name,date:'1-1975',stat:'0 km/h',statL:'Tốc độ',prog:0});pad('gas');tach(true);
- intro('CHẶNG 3 · 1 – 4/1975','Tiến về Sài Gòn',`<p>Hiệp định Paris đã buộc Mỹ rút quân, nhưng chính quyền Sài Gòn phá hoại hiệp định. Bộ Chính trị quyết tâm giải phóng hoàn toàn miền Nam.</p><p>Lái xe tăng <b>390</b> qua rừng Phước Long, cao nguyên đất đỏ Buôn Ma Thuột, đồng bằng và Kỳ Đài Huế, bờ biển Đà Nẵng tới cửa ngõ Sài Gòn. Giữ <b>Space</b> (hoặc giữ chuột, giữ nút <b>GA</b>) để tăng tốc, nhả ra để phanh. Gặp biển <b>CUA GẮT</b> phải giảm dưới tốc độ ghi trên biển, vào cua quá nhanh xe sẽ văng ra lề. Dừng ở <b>trạm xăng dã chiến</b> (dưới 15 km/h) để tiếp nhiên liệu. Về tới Sài Gòn trước hạn để được thưởng.</p><p>Ở mỗi trạm, trả lời đúng để được thêm nhiên liệu và <b>“thần tốc”</b>.</p>`)},
- key(c){if(c==='Space'||c==='ArrowUp'||c==='KeyW')this.gas=true},keyUp(c){if(c==='Space'||c==='ArrowUp'||c==='KeyW')this.gas=false},
- point(){this.gas=true},pointUp(){this.gas=false},
- hit(dmg,msg){const s=this;s.inv=1.2;addScore(-dmg);toast(msg+' −'+dmg,'#ff8a7a');shake(.7,.6)},
+ const sh=mk(new THREE.SphereGeometry(4.6,28,14,0,PI*2,0,PI/2),new THREE.MeshBasicMaterial({color:0x60ff90,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),s.tk);sh.scale.set(.85,.75,1.3);sh.visible=false;s.shieldM=sh;
+ const SB=new MB();for(let row=0;row<2;row++)for(let k=0;k<5;k++)SB.add(blobG(.5,1,.2,k+row*5).scale(1.15,.45,.6),0xa8956a,{x:-2.3+k*1.15+row*.55,y:.23+row*.42,ry:rnd(-.1,.1),vary:.1});for(let k=-2;k<=2;k++)SB.add(new THREE.TorusGeometry(.45,.025,4,12).rotateY(PI/2),0x5a564c,{x:k,y:.45,z:-1.1});SB.add(C(.04,.04,1.2,4),0x5a4a3a,{x:-2.2,y:.6,z:-1.1});SB.add(C(.04,.04,1.2,4),0x5a4a3a,{x:2.2,y:.6,z:-1.1});
+ const WR=new MB(),bc=(x,y,z)=>fbm(x*2+z,y*3,3)>.55?0x6a3a20:0x2b2724;WR.add(B(2.3,1.3,4.2),0,{y:.95,cf:bc});WR.add(B(2.1,1.1,1.6),0,{y:2.0,z:-1.2,cf:bc});for(const z of[-1.5,1.5])for(const x of[-1.1,1.1])WR.add(C(.45,.45,.3,10).rotateZ(PI/2),0x1e1c1a,{x,y:.45,z});
+ const CR=new MB();CR.add(lathe([[2.2,0],[1.75,.36],[1.4,.3],[1.1,0]],20),0x7a6a58,{vary:.15});
+ s.G={sb:SB.geo(),wr:WR.geo(),cr:CR.geo(),decal:new THREE.PlaneGeometry(5.2,5.2).rotateX(-PI/2),ring:new THREE.RingGeometry(1.3,1.75,36).rotateX(-PI/2),beam:new THREE.CylinderGeometry(.55,.55,7,14,1,true),shell:new THREE.SphereGeometry(.2,6,4)};
+ s.M={vm:VM({roughness:1}),vmf:VMF(),decal:new THREE.MeshStandardMaterial({map:TX.crater,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}),shell:new THREE.MeshBasicMaterial({color:0xffe9a0}),eshell:new THREE.MeshBasicMaterial({color:0xff7050}),red:new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false})};
+ s.etM=makeEnemyTank();
+ setHud({name:'Chặng 3 · Tiến về Sài Gòn',sub:'Tiếp theo: '+s.st[0].name,date:'1-1975',stat:'Bình thường',statL:'Tốc độ',prog:0});pad('lrf');
+ intro('CHẶNG 3 · 1 – 4/1975','Tiến về Sài Gòn',`<p>Hiệp định Paris đã buộc Mỹ rút quân, nhưng chính quyền Sài Gòn phá hoại hiệp định. Bộ Chính trị quyết tâm giải phóng hoàn toàn miền Nam.</p><p>Lái xe tăng <b>390</b> qua rừng Phước Long, cao nguyên đất đỏ Buôn Ma Thuột, đồng bằng và Kỳ Đài Huế, bờ biển Đà Nẵng tới cửa ngõ Sài Gòn. ◀ ▶ hoặc A / D để đổi làn, <b>Space</b> hoặc nút <b>BẮN</b> để phá vật cản. <b>Pháo thủ:</b> xe tăng địch hiện kèm <b>vòng ngắm co lại</b>, khi vòng chuyển xanh thì bấm Space hoặc chạm thẳng vào xe địch để bắn trúng (+100). Hố bom không phá được, phải tránh.</p><p><b>Canh nhịp:</b> tới mỗi thành phố, bấm đúng lúc kim vào vùng xanh để húc cổng, cắm cờ giải phóng. Sau đó trả lời câu hỏi, đúng thì được <b>“thần tốc”</b>.</p>`)},
+ key(c){if(c==='Space')this.fire();if(c==='ArrowLeft'||c==='KeyA')this.lane=Math.max(0,this.lane-1);if(c==='ArrowRight'||c==='KeyD')this.lane=Math.min(2,this.lane+1)},point(e){const s=this;const o=s.obs.find(o=>o.type==='etank'&&!o.fired&&!o.dead&&o.el&&o.scr&&Math.hypot(o.scr[0]-e.clientX,o.scr[1]-e.clientY)<95);if(o)return s.aimShot(o,o.aim.t>=AIM1);this.fire()},
+ aimShot(o,perfect){const s=this;if(s.rl>0||s.done)return;s.rl=.45;s.recoil=.45;o.dead=true;const u=s.tk.userData,p=new V3();
+  const tp=o.m.position.clone();tp.y+=1.4;u.tur.rotation.y=Math.atan2(-(tp.x-s.x),-tp.z)-s.tk.rotation.y;u.tur.updateMatrixWorld&&u.tur.updateMatrixWorld(true);u.muz.getWorldPosition(p);
+  fx.flash(p,6,40,.25,0xffd080);for(let i=0;i<8;i++)fx.spawn(p,{v:new V3(rnd(-3,3),rnd(-1,2),rnd(-14,-6)),life:rnd(.1,.25),s0:1.4,s1:2.6,c0:0xfff0b0,c1:0xff6010,add:true});
+  for(let k=1;k<=10;k++)fx.spawn(p.clone().lerp(tp,k/10),{life:.18,s0:.5,c0:0xffd080,add:true,flow:false});sfx('shot');shake(.15,.2);
+  if(o.el)o.el.classList.add('hit');s.pend.push({o,t:.14,perfect})},
+ fire(){const s=this;if(s.rl>0||s.done)return;{const g=s.obs.filter(o=>o.type==='etank'&&!o.fired&&!o.dead&&o.aim&&o.aim.t>=AIM1).sort((a,b)=>b.aim.t-a.aim.t)[0];if(g)return s.aimShot(g,true)}s.rl=.5;s.recoil=.45;const u=s.tk.userData,p=new V3();u.muz.getWorldPosition(p);
+  fx.flash(p,6,40,.25,0xffd080);for(let i=0;i<8;i++)fx.spawn(p,{v:new V3(rnd(-3,3),rnd(-1,2),rnd(-14,-6)),life:rnd(.1,.25),s0:1.4,s1:2.6,c0:0xfff0b0,c1:0xff6010,add:true});for(let i=0;i<8;i++)fx.spawn(p,{v:new V3(rnd(-3,3),rnd(0,2),rnd(-5,0)),life:rnd(1,2),s0:1,s1:4,c0:0x9a9488,a:.6,drag:1,smoke:true});
+  s.sh.push({m:mk(s.G.shell,s.M.shell,scene),w:s.d+5.5,ln:s.lane});sfx('shot');shake(.15,.2)},
+ spawn(){const s=this,r=Math.random(),ln=Math.random()<.45?s.lane:Math.floor(rnd(0,3)),w=s.d+240,g=new THREE.Group();let type;
+  if(r<.3){type='barr';const m=mk(s.G.sb,s.M.vm,g);m.castShadow=true}
+  else if(r<.52){type='wreck';const m=mk(s.G.wr,s.M.vm,g);m.rotation.y=rnd(-.5,.5);m.castShadow=true}
+  else if(r<.72){type='crater';mk(s.G.decal,s.M.decal,g,0,.06,0);mk(s.G.cr,s.M.vm,g).receiveShadow=true}
+  else{type='etank';const m=s.etM.clone();m.rotation.y=PI;g.add(m);g.userData.muz=m.getObjectByName('muz')}
+  scene.add(g);const o={type,ln,w,m:g,fired:false};if(type==='etank'){o.ring=mk(s.G.ring,s.M.red.clone(),scene);o.ring.visible=false}s.obs.push(o);s.place(o)},
+ place(o){const s=this,x=LANES3[o.ln]+s.off(o.w),z=s.d-o.w;o.m.position.set(x,0,z);o.m.rotation.y=-Math.atan(dcx3(o.w))},
+ item(){const s=this,type=Math.random()<.5?'shield':'boost',ln=Math.floor(rnd(0,3)),w=s.d+240,col=type==='shield'?0x50ff80:0xffc030,g=new THREE.Group();
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:type==='shield'?TX.iShield:TX.iBoost,transparent:true,depthWrite:false,fog:false}));sp.scale.set(1.8,1.8,1);sp.position.y=1.8;g.add(sp);
+  mk(s.G.beam,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),g,0,3.5,0);scene.add(g);s.items.push({type,ln,w,m:g,sp,t:0})},
+ hit(dmg,msg){const s=this;if(s.inv>0)return;if(s.shield>0){s.inv=.6;toast('Khiên bảo vệ!','#8cf0a0');return}s.inv=1.2;s.slow=1.5;addScore(-dmg);toast(msg+' −'+dmg,'#ff8a7a');shake(.6,.5)},
  sign(st){const s=this,g=signBoard([[st.name.toUpperCase(),'800 64px "Saira Condensed", Arial'],[st.date,'600 40px "Be Vietnam Pro", Arial']],'#b81d24','#fff6d8');
   for(const dx of[3.4,4.6]){mk(C(.04,.04,5,5),mat(0x555555),g,dx,2.5,0);const f=makeFlag(1.5,1);f.position.set(dx,4.5,0);g.add(f)}scene.add(g);return g},
- bendSign(b){const g=signBoard([['CUA GẮT','800 70px "Saira Condensed", Arial'],['≤ '+b.safe+' km/h','800 56px "Saira Condensed", Arial']],'#f2c230','#1a1a1a');scene.add(g);
-  const ch=new THREE.Group(),cm=new THREE.MeshBasicMaterial({map:textTex([[b.A>0?'▶▶':'◀◀','800 110px Arial']],256,128,'#f2c230','#1a1a1a')});
-  for(let k=0;k<5;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),cm);m.userData.k=k;m.userData.pl=1;ch.add(m);const p=mk(C(.05,.05,1.4,5),mat(0x333333),ch,0,.7,0);p.userData.k=k}scene.add(ch);b.ch=ch;return g},
- depotSign(dp){const g=signBoard([['TRẠM XĂNG','800 64px "Saira Condensed", Arial'],['dừng dưới 15 km/h','600 40px "Be Vietnam Pro", Arial']],'#2f3a22','#f2e6b8');
-  const dr=new MB();for(let k=0;k<8;k++)dr.add(C(.3,.3,.9,10),k%2?0x3a5a2a:0x6a5a3a,{x:-1.5+(k%4)*.7,y:.45+(k>3?.9:0),z:-1+(k%2)*.4});dr.add(B(3,.1,2),0x5a4a30,{y:.02});mk(dr.geo(),VMF(),g,0,0,-3);scene.add(g);return g},
- update(dt){const s=this;s.t+=dt;if(s.boost>0)s.boost-=dt;if(s.inv>0)s.inv-=dt;
-  // ga / phanh / nhiên liệu
-  const vmax=(s.fuel>0?46:8)*(s.boost>0?1.2:1);
-  if(s.skid>0){s.skid-=dt;s.v=Math.max(2,s.v-40*dt)}
-  else if(s.gas&&s.fuel>0)s.v=Math.min(vmax,s.v+(s.v<20?16:9)*dt);else s.v=Math.max(s.gas?Math.min(s.v,8):0,s.v-(s.gas?8:24)*dt);
-  if(s.v>vmax)s.v=Math.max(vmax,s.v-20*dt);
-  s.fuel=Math.max(0,s.fuel-(s.gas?1.35:.2)*dt);if(s.fuel<=0&&!s.lowF){s.lowF=true;toast('Hết nhiên liệu! Tới trạm xăng','#ff8a7a')}if(s.fuel>5)s.lowF=false;
-  if(!s.done)s.left-=dt;
-  const v=s.v;s.d+=v*dt;fx.flowZ=v;
+ update(dt){const s=this;s.t+=dt;['boost','slow','shield','inv'].forEach(k=>{if(s[k]>0)s[k]-=dt});s.rl-=dt;
+  const v=s.base*(s.boost>0?1.5:1)*(s.slow>0?.55:1);s.d+=v*dt;fx.flowZ=v;
   const c0=cx3(s.d),hd=-Math.atan(dcx3(s.d));
   const rp=s.road.geometry.attributes.position,sp=s.shoulder.geometry.attributes.position;for(let i=0;i<rp.count;i++){const z=rp.getZ(i),o=cx3(s.d-z)-c0;rp.setX(i,s.rx0[i]+o);sp.setX(i,s.sx0[i]+o)}rp.needsUpdate=sp.needsUpdate=true;
   TX.asph.offset.y=s.d/20;for(const c of s.ch){if(c.wc+T3L/2<s.d-25){c.wc+=3*T3L;s.build(c)}c.m.position.set(-c0,0,s.d-c.wc)}s.sea.position.x=-c0;
@@ -82,45 +89,66 @@ const ST3={fxN:650,
   for(const it of s.apc.it){const z=s.d-it.w;if(it.s>0&&z>-160&&z<20&&Math.random()<.08)fx.spawn(new V3(it.x+s.off(it.w),2,z),{v:new V3(rnd(-.4,.4),rnd(2,4),0),life:rnd(3,5),s0:1.5,s1:6,c0:0x2e2a26,a:.55,smoke:true});if(it.s>0&&z>-80&&z<10&&Math.random()<.1)fx.spawn(new V3(it.x+s.off(it.w)+rnd(-.8,.8),1.2,z+rnd(-1,1)),{v:new V3(0,rnd(1,2),0),life:.7,s0:.8,s1:.3,c0:0xffa040,c1:0xff3000,add:true})}
   s.deco.forEach(d=>d.upd(s.d,s.off));
   for(const l of s.lm){const z=s.d-l.w;l.g.visible=z<120&&z>-700;l.g.position.set(l.x+s.off(l.w),Math.min(0,s.h3(cx3(l.w)+l.x,l.w)),z);if(l.fl&&l.g.visible)l.fl.userData.wave(s.t)}
-  // khúc cua: biển báo, cọc tiêu, chấm điểm vào cua
-  let warn=null;
-  for(const bd of s.bends){const z0=s.d-bd.w;
-   if(bd.sign===null&&bd.w-s.d<260)bd.sign=s.bendSign(bd);
-   if(bd.sign){const sw=bd.w-70,out=bd.A>0?-1:1;bd.sign.position.set(8+s.off(sw),0,s.d-sw);bd.sign.rotation.y=-.35-Math.atan(dcx3(sw));
-    bd.ch.children.forEach(m=>{const k=m.userData.k,w=bd.w+bd.W*(.1+k*.2),side=out*6.4;m.position.set(side+s.off(w),m.userData.pl?1.6:.7,s.d-w);m.rotation.y=-Math.atan(dcx3(w))});
-    if(s.d-bd.w-bd.W>60){rm(bd.sign);rm(bd.ch);bd.sign=false}}
-   const pre=bd.w-s.d;if(!warn&&!bd.done&&pre<170&&pre>-bd.W)warn=bd;
-   if(!bd.done&&s.d>=bd.w-8&&s.d<=bd.w+bd.W){bd.max=Math.max(bd.max,KMH(v));if(!bd.sk&&KMH(v)>bd.safe+4){bd.sk=true;s.skid=2.2;s.skX=(bd.A>0?-1:1)*rnd(3.5,5);s.hit(40,'Vào cua quá nhanh, xe văng ra lề!');sfx('skid');for(let k=0;k<6;k++)dust(new V3(s.x+rnd(-2,2),.5,rnd(-2,2)),1.3,s.bio==='caonguyen'?0xa86a48:0x9a8a6a)}}
-   if(!bd.done&&s.d>bd.w+bd.W){bd.done=true;if(!bd.sk){addScore(40);toast('Vào cua chuẩn! +40','#a6e88a')}}}
-  // trạm xăng dã chiến
-  for(const dp of s.dep){if(dp.sign===null&&dp.w-s.d<260)dp.sign=s.depotSign(dp);if(dp.sign){dp.sign.position.set(8+s.off(dp.w),0,s.d-dp.w);dp.sign.rotation.y=-.3-Math.atan(dcx3(dp.w));if(s.d-dp.w>60){rm(dp.sign);dp.sign=false}}
-   const inZ=s.d>dp.w-12&&s.d<dp.w+30;if(inZ&&KMH(v)<=15&&s.fuel<100){s.fuel=Math.min(100,s.fuel+38*dt);if(!dp.on){dp.on=true;toast('Đang tiếp nhiên liệu…','#a6e88a');sfx('pick')}}}
-  // pháo kích hai bên đường cho không khí chiến trường
-  s.artT-=dt;if(s.artT<=0){s.artT=rnd(1.8,4);const w=s.d+rnd(60,170),side=Math.random()<.5?-1:1;boom(new V3(side*rnd(14,40)+s.off(w),.5,s.d-w),rnd(1.2,2),.35,{ground:true,lite:true})}
-  // xe tăng: bám đường, văng khi vào cua nhanh
-  s.x=s.skid>0?lerp(s.x,s.skX,Math.min(1,dt*3)):lerp(s.x,0,Math.min(1,dt*1.5));
-  const u=s.tk.userData,lean=warn&&s.d>=warn.w?(warn.A>0?-1:1)*Math.min(.12,Math.max(0,KMH(v)-warn.safe)*.01):0;
-  s.tk.position.set(s.x,Math.sin(s.t*14)*.02*Math.min(1,v/20),0);s.tk.rotation.y=hd+(s.skid>0?Math.sin(s.t*9)*.35:0)+lean*3;s.tk.rotation.z=lean;
-  u.roll(s.d);u.tick(s.t);s.tk.visible=s.inv>0?Math.floor(s.t*12)%2===0:true;
-  if(v>3&&Math.random()<.6)for(const sx of[-1.3,1.3])fx.spawn(new V3(s.x+sx,.3,3.2),{v:new V3(rnd(-1,1),rnd(.5,1.5),2),life:1.4,s0:.8,s1:3.2*Math.min(1,v/25)+.5,c0:s.bio==='caonguyen'?0xa86a48:0xb09a7a,a:.4,smoke:true});
-  if(Math.random()<(s.gas?.7:.25))fx.spawn(new V3(s.x+.55,1.8,3.2),{v:new V3(rnd(-.3,.3),rnd(1,2),1),life:1.5,s0:.4,s1:s.gas?2.2:1.2,c0:0x3a3a3a,a:s.gas?.55:.35,smoke:true});
+  const tx=LANES3[s.lane];s.x+=(tx-s.x)*Math.min(1,dt*6);const u=s.tk.userData;s.tk.position.set(s.x,Math.sin(s.t*14)*.02,0);s.tk.rotation.y=hd+(tx-s.x)*.06;
+  u.roll(s.d);u.tick(s.t);s.recoil=Math.max(0,s.recoil-dt*1.6);u.gun.position.z=-1.2+s.recoil;s.tk.visible=s.inv>0&&s.shield<=0?Math.floor(s.t*12)%2===0:true;
+  s.shieldM.visible=s.shield>0;if(s.shield>0)s.shieldM.material.opacity=.12+.08*Math.sin(s.t*8);
+  if(Math.random()<.6)for(const sx of[-1.3,1.3])fx.spawn(new V3(s.x+sx,.3,3.2),{v:new V3(rnd(-1,1),rnd(.5,1.5),2),life:1.4,s0:.8,s1:3.2,c0:s.bio==='caonguyen'?0xa86a48:0xb09a7a,a:.4,smoke:true});
+  if(Math.random()<.4)fx.spawn(new V3(s.x+.55,1.8,3.2),{v:new V3(rnd(-.3,.3),rnd(1,2),1),life:1.5,s0:.4,s1:1.6,c0:0x3a3a3a,a:.4,smoke:true});
   if(s.boost>0)for(let i=0;i<2;i++)fx.spawn(new V3(s.x+rnd(-2.5,2.5),rnd(.3,3),rnd(-6,4)),{v:new V3(0,0,60),life:.25,s0:.18,c0:0xffe7a0,add:true,a:.6});
-  cam.fov=lerp(cam.fov,60+Math.max(0,v-25)*.4,dt*3);cam.updateProjectionMatrix();
-  // trạm hỏi đáp
+  cam.fov=lerp(cam.fov,s.boost>0?70:60,dt*3);cam.updateProjectionMatrix();
+  const nearSt=s.st.some(st=>Math.abs(st.at-s.d-200)<70);
+  if(s.d<s.L-200&&!nearSt){s.spT-=dt;if(s.spT<=0){s.spawn();s.spT=rnd(1.3,2.2)*(30/v)}s.itT-=dt;if(s.itT<=0){s.item();s.itT=rnd(6,9)}}
+  for(let i=s.obs.length-1;i>=0;i--){const o=s.obs[i];s.place(o);const z=s.d-o.w;
+   if(o.type==='wreck'&&Math.random()<.12)fx.spawn(new V3(o.m.position.x,2,z),{v:new V3(0,rnd(1.5,3),0),life:3,s0:1.5,s1:5,c0:0x2a2624,a:.55,smoke:true});
+   if(o.type==='etank'){if(!o.aim&&z>-215&&!o.fired){o.aim={t:0};o.el=aimEl()}if(o.aim&&!o.fired)o.aim.t+=dt;if(o.el)aimUpd(o);o.ring.visible=!o.fired&&!!o.aim;if(o.ring.visible){o.ring.position.set(LANES3[o.ln]+s.off(s.d+6),.09,-6);o.ring.material.opacity=.4+.35*Math.sin(s.t*14)}
+    if(!o.fired&&!o.dead&&((o.aim&&o.aim.t>=AIM2)||z>-30)){if(o.el)o.el.remove();o.el=null;o.fired=true;o.ring.visible=false;const p=new V3();o.m.userData.muz.getWorldPosition(p);fx.flash(p,5,40,.25,0xffc070);for(let k=0;k<6;k++)fx.spawn(p,{v:rndv(3),life:.3,s0:1.5,s1:3,c0:0xfff0b0,c1:0xff5010,add:true});sfx('shot',.6);s.es.push({m:mk(s.G.shell,s.M.eshell,scene),w:o.w-6,ln:o.ln})}}
+   if(z>-3.8&&z<3&&!o.hit){if(Math.abs(s.x-LANES3[o.ln])<1.7){o.hit=true;
+     if(o.type==='crater'){s.hit(20,'Sa xuống hố bom!');dust(new V3(s.x,.5,-1),1.4,0x8a7458)}else{boom(new V3(o.m.position.x,1,z),1.4,null,{ground:true});s.hit(40,o.type==='etank'?'Đâm vào xe tăng địch!':'Va phải vật cản!');rm(o.m);if(o.ring)rm(o.ring);if(o.el)o.el.remove();s.obs.splice(i,1);continue}}}
+   if(z>25){rm(o.m);if(o.ring)rm(o.ring);if(o.el)o.el.remove();s.obs.splice(i,1)}}
+  s.tk.userData.tur.rotation.y*=Math.max(0,1-dt*2.5);
+  for(let i=s.pend.length-1;i>=0;i--){const q=s.pend[i];q.t-=dt;if(q.t>0)continue;s.pend.splice(i,1);const o=q.o,k=s.obs.indexOf(o);if(k<0)continue;
+   boom(new V3(o.m.position.x,1.2,o.m.position.z),2.2,.8,{ground:true});const pts=q.perfect?100:50;addScore(pts);toast(q.perfect?'CHÍNH XÁC! Diệt xe tăng địch +100':'Diệt xe tăng địch +50',q.perfect?'#ffd27a':'#fff');
+   rm(o.m);if(o.ring)rm(o.ring);if(o.el)o.el.remove();s.obs.splice(k,1)}
+  for(let i=s.sh.length-1;i>=0;i--){const h=s.sh[i];h.w+=280*dt;h.m.position.set(LANES3[h.ln]+s.off(h.w),1.85,s.d-h.w);fx.spawn(h.m.position,{life:.1,s0:.6,c0:0xffd080,add:true,flow:false});
+   let hit=null;for(const o of s.obs)if(o.type!=='crater'&&o.ln===h.ln&&h.w>=o.w-2&&h.w<o.w+4){hit=o;break}
+   if(hit){boom(new V3(hit.m.position.x,1.2,hit.m.position.z),hit.type==='etank'?2.2:1.6,.7,{ground:true});addScore(hit.type==='etank'?50:25);if(hit.type==='etank')toast('Diệt xe tăng địch! +50','#ffd27a');rm(hit.m);if(hit.ring)rm(hit.ring);if(hit.el)hit.el.remove();s.obs.splice(s.obs.indexOf(hit),1);rm(h.m);s.sh.splice(i,1);continue}
+   if(h.w>s.d+270){rm(h.m);s.sh.splice(i,1)}}
+  for(let i=s.es.length-1;i>=0;i--){const e=s.es[i];e.w-=140*dt;e.m.position.set(LANES3[e.ln]+s.off(e.w),1.9,s.d-e.w);fx.spawn(e.m.position,{life:.12,s0:.7,c0:0xff9060,add:true,flow:false});
+   if(e.w<=s.d+1.5){if(Math.abs(s.x-LANES3[e.ln])<1.6){boom(new V3(s.x,1.6,-1),1.3,null);s.hit(35,'Trúng đạn xe tăng địch!')}else boom(new V3(e.m.position.x,.5,e.m.position.z),1,.4,{ground:true});rm(e.m);s.es.splice(i,1)}}
+  for(let i=s.items.length-1;i>=0;i--){const it=s.items[i];it.t+=dt;const z=s.d-it.w;it.m.position.set(LANES3[it.ln]+s.off(it.w),0,z);it.sp.position.y=1.8+Math.sin(it.t*3)*.25;
+   if(Math.abs(z)<2.6&&Math.abs(s.x-LANES3[it.ln])<1.7){sfx('pick');if(it.type==='shield'){s.shield=8;toast('Khiên bảo vệ 8 giây','#8cf0a0')}else{s.boost=5;toast('Thần tốc!','#ffd27a');addScore(15)}rm(it.m);s.items.splice(i,1);continue}
+   if(z>25){rm(it.m);s.items.splice(i,1)}}
   let cur=null;for(const st of s.st){if(st.sign===null&&st.at-s.d<300)st.sign=s.sign(st);if(st.sign){const z=s.d-st.at+2;st.sign.position.set(8.5+s.off(st.at),0,z);st.sign.rotation.y=-.35-Math.atan(dcx3(st.at));st.sign.children.forEach(c=>c.userData.wave&&c.userData.wave(s.t));if(z>40){rm(st.sign);st.sign=false}}
-   if(!st.asked&&s.d>=st.at){st.asked=true;s.gas=false;ask(st.q,'TRẠM '+st.name.toUpperCase(),ok=>{if(ok){s.boost=6;s.fuel=Math.min(100,s.fuel+30);toast('THẦN TỐC! +30% nhiên liệu','#ffd27a')}else{s.fuel=Math.min(100,s.fuel+10);toast('Chỉ nhận được ít nhiên liệu','#ffb0a0')}})}
+   if(!st.asked&&s.d>=st.at){st.asked=true;rhythm(st,()=>ask(st.q,'TRẠM '+st.name.toUpperCase(),ok=>{if(ok){s.boost=6;toast('THẦN TỐC! Tăng tốc','#ffd27a')}else{s.slow=3;toast('Chậm lại…','#ffb0a0')}}))}
    if(st.asked)cur=st}
-  const nx=s.st.find(st=>!st.asked);s.warn=warn;
-  setHud({prog:s.d/s.L,date:cur?cur.date:'1-1975',sub:nx?'Tiếp theo: '+nx.name:'Tiến vào Dinh Độc Lập',stat:KMH(v)+' km/h'});
-  tachUpd(s,warn);
-  if(!s.done&&s.d>=s.L){s.done=true;s.gas=false;pad(null);tach(false);const tb=Math.max(0,Math.round(s.left))*6,fb=Math.round(s.fuel)*2;addScore(tb+fb);
-   openCard(`<div class="tag">26 – 30/4/1975 · CHIẾN DỊCH HỒ CHÍ MINH</div><h2>Tiến vào trung tâm Sài Gòn</h2><p>${s.left>0?`Về sớm hơn hạn <b>${Math.round(s.left)} giây</b> (+${tb} điểm).`:'Về chậm hơn hạn, không có thưởng thời gian.'} Nhiên liệu còn <b>${Math.round(s.fuel)}%</b> (+${fb} điểm).</p><p>Sau 4 ngày đêm tiến công, các cánh quân tiến vào nội đô. Mục tiêu cuối cùng: <b>Dinh Độc Lập</b>.</p><div class="row"><button id="cN">Xem trận cuối</button></div>`);$('#cN').onclick=()=>{closeCard();go(END)}}
+  const nx=s.st.find(st=>!st.asked);
+  setHud({prog:s.d/s.L,date:cur?cur.date:'1-1975',sub:(nx?'Tiếp theo: '+nx.name:'Tiến vào Dinh Độc Lập')+(s.shield>0?' · Khiên '+Math.ceil(s.shield)+' s':''),stat:s.boost>0?'Thần tốc':s.slow>0?'Chậm':'Bình thường'});
+  if(!s.done&&s.d>=s.L){s.done=true;pad(null);openCard(`<div class="tag">26 – 30/4/1975 · CHIẾN DỊCH HỒ CHÍ MINH</div><h2>Tiến vào trung tâm Sài Gòn</h2><p>Sau 4 ngày đêm tiến công, các cánh quân tiến vào nội đô. Mục tiêu cuối cùng: <b>Dinh Độc Lập</b>.</p><div class="row"><button id="cN">Xem trận cuối</button></div>`);$('#cN').onclick=()=>{closeCard();go(END)}}
   const fw=new V3(-Math.sin(hd),0,-Math.cos(hd)),rt=new V3(Math.cos(hd),0,-Math.sin(hd));
-  cam.position.set(s.x*.5,5.4,0).addScaledVector(fw,-12.5-Math.min(3,v*.05)).addScaledVector(rt,1.6);cam.lookAt(s.off(s.d+18)+s.x*.6,1.6,-18);sunFollow(s.x,0,-10)}
+  cam.position.set(s.x,5.4,0).addScaledVector(fw,-12.5).addScaledVector(rt,1.6);cam.lookAt(s.off(s.d+18)+s.x*.6,1.6,-18);sunFollow(s.x,0,-10)}
 };
-/* đồng hồ tốc độ, nhiên liệu, thời hạn chặng 3 */
-function tach(on){let e=$('#tach');if(!e){e=document.createElement('div');e.id='tach';e.innerHTML='<div class="sp"><b id="tkV">0</b><span>km/h</span></div><div class="bar"><i id="tkB"></i><em id="tkS"></em></div><div class="row2"><div>Nhiên liệu<div class="bar f"><i id="tkF"></i></div></div><div>Thời hạn<div id="tkT">--</div></div></div><div id="tkW"></div>';document.body.appendChild(e)}e.hidden=!on}
-function tachUpd(s,w){const k=KMH(s.v);$('#tkV').textContent=k;$('#tkB').style.width=Math.min(100,k/55*100)+'%';const S=$('#tkS');if(w){S.style.display='block';S.style.left=Math.min(100,w.safe/55*100)+'%'}else S.style.display='none';
- $('#tkF').style.width=s.fuel+'%';$('#tkF').classList.toggle('low',s.fuel<20);$('#tkT').textContent=s.left>0?Math.ceil(s.left)+' s':'Quá hạn';$('#tkT').classList.toggle('low',s.left<20);
- const W=$('#tkW');if(w){const over=k>w.safe;W.textContent=s.d<w.w?`Cua gắt sau ${Math.max(0,Math.round(w.w-s.d))} m · giảm dưới ${w.safe} km/h`:`Đang vào cua · tối đa ${w.safe} km/h`;W.className=over?'bad':'ok'}else{const dp=s.dep.find(d=>d.w-s.d<160&&d.w-s.d>-30);W.textContent=dp?`Trạm xăng sau ${Math.max(0,Math.round(dp.w-s.d))} m · dừng dưới 15 km/h`:'';W.className='ok'}
- $('#tach').classList.toggle('gas',!!s.gas)}
+
+/* ---- pháo thủ: vòng ngắm co lại quanh xe tăng địch (vẽ bằng DOM, chiếu từ 3D ra màn hình) ---- */
+const AIM1=1.9,AIM2=3.0;
+function aimLayer(){let a=document.getElementById('aims');if(!a){a=document.createElement('div');a.id='aims';document.body.appendChild(a)}a.innerHTML='';return a}
+function aimEl(){const e=document.createElement('div');e.className='aimR';e.innerHTML='<i></i><b></b>';aimLayer.l=document.getElementById('aims')||aimLayer();aimLayer.l.appendChild(e);return e}
+const _ap=new V3();
+function aimUpd(o){const e=o.el;_ap.copy(o.m.position);_ap.y+=1.5;_ap.project(cam);const W=innerWidth,H=innerHeight,x=(_ap.x+1)/2*W,y=(1-_ap.y)/2*H;o.scr=[x,y];
+ const t=o.aim.t,r=t<AIM1?150-110*(t/AIM1):40,on=_ap.z<1&&x>-50&&x<W+50;e.style.display=on?'':'none';e.style.transform=`translate(${x}px,${y}px)`;e.style.setProperty('--r',r+'px');
+ e.classList.toggle('go',t>=AIM1);e.querySelector('b').textContent=t>=AIM1?'BẮN!':''}
+/* ---- canh nhịp: kim chạy qua lại, bấm khi kim trong vùng xanh để húc cổng, cắm cờ ---- */
+function rhythm(st,cb){if(ADM.autoQ||performance.now()<ADM.skipUntil||G.locked){cb();return}
+ openCard(`<div class="tag">GIẢI PHÓNG ${esc(st.name.toUpperCase())} · ${esc(st.date)}</div><h3>Canh nhịp: húc cổng, cắm cờ!</h3><p class="note">Bấm <b>Space</b>, chạm vào thanh hoặc nút <b>BẤM</b> khi kim nằm trong vùng xanh. Giữa vùng xanh là hoàn hảo.</p>
+ <div class="rbar" id="rBar"><div class="rz"></div><div class="rp"></div><div class="rn" id="rN"></div></div><div class="row"><button id="rGo">BẤM!</button></div><p id="rFb" style="font-weight:700;min-height:1.5em"></p>`,true);
+ const t0=performance.now(),P=1.9,N=$('#rN');let done=false,last=0;
+ const pos=()=>{const u=((performance.now()-t0)/1000/P)%1;return u<.5?u*2:2-u*2};
+ const iv=setInterval(()=>{if(G.locked){fin(true);return}const p=pos();N.style.left=(p*100)+'%';const e=p<.04||p>.96;if(e&&!last)sfx('tick');last=e},16);
+ const key=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();hit()}};
+ function fin(silent){if(done)return;done=true;clearInterval(iv);removeEventListener('keydown',key,true)}
+ function hit(){if(done)return;const p=pos(),d=Math.abs(p-.5);fin();let pts,msg,c;
+  if(d<=.04){pts=150;msg='HOÀN HẢO! Xe tăng húc đổ cổng, cờ Giải phóng tung bay trên '+st.name+'! +150';c='#1f7a2a';sfx('win')}
+  else if(d<=.13){pts=80;msg='Tốt! Cờ Giải phóng tung bay trên '+st.name+'. +80';c='#2e6a1a';sfx('ok')}
+  else{pts=20;msg='Lệch nhịp, phải đánh thêm một đợt mới chiếm được '+st.name+'. +20';c='#8b1c1c';sfx('bad')}
+  addScore(pts);const f=$('#rFb');f.textContent=msg;f.style.color=c;$('#rGo').disabled=true;N.classList.add(d<=.13?'ok':'bad');
+  setTimeout(()=>{if(G.locked)return;closeCard();cb()},1500)}
+ addEventListener('keydown',key,true);$('#rGo').onclick=hit;$('#rBar').onpointerdown=hit}

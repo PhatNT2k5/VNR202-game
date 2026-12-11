@@ -80,15 +80,22 @@ tr.me td{background:#f2c23055;font-weight:700}
 #adm .aR{display:flex;flex-wrap:wrap;gap:4px}#adm .aN{margin:6px 0 0;opacity:.7;font-size:11px;line-height:1.4}
 body.admHide #hud,body.admHide #cap,body.admHide #toast,body.admHide #snd,body.admHide #pad,body.admHide #adm #aBody{display:none!important}
 body.admHide #adm{opacity:.35}
-#tach{position:fixed;left:max(14px,2vw);bottom:18px;width:min(300px,62vw);background:#000b;border:1px solid #fff3;border-radius:12px;padding:10px 12px;font-size:12px;z-index:3;pointer-events:none}
-#tach .sp{display:flex;align-items:baseline;gap:6px}#tach .sp b{font:800 44px/1 "Saira Condensed";font-variant-numeric:tabular-nums}#tach .sp span{opacity:.7}
-#tach .bar{position:relative;height:8px;border-radius:4px;background:#fff2;margin:6px 0;overflow:visible}#tach .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#6ac04a,var(--gold),var(--red))}
-#tach .bar em{position:absolute;top:-4px;width:3px;height:16px;background:#fff;box-shadow:0 0 6px #fff;display:none}
-#tach .bar.f i{background:#e8a030}#tach .bar.f i.low{background:#ff4a4a;animation:blink .6s steps(2) infinite}
-#tach .row2{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}#tkT{font:800 20px "Saira Condensed"}#tkT.low{color:#ff6b6b}
 #tkW{font-weight:700;margin-top:4px;min-height:1em}#tkW.bad{color:#ff6b6b}#tkW.ok{color:#a6e88a}
 @keyframes blink{50%{opacity:.4}}
-@media(pointer:coarse){#tach{bottom:120px}}
+#aims{position:fixed;inset:0;pointer-events:none;z-index:2}
+.aimR{position:absolute;left:0;top:0;--r:150px}
+.aimR i{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2);border:3px solid #ff5040;border-radius:50%;box-shadow:0 0 12px #ff504088;box-sizing:border-box}
+.aimR i::before,.aimR i::after{content:"";position:absolute;background:inherit;left:50%;top:50%}
+.aimR::before{content:"";position:absolute;left:-34px;top:-34px;width:68px;height:68px;border:2px dashed #fff8;border-radius:50%}
+.aimR b{position:absolute;left:-40px;top:calc(var(--r)*-1 - 28px);width:80px;text-align:center;font:800 20px "Saira Condensed";color:#7dff7a;text-shadow:0 2px 6px #000}
+.aimR.go i{border-color:#5aff5a;box-shadow:0 0 18px #5aff5a;animation:pulse .3s infinite alternate}
+.aimR.hit{opacity:0;transition:opacity .2s}
+@keyframes pulse{to{transform:scale(1.08)}}
+.rbar{position:relative;height:46px;border-radius:10px;background:linear-gradient(90deg,#8b1c1c,#c8a040 30%,#c8a040 70%,#8b1c1c);margin:10px 0;cursor:pointer;touch-action:none;overflow:hidden}
+.rbar .rz{position:absolute;left:37%;width:26%;top:0;bottom:0;background:#2e9a3a}
+.rbar .rp{position:absolute;left:46%;width:8%;top:0;bottom:0;background:#7dff7a}
+.rbar .rn{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 10px #000;left:0}
+.rbar .rn.ok{background:#f2c230}.rbar .rn.bad{background:#222}
 @media(prefers-reduced-motion:reduce){#toast,#cap{transition:none}}
 </style>
 </head>
@@ -107,7 +114,7 @@ body.admHide #adm{opacity:.35}
  <ul class="steps">
   <li><b>Chặng 1 · Đường Trường Sơn (1969–1972).</b> Lái xe ZIL‑157 né bom, chở hàng chi viện vào tiền tuyến. Phím ◀ ▶ hoặc A / D.</li>
   <li><b>Chặng 2 · Hà Nội 12 ngày đêm (12/1972).</b> Bấm vào B‑52 để phóng tên lửa SAM‑2. Bắn rơi đủ 34 chiếc.</li>
-  <li><b>Chặng 3 · Tiến về Sài Gòn (1–4/1975).</b> Lái xe tăng 390 “thần tốc”: giữ Space hoặc nút GA để tăng tốc, nhả ra để phanh khi vào cua gắt, nhớ tiếp nhiên liệu.</li>
+  <li><b>Chặng 3 · Tiến về Sài Gòn (1–4/1975).</b> Lái xe tăng 390, đổi làn né vật cản. Canh vòng ngắm để bắn xe tăng địch, canh nhịp để húc cổng, cắm cờ ở mỗi thành phố.</li>
  </ul>
  <div id="roomBar" hidden></div>
  <form id="fStart"><label for="iName">Họ và tên</label><input id="iName" autocomplete="name" required maxlength="60">
