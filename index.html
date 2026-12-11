@@ -65,6 +65,21 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 4px;b
 .stats{gap:24px;align-items:flex-end}.stats .big{font-size:clamp(34px,6vw,52px)}
 tr.me td{background:#f2c23055;font-weight:700}
 .timer i.wait{width:30%;animation:wt 1.4s ease-in-out infinite alternate}@keyframes wt{from{margin-left:0}to{margin-left:70%}}
+#endTitle{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 1.2s;text-align:center;z-index:4;background:radial-gradient(ellipse at center,#0000 30%,#0008 100%)}
+#endTitle.on{opacity:1}
+#endTitle .d{font:800 clamp(56px,11vw,140px)/1 "Saira Condensed";color:var(--gold);letter-spacing:.06em;text-shadow:0 4px 30px #000,0 0 40px #c8102e88;transform:scale(1.3);transition:transform 2.4s cubic-bezier(.2,.8,.2,1)}
+#endTitle.on .d{transform:none}
+#endTitle .l{font:800 clamp(20px,3.4vw,40px)/1.2 "Saira Condensed";letter-spacing:.08em;color:#fff;text-shadow:0 2px 16px #000;margin-top:14px;opacity:0;transition:opacity 1.2s 1s}
+#endTitle.on .l{opacity:1}
+#adm{position:fixed;right:10px;top:86px;z-index:8;width:280px;background:#101408ee;border:1px solid #f2c23066;border-radius:10px;padding:8px;font-size:13px;color:#fff}
+#adm.min{width:auto}#adm.min #aBody{display:none}
+#adm button,#adm a{font:600 12px "Be Vietnam Pro";min-height:30px;padding:4px 9px;border-radius:6px;background:#ffffff14;border:1px solid #fff3;color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+#adm button.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+#adm .aT{background:var(--red);border:0;font-weight:800;width:100%;justify-content:center}
+#adm .aH{font:800 12px "Saira Condensed";letter-spacing:.8px;color:var(--gold);margin:8px 0 4px}
+#adm .aR{display:flex;flex-wrap:wrap;gap:4px}#adm .aN{margin:6px 0 0;opacity:.7;font-size:11px;line-height:1.4}
+body.admHide #hud,body.admHide #cap,body.admHide #toast,body.admHide #snd,body.admHide #pad,body.admHide #adm #aBody{display:none!important}
+body.admHide #adm{opacity:.35}
 @media(prefers-reduced-motion:reduce){#toast,#cap{transition:none}}
 </style>
 </head>

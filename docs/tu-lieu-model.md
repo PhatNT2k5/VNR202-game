@@ -83,3 +83,10 @@ Mọi model trong game đều tự dựng bằng khối hình học Three.js (kh
 
 ## Nội dung kiến thức
 Toàn bộ câu hỏi và số liệu lấy từ giáo trình Lịch sử Đảng Cộng sản Việt Nam, Chương 2, mục II.2.c và II.3 (bản PDF trong project, trang in 108–116). Bản chép lại ở `nhom9/trich-doan-giao-trinh-nhom9.md`.
+
+## 10. Cảnh cuối làm lại (bản 4, 11/12/2026)
+
+- **Sân Dinh:** bãi cỏ hình bầu dục đường kính 102 m, có đường xe chạy vòng quanh. Hồ nước bán nguyệt trồng sen và súng chạy dọc mặt tiền sảnh chính. Quanh khuôn viên là vườn cây cổ thụ. Góc trái, phía đường Nguyễn Thị Minh Khai, có một nhà bát giác mái ngói cong. Khuôn viên rộng 120.000 m², mặt trước nhìn ra đường Nam Kỳ Khởi Nghĩa. Nguồn: [VinWonders – Dinh Độc Lập Sài Gòn](https://vinwonders.com/vi/wonderpedia/news/dinh-doc-lap-sai-gon/), [Dinh Độc Lập – Kiến trúc](https://dinhdoclap.gov.vn/en/?p=409).
+- **Diễn biến:** xe 843 húc cổng phụ bên trái và bị kẹt. Chính trị viên Vũ Đăng Toàn ra lệnh "Lập tức đâm thẳng vào", xe 390 húc đổ cổng chính để mở đường cho bộ đội theo sau. Đại đội trưởng Bùi Quang Thận cắm cờ trên nóc Dinh, có Vũ Đăng Toàn yểm trợ. Người dân Sài Gòn đổ ra đường khi cờ được kéo lên. Nguồn: [Nhân Dân – Chuyện về kíp xe tăng 390](https://special.nhandan.vn/chuyen-ve-kip-xe-tang-390/index.html), [Đại biểu Nhân dân – Thời khắc xe tăng húc đổ cổng Dinh](https://daibieunhandan.vn/print/10371074.html).
+- **Phần dựng thêm để cảnh sinh động, không lấy từ một bức ảnh cụ thể:** đoàn xe tăng theo sau (không ghi số hiệu), bộ binh chạy vào sân, dân chúng hai bên đại lộ vẫy cờ, đàn chim bay lên khi cổng đổ.
+- **Âm thanh:** mọi tiếng động và nhạc nền được tổng hợp bằng WebAudio, gồm động cơ, xích xe, tiếng húc kim loại, trống, kèn, tiếng hò reo. Giai điệu do nhóm tự sáng tác, không dùng bản nhạc có sẵn.

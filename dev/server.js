@@ -17,6 +17,8 @@ function run([cmd, key, ...a]) {
     case 'HLEN': return h ? h.size : 0;
     case 'HSET': { const m = hash(key); let n = 0; for (let i = 0; i < a.length; i += 2) { if (!m.has(String(a[i]))) n++; m.set(String(a[i]), String(a[i + 1])); } return n; }
     case 'HSETNX': { const m = hash(key); if (m.has(String(a[0]))) return 0; m.set(String(a[0]), String(a[1])); return 1; }
+    case 'GET': { const v = db.get(key); return v == null ? null : v; }
+    case 'INCR': { const v = (+db.get(key) || 0) + 1; db.set(key, String(v)); return v; }
     case 'EXPIRE': return db.has(key) ? 1 : 0;
     case 'DEL': return db.delete(key) ? 1 : 0;
   }
@@ -33,11 +35,13 @@ process.env.KV_REST_API_URL = 'http://127.0.0.1:' + RPORT;
 process.env.KV_REST_API_TOKEN = 'dev';
 
 // --- Web + API ---
-const api = require('../api/room.js');
+const api = require('../api/room.js'), adminApi = require('../api/admin.js');
+if (!process.env.ADMIN_KEY) process.env.ADMIN_KEY = 'admin';  // khoá admin khi chạy thử trên máy
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/api/room') return api(req, res);
+  if (u.pathname === '/api/admin') return adminApi(req, res);
   let p = decodeURIComponent(u.pathname);
   if (p === '/') p = '/index.html';
   if (p === '/host') p = '/host.html';
@@ -45,4 +49,4 @@ http.createServer(async (req, res) => {
   if (!f.startsWith(ROOT) || /[\\/](\.|node_modules|dev|api)/.test(p) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.statusCode = 404; return res.end('Not found'); }
   res.setHeader('Content-Type', TYPES[path.extname(f)] || 'application/octet-stream');
   fs.createReadStream(f).pipe(res);
-}).listen(PORT, () => console.log(`Chủ phòng: http://localhost:${PORT}/host.html\nChơi một mình: http://localhost:${PORT}/`));
+}).listen(PORT, () => console.log(`Chủ phòng: http://localhost:${PORT}/host.html\nChơi một mình: http://localhost:${PORT}/\nAdmin: http://localhost:${PORT}/?admin (khoá: ${process.env.ADMIN_KEY === 'admin' ? 'admin' : 'theo ADMIN_KEY'})`));

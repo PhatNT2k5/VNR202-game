@@ -196,8 +196,8 @@ function shake(a,t){shk.a=Math.max(shk.t>0?shk.a:0,a);shk.t=Math.max(shk.t,t)}
 /* ================= ÂM THANH TỔNG HỢP ================= */
 let AC=null,NB=null,lastBoom=0;
 function audio(){if(AC)return AC;try{AC=new(window.AudioContext||window.webkitAudioContext)();NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null}return AC}
-function sfx(k,v){if(!G.sound)return;const a=audio();if(!a)return;v=v==null?1:v;const t=a.currentTime,gn=a.createGain();gn.connect(a.destination);
- if(k==='boom'){if(t-lastBoom<.07&&v<.9)return;lastBoom=t}
+function sfx(k,v){if(!G.sound)return;const a=audio();if(!a)return;v=v==null?1:v;if(SFX2[k]){SFX2[k](v);return}const t=a.currentTime,gn=a.createGain();gn.connect(SFXOUT());
+ if(k==='boom'){if(t-lastBoom<.07&&v<.9)return;lastBoom=t;thump(v)}
  if(k==='ok'||k==='bad'||k==='pick'||k==='whistle'){const o=a.createOscillator();o.connect(gn);
   if(k==='whistle'){o.type='sine';o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(420,t+1.4);gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.06*v,t+.25);gn.gain.exponentialRampToValueAtTime(.001,t+1.5);o.start(t);o.stop(t+1.55);return}
   if(k==='pick'){o.type='square';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1300,t+.18);gn.gain.setValueAtTime(.08,t);gn.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.32);return}
@@ -218,14 +218,14 @@ function caption(m){const c=$('#cap');if(!m){c.style.opacity=0;return}c.textCont
 function addScore(n){if(G.locked)return;G.score=Math.max(0,G.score+n);G.parts[G.si]+=n;$('#hScore').firstChild.nodeValue=G.score}
 const COARSE=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
 function pad(m){$('#pad').classList.toggle('on',!!m&&COARSE);const lr=m==='lr'||m==='lrf';$('#bL').style.display=$('#bR').style.display=lr?'':'none';$('#bF').style.display=(m==='fire'||m==='lrf')?'':'none'}
-function openCard(html,nf,force){if(G.locked&&!force)return;card.innerHTML=html;ov.classList.add('on');paused=true;const b=card.querySelector('button');if(b&&!nf)setTimeout(()=>b.focus(),30)}
+function openCard(html,nf,force){if(G.locked&&!force)return;card.innerHTML=html;ov.classList.add('on');if(/HOÀN THÀNH|CHIẾN DỊCH HỒ CHÍ MINH/.test(html))sfx('win');paused=true;const b=card.querySelector('button');if(b&&!nf)setTimeout(()=>b.focus(),30)}
 function closeCard(){if(G.locked)return;ov.classList.remove('on');paused=false}
-function intro(tag,title,html,cb){openCard(`<div class="tag">${tag}</div><h2>${title}</h2>${html}<div class="row"><button id="cGo">Bắt đầu</button></div>`);$('#cGo').onclick=()=>{closeCard();if(cb)cb()}}
-function ask(q,tag,cb){
+function intro(tag,title,html,cb){if(ADM.autoQ){setTimeout(()=>{if(cb)cb()},0);return}openCard(`<div class="tag">${tag}</div><h2>${title}</h2>${html}<div class="row"><button id="cGo">Bắt đầu</button></div>`);$('#cGo').onclick=()=>{closeCard();if(cb)cb()}}
+function ask(q,tag,cb){if(ADM.autoQ||performance.now()<ADM.skipUntil){setTimeout(()=>cb(true),0);return}
  paused=true;const order=shuffle(q[1].map((a,i)=>({a,i})));const LIM=15;const t0=performance.now();let done=false;
  openCard(`<div class="tag">${tag} · 15 GIÂY</div><h3 id="qq"></h3><div class="timer"><i id="tb"></i></div><div class="opts">${order.map((o,k)=>`<button data-k="${k}"></button>`).join('')}</div><p class="note" id="fb">Trả lời càng nhanh càng được nhiều điểm.</p>`,true);if(document.activeElement)document.activeElement.blur();
  $('#qq').textContent=q[0];const bs=[...card.querySelectorAll('.opts button')];bs.forEach((b,k)=>b.textContent=String.fromCharCode(65+k)+'. '+order[k].a);
- const tb=$('#tb');const iv=setInterval(()=>{if(G.locked){clearInterval(iv);done=true;return}const r=1-(performance.now()-t0)/1000/LIM;tb.style.width=Math.max(0,r)*100+'%';if(r<=0)fin(-1)},100);
+ const tb=$('#tb');let lastSec=LIM+1;const iv=setInterval(()=>{if(G.locked){clearInterval(iv);done=true;return}const r=1-(performance.now()-t0)/1000/LIM;const sec=Math.ceil(r*LIM);if(sec<lastSec&&sec>0){lastSec=sec;sfx(sec<=5?'tick2':'tick')}tb.style.width=Math.max(0,r)*100+'%';if(r<=0)fin(-1)},100);
  function fin(k){if(done||G.locked)return;done=true;clearInterval(iv);bs.forEach(b=>b.disabled=true);const ci=order.findIndex(o=>o.i===0);bs[ci].classList.add('ok');const ok=k===ci;let pts=0;
   if(ok){pts=100+Math.round(100*Math.max(0,1-(performance.now()-t0)/1000/LIM));addScore(pts);sfx('ok')}else{if(k>=0)bs[k].classList.add('bad');sfx('bad')}
   $('#fb').textContent=ok?`Chính xác! +${pts} điểm.`:(k<0?'Hết giờ! ':'Chưa đúng. ')+'Đáp án: '+order[ci].a;
@@ -238,18 +238,152 @@ function resize(){R.setSize(window.innerWidth,window.innerHeight,false);if(cam){
 window.addEventListener('resize',resize);
 function disposeScene(){if(!scene)return;scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())})}
 let onGo=null;
-function go(st){disposeScene();scene=new THREE.Scene();sun=null;cam=new THREE.PerspectiveCamera(60,1,.1,3200);fx=new FX(st.fxN||500);stage=st;resize();paused=false;caption('');$('#c').classList.remove('cross');st.init();if(onGo)onGo(st)}
-function step(dt){if(stage&&!paused){stage.update(dt);fx.update(dt);if(shk.t>0){shk.t-=dt;const a=shk.a*Math.min(1,shk.t*3);cam.position.x+=rnd(-a,a);cam.position.y+=rnd(-a,a)}}
- if(scene){const u=scene.userData;if(u.sky)u.sky.position.copy(cam.position);if(u.ridges)u.ridges.position.set(cam.position.x,0,cam.position.z)}}
+function go(st){disposeScene();scene=new THREE.Scene();sun=null;cam=new THREE.PerspectiveCamera(60,1,.1,3200);fx=new FX(st.fxN||500);stage=st;resize();paused=false;caption('');$('#c').classList.remove('cross');st.init();audioStage(st);if(onGo)onGo(st);if(ADM.on)ADM.onGo(st)}
+function step(dt){dt*=ADM.ts;audioTick(dt);if(stage&&!paused){stage.update(dt);fx.update(dt);if(shk.t>0){shk.t-=dt;const a=shk.a*Math.min(1,shk.t*3);cam.position.x+=rnd(-a,a);cam.position.y+=rnd(-a,a)}}
+ if(ADM.fly&&cam)ADM.flyCam(dt/ADM.ts);if(scene){const u=scene.userData;if(u.sky)u.sky.position.copy(cam.position);if(u.ridges)u.ridges.position.set(cam.position.x,0,cam.position.z)}}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);if(scene&&cam)R.render(scene,cam)}
 const KEYS=['Space','ArrowLeft','ArrowRight','KeyA','KeyD'];
-window.addEventListener('keydown',e=>{if(paused||!stage||e.target.tagName==='INPUT')return;if(KEYS.includes(e.code))e.preventDefault();if(e.repeat)return;if(stage.key)stage.key(e.code)});
+window.addEventListener('keydown',e=>{if(paused||!stage||e.target.tagName==='INPUT'||ADM.fly)return;if(KEYS.includes(e.code))e.preventDefault();if(e.repeat)return;if(stage.key)stage.key(e.code)});
 const press=code=>e=>{e.preventDefault();if(!paused&&stage&&stage.key)stage.key(code)};
 $('#bL').addEventListener('pointerdown',press('ArrowLeft'));$('#bR').addEventListener('pointerdown',press('ArrowRight'));$('#bF').addEventListener('pointerdown',press('Space'));
-$('#c').addEventListener('pointerdown',e=>{if(!paused&&stage&&stage.point)stage.point(e)});
-$('#snd').onclick=()=>{G.sound=!G.sound;$('#snd').textContent='Âm thanh: '+(G.sound?'Bật':'Tắt');if(G.sound)audio()};
+$('#c').addEventListener('pointerdown',e=>{if(!paused&&stage&&stage.point&&!ADM.fly)stage.point(e)});
+$('#snd').onclick=()=>{G.sound=!G.sound;$('#snd').textContent='Âm thanh: '+(G.sound?'Bật':'Tắt');if(G.sound)audio();audioMute()};
 function rm(o,disp){if(!o)return;if(o.parent)o.parent.remove(o);if(disp)o.traverse(c=>{if(c.geometry)c.geometry.dispose()})}
 function flat(w,h,m,x,y,z,sw,sh){const p=mk(new THREE.PlaneGeometry(w,h,sw||1,sh||1).rotateX(-PI/2),m,scene,x,y,z);p.receiveShadow=true;return p}
+
+
+/* ================= ÂM THANH: bus trộn + vang, nhạc nền từng chặng, động cơ, âm nền, hiệu ứng lớn ================= */
+// Toàn bộ âm thanh được tổng hợp bằng WebAudio (không dùng file âm thanh của người khác).
+let BUS=null;
+function mkBus(){const a=AC;if(!a)return null;if(a.state==='suspended')a.resume();if(BUS)return BUS;
+ const comp=a.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.25;comp.connect(a.destination);
+ const master=a.createGain();master.gain.value=G.sound?1:0;master.connect(comp);
+ const g=v=>{const n=a.createGain();n.gain.value=v;n.connect(master);return n};
+ const L=a.sampleRate*2.4|0,ir=a.createBuffer(2,L,a.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}
+ const rv=a.createConvolver();rv.buffer=ir;const rvg=g(.32);rv.connect(rvg);
+ BUS={master,sfx:g(.9),mus:g(.5),amb:g(.6),rv};return BUS}
+function SFXOUT(){return mkBus().sfx}
+function audioMute(){if(BUS)BUS.master.gain.setTargetAtTime(G.sound?1:0,AC.currentTime,.05)}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+
+// nguồn âm cơ bản: dao động / nhiễu có lọc + đường bao
+function tone(type,f,t,dur,vol,out,o){o=o||{};const a=AC,os=a.createOscillator(),g=a.createGain();os.type=type;os.frequency.setValueAtTime(f,t);
+ if(o.f1)os.frequency.exponentialRampToValueAtTime(o.f1,t+(o.ft||dur));if(o.det)os.detune.value=o.det;
+ if(o.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=5.5;lg.gain.value=o.vib;l.connect(lg);lg.connect(os.detune);l.start(t);l.stop(t+dur+.1)}
+ let n=os;if(o.lp){const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.lp,t);if(o.lp1)fl.frequency.exponentialRampToValueAtTime(o.lp1,t+(o.lpt||dur*.4));fl.Q.value=o.q||.7;os.connect(fl);n=fl}
+ n.connect(g);g.connect(out||BUS.sfx);if(o.rv){const s=a.createGain();s.gain.value=o.rv;g.connect(s);s.connect(BUS.rv)}
+ const A=o.a||.005,R=Math.min(o.r||dur*.6,dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+A);g.gain.setValueAtTime(vol,t+Math.max(A,dur-R));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ os.start(t);os.stop(t+dur+.05)}
+function hiss(t,dur,vol,out,o){o=o||{};const a=AC,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;s.loop=dur>1.9;
+ f.type=o.ft||'bandpass';f.frequency.setValueAtTime(o.f||1000,t);if(o.f1)f.frequency.exponentialRampToValueAtTime(o.f1,t+(o.ft1||dur));f.Q.value=o.q||.8;
+ s.connect(f);f.connect(g);g.connect(out||BUS.sfx);if(o.rv){const r=a.createGain();r.gain.value=o.rv;g.connect(r);r.connect(BUS.rv)}
+ const A=o.a||.003;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+A);if(o.hold)g.gain.setValueAtTime(vol,t+A+o.hold);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
+
+// nhạc cụ tổng hợp
+const I={
+ drum(t,v,f0,f1,d,out){tone('sine',f0||90,t,d||.55,.9*v,out,{f1:f1||38,ft:.18,rv:.25});hiss(t,.06,.25*v,out,{f:1400,q:.6})},
+ snare(t,v,out){hiss(t,.17,.45*v,out,{ft:'highpass',f:1600,rv:.15});tone('triangle',200,t,.09,.3*v,out,{f1:140})},
+ hat(t,v,out){hiss(t,.045,.12*v,out,{ft:'highpass',f:7500})},
+ brass(t,m,d,v,out){for(const dt of[-8,8])tone('sawtooth',mtof(m),t,d,.07*v,out,{det:dt,a:.05,r:Math.min(.25,d*.5),lp:500,lp1:2600,lpt:.09,q:1.2,vib:d>.5?7:0,rv:.35})},
+ pad(t,ms,d,v,out){for(const m of ms)for(const dt of[-11,11])tone('sawtooth',mtof(m),t,d,.025*v,out,{det:dt,a:Math.min(.7,d*.3),r:Math.min(.9,d*.4),lp:900,rv:.5})},
+ bass(t,m,d,v,out){tone('triangle',mtof(m),t,d,.3*v,out,{r:d*.5});tone('sine',mtof(m-12),t,d,.25*v,out,{r:d*.5})},
+ cym(t,v,out){hiss(t,2.4,.22*v,out,{ft:'highpass',f:5200,rv:.4})},
+ roll(t,d,v,out){const n=Math.floor(d/.05);for(let i=0;i<n;i++){const k=i/n;I.drum(t+i*.05,(.15+.6*k*k)*v,96,74,.25,out)}I.drum(t+d,1.1*v,100,40,1.2,out);I.cym(t+d,.8*v,out)},
+};
+
+// nhạc nền: bộ tuần tự đặt lịch trước 0,25 giây
+const CH={Dm:[50,53,57],Bb:[46,50,53],C:[48,52,55],A:[45,49,52],Gm:[43,46,50],F:[41,45,48],D:[50,54,57],G:[43,47,50],Am:[45,48,52]};
+const PAT={
+ menu:{bpm:70,len:64,play(i,t,d){const c=[CH.Dm,CH.Bb,CH.C,CH.A][i>>4],o=BUS.mus;if(i%16===0){I.pad(t,c.map(x=>x+12),16*d,1,o);I.bass(t,c[0]-12,4*d,.6,o);I.drum(t,.5,80,40,.8,o)}if(i%16===10)I.drum(t,.25,80,40,.6,o)}},
+ st1:{bpm:92,len:64,play(i,t,d){const c=[CH.Dm,CH.Dm,CH.Bb,CH.A][i>>4],o=BUS.mus,j=i%16;if(j===0)I.pad(t,c.map(x=>x+12),16*d,.8,o);
+  if([0,7,8,14].includes(j))I.drum(t,j===0?.8:.45,85,40,.6,o);if(j%4===0)I.bass(t,c[0]-12,d*1.6,.7,o);if(j%2===1)I.hat(t,.35,o);
+  if(i===60||i===62)I.drum(t,.5,120,70,.3,o)}},
+ st2:{bpm:128,len:64,play(i,t,d){const c=[CH.Dm,CH.Bb,CH.Gm,CH.A][i>>4],o=BUS.mus,j=i%16;
+  if(j===0){I.pad(t,c.map(x=>x+12),16*d,.7,o);I.brass(t,c[2]+12,d*1.5,.8,o);I.brass(t,c[0]+12,d*1.5,.8,o)}
+  if(j%2===0)I.bass(t,c[0]-12+(j===6||j===14?12:0),d*.9,.55,o);if([0,6,8,10].includes(j))I.drum(t,.7,70,38,.4,o);if(j===4||j===12)I.snare(t,.7,o);I.hat(t,j%2?.2:.4,o);
+  if(i>=56&&i%2===0)I.drum(t,.4,140-(i-56)*6,80,.25,o)}},
+ st3:{bpm:116,len:64,mel:[62,0,66,69,74,0,73,71, 71,0,67,71,74,0,79,78, 76,0,73,69,64,0,69,73, 74,-1,-1,-1,0,0,0,0],
+  play(i,t,d){const c=[CH.D,CH.G,CH.A,CH.D][i>>4],o=BUS.mus,j=i%16;
+  if(j===0){I.pad(t,c.map(x=>x+12),16*d,.6,o);I.drum(t,.8,80,40,.6,o)}if(j===8)I.drum(t,.6,80,40,.5,o);
+  if([0,2,3,4,6,8,10,11,12,14].includes(j))I.snare(t,j%8===0?.65:.3,o);if(j===0||j===8)I.bass(t,c[0]-12,d*3,.6,o);if(j===4||j===12)I.bass(t,c[2]-12,d*3,.5,o);
+  if(i%2===0){const k=i>>1,m=this.mel[k];if(m>0){let n=1;while(this.mel[k+n]===-1)n++;I.brass(t,m,d*2*n*.92,.8,o)}}}},
+ endA:{bpm:100,len:32,play(i,t,d){const o=BUS.mus;if(i===0)I.pad(t,[38,45,50,57],32*d,.9,o);if(i%4===0)I.drum(t,.75,70,36,.6,o);if(i>=16)I.snare(t,.12+(i-16)/16*.5,o);if(i%8===4)I.bass(t,38,d*2,.7,o)}},
+ endB:{bpm:84,len:64,mel:[69,74,78,81, 79,78,76,74, 73,76,81,79, 78,-1,74,-1],
+  play(i,t,d){const c=[CH.D,CH.G,CH.A,CH.D][i>>4],o=BUS.mus,j=i%16;
+  if(j===0){c.forEach(m=>I.brass(t,m+12,d*15,.55,o));I.pad(t,c.map(x=>x+24),16*d,.6,o);I.bass(t,c[0]-12,d*15,.7,o);I.drum(t,1,90,40,1,o);if(i===0)I.cym(t,.7,o)}
+  if(j===12)I.roll(t,d*4,.35,o);if(i%4===0){const k=i>>2,m=this.mel[k];if(m>0){let n=1;while(this.mel[k+n]===-1)n++;I.brass(t,m+12,d*4*n*.95,1,o)}}}},
+};
+const MUS={on:null,i:0,next:0,iv:0};
+function music(n){MUS.on=n&&PAT[n]?n:null;MUS.i=0;if(AC)MUS.next=AC.currentTime+.08;if(!MUS.iv)MUS.iv=setInterval(musTick,50)}
+function musTick(){if(!AC||!BUS||!MUS.on||!G.sound)return;const P=PAT[MUS.on],d=60/P.bpm/4,now=AC.currentTime;if(MUS.next<now-.3)MUS.next=now+.02;
+ while(MUS.next<now+.25){P.play(MUS.i%P.len,MUS.next,d);MUS.next+=d;MUS.i++}}
+
+// tiếng động cơ: xung răng cưa qua lọc thấp, điều biên theo vòng tua, thêm nhiễu ầm
+const ENG={n:null,kind:'',clank:0};
+function engineOn(kind){engineOff();if(!AC)return;mkBus();const a=AC,t=a.currentTime;
+ const o1=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),am=a.createGain(),g=a.createGain(),ns=a.createBufferSource(),nf=a.createBiquadFilter(),ng=a.createGain(),lfo=a.createOscillator(),lg=a.createGain();
+ o1.type='sawtooth';o2.type='square';lp.type='lowpass';lp.Q.value=2.5;o1.connect(lp);o2.connect(lp);lp.connect(am);
+ ns.buffer=NB;ns.loop=true;nf.type='bandpass';nf.frequency.value=kind==='tank'?160:260;nf.Q.value=1;ns.connect(nf);nf.connect(ng);ng.gain.value=.6;ng.connect(am);
+ am.gain.value=.7;lfo.connect(lg);lg.gain.value=.3;lg.connect(am.gain);am.connect(g);g.gain.value=0;g.connect(BUS.sfx);
+ [o1,o2,ns,lfo].forEach(n=>n.start(t));ENG.n={o1,o2,lp,g,lfo,nodes:[o1,o2,ns,lfo]};ENG.kind=kind;ENG.clank=0;engineSet(0,false)}
+function engineSet(sp,on){const E=ENG.n;if(!E)return;const t=AC.currentTime,k=ENG.kind==='tank',f=(k?30:40)+sp*(k?1.3:1.5);
+ E.o1.frequency.setTargetAtTime(f,t,.12);E.o2.frequency.setTargetAtTime(f*.5,t,.12);E.lfo.frequency.setTargetAtTime(f/(k?2.5:3),t,.12);E.lp.frequency.setTargetAtTime((k?200:300)+sp*9,t,.15);E.g.gain.setTargetAtTime(on?(k?.2:.13):0,t,.1)}
+function engineOff(){const E=ENG.n;if(!E)return;const t=AC.currentTime;E.g.gain.setTargetAtTime(0,t,.05);E.nodes.forEach(n=>{try{n.stop(t+.4)}catch(e){}});ENG.n=null}
+
+// âm nền: dế đêm rừng, gió, tiếng ầm xa, đám đông
+const AMB={nodes:[]};
+function ambOn(kind){ambOff();if(!AC||!kind)return;mkBus();const a=AC,t=a.currentTime,N=AMB.nodes;
+ const noise=(type,f,q,v)=>{const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();s.buffer=NB;s.loop=true;fl.type=type;fl.frequency.value=f;fl.Q.value=q;
+  g.gain.value=v;l.frequency.value=rnd(.05,.2);lg.gain.value=v*.6;l.connect(lg);lg.connect(g.gain);s.connect(fl);fl.connect(g);g.connect(BUS.amb);s.start(t,Math.random());l.start(t);N.push(s,l)};
+ if(kind==='jungle'){noise('lowpass',380,.5,.12);
+  for(const f of[4300,5100]){const o=a.createOscillator(),g=a.createGain(),l1=a.createOscillator(),g1=a.createGain(),l2=a.createOscillator(),g2=a.createGain();o.frequency.value=f;
+   l1.type='square';l1.frequency.value=rnd(26,34);g1.gain.value=.5;l2.type='square';l2.frequency.value=rnd(.6,1.1);g2.gain.value=.5;
+   const gg=a.createGain();gg.gain.value=0;l1.connect(g1);g1.connect(gg.gain);l2.connect(g2);g2.connect(g.gain);g.gain.value=.5;o.connect(gg);gg.connect(g);const out=a.createGain();out.gain.value=.012;g.connect(out);out.connect(BUS.amb);
+   [o,l1,l2].forEach(n=>{n.start(t);N.push(n)})}}
+ if(kind==='city'){noise('lowpass',520,.5,.1);noise('lowpass',110,.7,.35)}
+ if(kind==='field'){noise('bandpass',480,.6,.12);noise('lowpass',90,.7,.25)}
+ if(kind==='crowd'){noise('bandpass',650,.9,.08);noise('bandpass',1300,1.2,.04);noise('lowpass',120,.7,.2)}}
+function ambOff(){const t=AC?AC.currentTime:0;AMB.nodes.forEach(n=>{try{n.stop(t+.1)}catch(e){}});AMB.nodes=[]}
+
+function audioStage(st){if(!AC)return;mkBus();
+ music(st===MENU?'menu':st===ST1?'st1':st===ST2?'st2':st===ST3?'st3':st===END?'endA':null);
+ if(st===ST1)engineOn('truck');else if(st===ST3||st===END)engineOn('tank');else engineOff();
+ ambOn(st===ST1?'jungle':st===ST2?'city':st===ST3?'field':st===END?'crowd':'');
+ if(st===ST2)setTimeout(()=>{if(stage===ST2)sfx('siren')},700)}
+let lastPz=null,ambT=3;
+function audioTick(dt){if(!AC||!BUS)return;const t=AC.currentTime,p=!!(paused||G.locked),s=stage;
+ if(p!==lastPz){lastPz=p;BUS.mus.gain.setTargetAtTime(p?.2:.5,t,.25);BUS.amb.gain.setTargetAtTime(p?.2:.6,t,.25)}
+ if(ENG.n){let sp=0;if(s===ST1)sp=(s.v||0)*(s.boost>0?1.6:1);else if(s===ST3)sp=(s.base||0)*(s.boost>0?1.5:1);else if(s===END)sp=s.v||0;
+  engineSet(sp,!p&&(sp>.5||s===END));if(ENG.kind==='tank'&&!p){ENG.clank+=sp*dt;if(ENG.clank>2.4){ENG.clank=0;sfx('clank',Math.min(1,sp/25))}}}
+ if(!p&&s&&s!==MENU&&s!==END){ambT-=dt;if(ambT<=0){ambT=rnd(2.5,6);sfx(s===ST2&&Math.random()<.6?'flak':'far',rnd(.5,1))}}}
+
+// hiệu ứng mới (sfx() gọi tới đây trước)
+function thump(v){if(!BUS)return;tone('sine',72,AC.currentTime,.7,.7*Math.min(1.2,v),BUS.sfx,{f1:26,ft:.5,rv:.3})}
+const SFX2={
+ ok(v){const t=AC.currentTime;[76,79,84,88].forEach((m,i)=>{tone('sine',mtof(m),t+i*.07,.6,.16,BUS.sfx,{rv:.35});tone('triangle',mtof(m+12),t+i*.07,.25,.04,BUS.sfx)})},
+ bad(v){const t=AC.currentTime;tone('sawtooth',mtof(50),t,.22,.12,BUS.sfx,{lp:900});tone('sawtooth',mtof(45),t+.2,.4,.12,BUS.sfx,{lp:700,f1:mtof(43)})},
+ tick(v){tone('square',1900,AC.currentTime,.03,.04,BUS.sfx,{lp:4000})},
+ tick2(v){const t=AC.currentTime;tone('square',2500,t,.04,.07,BUS.sfx,{lp:5000});tone('square',2500,t+.09,.04,.05,BUS.sfx,{lp:5000})},
+ win(v){const t=AC.currentTime,o=BUS.sfx;[62,66,69].forEach((m,i)=>I.brass(t+i*.16,m+12,.17,1.2,o));[62,66,69,74].forEach(m=>I.brass(t+.5,m+12,1.6,1.1,o));I.drum(t+.5,1,90,40,1,o);I.cym(t+.5,.6,o)},
+ siren(v){const t=AC.currentTime,a=AC,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=1400;o.connect(f);f.connect(g);g.connect(BUS.amb);
+  const sg=a.createGain();sg.gain.value=.5;g.connect(sg);sg.connect(BUS.rv);
+  for(let k=0;k<2;k++){const b=t+k*4.4;o.frequency.setValueAtTime(260,b);o.frequency.exponentialRampToValueAtTime(820,b+1.8);o.frequency.setValueAtTime(820,b+2.6);o.frequency.exponentialRampToValueAtTime(260,b+4.4)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.8);g.gain.setValueAtTime(.09,t+8);g.gain.exponentialRampToValueAtTime(.0001,t+8.8);o.start(t);o.stop(t+9)},
+ far(v){const t=AC.currentTime;hiss(t,1.6,.25*v,BUS.amb,{ft:'lowpass',f:260,f1:60,a:.02,rv:.6});tone('sine',55,t,1,.25*v,BUS.amb,{f1:30})},
+ clank(v){const t=AC.currentTime;hiss(t,.05,.07*v,BUS.sfx,{ft:'highpass',f:2600});tone('square',420+Math.random()*120,t,.04,.025*v,BUS.sfx,{lp:2000})},
+ gear(v){const t=AC.currentTime;tone('sawtooth',90,t,.5,.12,BUS.sfx,{f1:160,lp:600});hiss(t,.3,.1,BUS.sfx,{f:300})},
+ crash(v){const t=AC.currentTime,o=BUS.sfx;
+  hiss(t,1.9,1,o,{ft:'lowpass',f:4200,f1:160,a:.002,rv:.5});tone('sine',64,t,1.2,1,o,{f1:24,ft:.8,rv:.4});
+  for(const[k,f]of[[0,330],[0,488],[.02,731],[.05,1046],[.07,1513],[.13,2219],[.13,612]])tone('sine',f,t+k,rnd(1.3,2.6),.09,o,{rv:.6,r:2});
+  hiss(t+.12,.6,.6,o,{ft:'lowpass',f:2400,f1:300});hiss(t+.3,1.4,.18,o,{f:1900,q:5,f1:900,rv:.3})},
+ clang(v){const t=AC.currentTime;for(const f of[420,633,951,1377])tone('sine',f*(v||1),t,1.1,.06,BUS.sfx,{rv:.5,r:1});hiss(t,.12,.3,BUS.sfx,{ft:'highpass',f:1500})},
+ cheer(v){const t=AC.currentTime,a=AC,d=(v||1)*7;for(let i=0;i<12;i++){const c=rnd(450,2600);hiss(t+rnd(0,.6),d,rnd(.03,.07),BUS.amb,{f:c,f1:c*rnd(.8,1.25),q:rnd(2,5),a:rnd(.4,1),hold:d*.5,rv:.4})}
+  for(let i=0;i<5;i++){const b=t+rnd(.3,d*.6);tone('sine',rnd(1700,2200),b,.5,.03,BUS.amb,{f1:rnd(2400,3000),ft:.25,rv:.3})}},
+ roll(v){I.roll(AC.currentTime,v||2.5,1,BUS.sfx)},
+ fanfare(v){const t=AC.currentTime,o=BUS.sfx;[[62,.0],[66,.18],[69,.36]].forEach(([m,k])=>I.brass(t+k,m+12,.18,1.3,o));
+  [50,57,62,66,69,74].forEach(m=>I.brass(t+.56,m+12,2.6,1.2,o));I.roll(t+.56,.6,.8,o);I.cym(t+.56,1,o);I.drum(t+1.4,1,90,40,1.2,o)},
+};
 
 /* ================= CÂU HỎI (theo giáo trình, đáp án đúng đặt đầu, khi hiện sẽ xáo) ================= */
 const QB={
@@ -915,54 +1049,140 @@ const ST3={fxN:650,
   cam.position.set(s.x,5.4,0).addScaledVector(fw,-12.5).addScaledVector(rt,1.6);cam.lookAt(s.off(s.d+18)+s.x*.6,1.6,-18);sunFollow(s.x,0,-10)}
 };
 
+/* ================= CẢNH CUỐI: 30-4-1975 =================
+   Sân Dinh theo tư liệu: bãi cỏ hình bầu dục đường kính 102 m, đường xe chạy vòng quanh, hồ bán nguyệt trước sảnh,
+   vườn cây cổ thụ, nhà bát giác mái ngói ở góc trái. Đại lộ trước cổng hai hàng cây cao, người dân hai bên đường.
+   Diễn biến theo lời kể kíp xe 390 (Nhân Dân, Đại biểu Nhân dân): xe 843 húc cổng phụ bị kẹt, chính trị viên Vũ Đăng Toàn
+   ra lệnh "Lập tức đâm thẳng vào", xe 390 húc đổ cổng chính mở đường cho bộ đội theo sau, Bùi Quang Thận cắm cờ trên nóc Dinh. */
+function makePavilion(){const m=new MB(),WH=0xece8dc,TL=0x8a3a28;m.add(C(5.2,5.6,.8,8),0xd8d2c2,{y:.4});
+ for(let i=0;i<8;i++){const a=i/8*PI*2+PI/8;m.add(C(.22,.25,3.4,8),WH,{x:Math.cos(a)*4.2,z:Math.sin(a)*4.2,y:2.5})}
+ m.add(C(5,5,.5,8),WH,{y:4.4});m.add(new THREE.ConeGeometry(6.4,2.8,8,1,true),TL,{y:6,vary:.06});m.add(C(.5,.25,.9,8),TL,{y:7.6});m.add(S(.3,8,6),0xc8a040,{y:8.2});
+ for(let i=0;i<8;i++){const a=i/8*PI*2;m.add(B(.25,.25,1.4),TL,{x:Math.cos(a)*6,z:Math.sin(a)*6,y:4.8,ry:-a,rz:.5})}return m.mesh(VM({roughness:.8}),true)}
+function lampGeo(){const m=new MB();m.add(C(.09,.13,4.6,8),0x2a2c2a,{y:2.3});m.add(C(.25,.3,.3,8),0x2a2c2a,{y:.15});m.add(S(.3,10,8),0xf4f0e0,{y:4.85});m.add(C(.08,.2,.2,8),0x2a2c2a,{y:4.55});return m.geo()}
+function birdGeo(){const m=new MB();m.add(B(.9,.04,.22),0x1c1c1c,{x:-.42,rz:.35});m.add(B(.9,.04,.22),0x1c1c1c,{x:.42,rz:-.35});m.add(B(.16,.12,.45),0x1c1c1c);return m.geo()}
 
-/* ================= CẢNH CUỐI: 30-4-1975 ================= */
-const END={fxN:500,init(){const s=this;Object.assign(s,{t:0,crash:-1,v:18,cap:0,leaves:[],ph:0,done:false,dist:0,ft:0});
- scene.fog=new THREE.Fog(0xc8d8e4,200,1000);
- makeSky(0x3a7ac8,0xc4d8ea,0x9aa8a0,new V3(-.4,.7,.5),0xfff4d8,600);clouds(20,[220,320],[500,1000],0xffffff,.8);
+const END={fxN:900,init(){const s=this;Object.assign(s,{t:0,st:0,crash:-1,v:18,cap:0,leaves:[],ph:0,done:false,dist:0,ft:0,sl:1,mus:0,cheer:0,title:0});
+ const D=24,LZ=D/2+70,GZ=131;s.GZ=GZ;
+ scene.fog=new THREE.Fog(0xc8d8e4,220,1100);
+ makeSky(0x3a7ac8,0xc4d8ea,0x9aa8a0,new V3(-.4,.7,.5),0xfff4d8,600);clouds(22,[220,320],[500,1000],0xffffff,.8);
  ridges([{r:1300,h:40,f:.06,c:0x9aaab8}]);
- lights(0xe8f0ff,0x6a6040,.75,0xfff2dc,1.6,new V3(-.4,.8,.5),95);sunFollow(0,0,95);
- TX.field.repeat.set(60,60);flat(1600,1600,new THREE.MeshStandardMaterial({map:TX.field,color:LIN(0x6f8a4a),roughness:1}),0,-.03,0);
- flat(190,124,mat(0xb8b2a4,{roughness:.95}),0,.01,72);
- TX.asph.repeat.set(2.4,16);TX.asph.offset.set(0,0);flat(24,320,new THREE.MeshStandardMaterial({map:TX.asph,roughness:.95}),0,.02,292);
- for(const sx of[-1,1])flat(6,320,mat(0xb0aaa0,{roughness:1}),sx*15,.04,292);
- const o=new THREE.Object3D(),F=VMF(),inst=(geo,list,col)=>{const im=new THREE.InstancedMesh(geo,F,list.length);list.forEach((p,i)=>{o.position.set(p[0],0,p[1]);o.rotation.set(0,p[2]||0,0);o.scale.setScalar(p[3]||1);o.updateMatrix();im.setMatrixAt(i,o.matrix);if(col)im.setColorAt(i,LIN(pick(col)))});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
- const st=[],pk=[],sh=[];for(let z=146;z<450;z+=13)for(const sx of[-1,1])st.push([sx*rnd(18.5,19.5),z+rnd(-2,2),rnd(0,6),rnd(.9,1.2)]);
- for(let i=0;i<46;i++){const sx=Math.random()<.5?-1:1;pk.push([sx*rnd(52,92),rnd(-60,125),rnd(0,6),rnd(.9,1.4)])}
- for(let z=150;z<460;z+=6.2)for(const sx of[-1,1])if(Math.random()<.9)sh.push([sx*rnd(25,26.5),z,sx<0?PI/2:-PI/2,1]);
- inst(tg('street'),st);inst(tg('street'),pk);inst(tg('shop'),sh,[0xf2e2a8,0xd8e4ea,0xf0d0c8,0xf4f0e6,0xd8ecd0,0xe8d0a0]);
- s.p=makePalace();scene.add(s.p);s.GZ=s.p.userData.GZ;shadowAll(s.p);
- s.t390=makeTank('390');s.t390.position.set(0,0,280);scene.add(s.t390);
+ lights(0xe8f0ff,0x6a6040,.75,0xfff2dc,1.6,new V3(-.4,.8,.5),110);sunFollow(0,0,95);
+ // mặt đất: thành phố, khuôn viên cỏ, sân lát trước sảnh, đường vòng quanh bãi cỏ, đường vào từ cổng
+ TX.field.repeat.set(60,60);flat(1600,1600,new THREE.MeshStandardMaterial({map:TX.field,color:LIN(0x7a7a68),roughness:1}),0,-.03,0);
+ const grass=new THREE.MeshStandardMaterial({map:TX.field,color:LIN(0x5f8a3c),roughness:1});
+ flat(186,124,grass,0,.012,70);
+ const pave=mat(0xcfc8b8,{roughness:.9}),drive=mat(0x8e8a82,{roughness:.95});
+ flat(122,34,pave,0,.022,29);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(51,58.5,90).rotateX(-PI/2),drive);ring.scale.set(1,1,.72);ring.position.set(0,.03,LZ);ring.receiveShadow=true;scene.add(ring);
+ flat(16,16,drive,0,.032,GZ-6);for(const sx of[-1,1])flat(10,18,drive,sx*40,.031,40);
+ // đại lộ trước cổng: lòng đường rộng, vỉa hè hai bên
+ TX.asph.repeat.set(3,16);TX.asph.offset.set(0,0);flat(30,330,new THREE.MeshStandardMaterial({map:TX.asph,roughness:.95}),0,.02,297);
+ for(const sx of[-1,1]){flat(7,330,mat(0xb6b0a4,{roughness:1}),sx*18.5,.04,297);flat(.4,330,mat(0xe8e4dc),sx*15.2,.08,297)}
+ flat(60,8,new THREE.MeshStandardMaterial({map:TX.asph,roughness:.95}),0,.021,GZ+5);
+ const o=new THREE.Object3D(),F=VMF(),inst=(geo,list,col,m)=>{const im=new THREE.InstancedMesh(geo,m||F,list.length);list.forEach((p,i)=>{o.position.set(p[0],p[4]||0,p[1]);o.rotation.set(0,p[2]||0,0);o.scale.setScalar(p[3]||1);o.updateMatrix();im.setMatrixAt(i,o.matrix);if(col)im.setColorAt(i,LIN(pick(col)))});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
+ // cây: hàng cây cao hai bên đại lộ, vườn cây cổ thụ quanh khuôn viên
+ const st=[],old=[],sh=[],bush=[],lamps=[];
+ for(let z=146;z<460;z+=12)for(const sx of[-1,1])st.push([sx*rnd(21.5,22.5),z+rnd(-2,2),rnd(0,6),rnd(1.05,1.35)]);
+ for(let z=6;z<126;z+=rnd(9,13))for(const sx of[-1,1]){old.push([sx*rnd(68,74),z,rnd(0,6),rnd(1.3,1.7)]);if(Math.random()<.8)old.push([sx*rnd(80,88),z+rnd(-4,4),rnd(0,6),rnd(1.2,1.6)])}
+ for(let x=-60;x<=60;x+=rnd(10,14))if(Math.abs(x)>14)old.push([x,rnd(-26,-22),rnd(0,6),rnd(1.3,1.6)]);
+ for(let i=0;i<40;i++){const sx=Math.random()<.5?-1:1;st.push([sx*rnd(60,150),rnd(150,320),rnd(0,6),rnd(1,1.4)])}
+ for(let z=152;z<470;z+=6.2)for(const sx of[-1,1])if(Math.random()<.9)sh.push([sx*rnd(27,28.5),z,sx<0?PI/2:-PI/2,1]);
+ inst(tg('street'),st);inst(tg('street'),old);inst(tg('shop'),sh,[0xf2e2a8,0xd8e4ea,0xf0d0c8,0xf4f0e6,0xd8ecd0,0xe8d0a0]);
+ // bờ rào cây xén trong hàng rào, bồn hoa trước sảnh, đèn dọc đường vào
+ const hd=new MB();for(let x=-88;x<88;x+=2.2){if(Math.abs(x)<9||Math.abs(x+33)<5)continue;hd.add(B(2.3,1.3,1.2),0x2f5a26,{x,y:.65,z:GZ-2.2,vary:.12})}
+ for(const sx of[-1,1])for(let z=16;z<44;z+=2.2)hd.add(B(1.2,1,2.3),0x356a2a,{x:sx*61,y:.5,z,vary:.12});
+ for(const sx of[-1,1])for(let i=0;i<10;i++){const x=sx*rnd(22,56),z=rnd(15,20);hd.add(blobG(rnd(.5,.8),1,.4,i),pick([0xd83020,0xf0b020,0xe04848]),{x,y:.4,z,sy:.6,vary:.15});hd.add(blobG(.7,1,.4,i+5),0x3a6a2a,{x:x+rnd(-.6,.6),y:.25,z:z+rnd(-.5,.5),sy:.4})}
+ const hdm=hd.mesh(VM({roughness:1}),true);hdm.castShadow=true;
+ for(let z=GZ-14;z>LZ+44;z-=6)for(const sx of[-1,1])lamps.push([sx*9.5,z,0,1]);
+ for(let a=0;a<PI*2;a+=PI/10){const x=Math.cos(a)*60,z=LZ+Math.sin(a)*60*.72;if(Math.abs(x)<10&&z>LZ)continue;lamps.push([x,z,0,1])}
+ inst(lampGeo(),lamps,null,VM({roughness:.5,metalness:.3}));
+ const pav=makePavilion();pav.position.set(-72,0,16);pav.rotation.y=.3;scene.add(pav);shadowAll(pav);
+ // Dinh Độc Lập, xe 843 kẹt ở cổng phụ, xe 390 và đoàn xe tăng theo sau
+ s.p=makePalace();scene.add(s.p);shadowAll(s.p);
+ s.t390=makeTank('390',false,true);s.t390.position.set(0,0,280);scene.add(s.t390);
  s.t843=makeTank('843',true);s.t843.position.set(-31,0,136.6);s.t843.rotation.y=.12;scene.add(s.t843);
+ s.fol=[[-4,312,[[-4,GZ+8],[-4,GZ-8],[-20,GZ-14],[-30,108]]],[4,340,[[3,GZ+8],[3,GZ-8],[22,GZ-16],[32,106]]],[0,372,[[0,GZ+8],[0,GZ-10],[-8,GZ-18],[-12,100]]]].map(([x,z,path],i)=>{
+  const m=makeTank('',i===1,true);m.position.set(x,0,z);scene.add(m);return{m,path,k:0,dist:0,v:0}});
+ // dân chúng hai bên đại lộ (người vẫy cờ, nhảy mừng)
+ s.crowd=[];const cP=[],cF=[];for(let z=150;z<340;z+=1.1)for(const sx of[-1,1]){const n=Math.random()<.55?2:1;for(let k=0;k<n;k++){const p={x:sx*rnd(15.8,21.2),z:z+rnd(-.5,.5),r:sx<0?PI/2+rnd(-.5,.5):-PI/2+rnd(-.5,.5),ph:rnd(0,9),sp:rnd(5,9),j:rnd(.05,.25)};(Math.random()<.18?cF:cP).push(p)}}
+ const mkC=(geo,L)=>{const im=new THREE.InstancedMesh(geo,F,L.length);L.forEach((p,i)=>im.setColorAt(i,LIN(pick([0xf4f4f0,0xe8e0d0,0x3a5aa0,0xd8c890,0xf0f0f0,0x8a9aa8,0xc84a3a,0x404040]))));im.castShadow=true;im.frustumCulled=false;scene.add(im);s.crowd.push({im,L})};
+ mkC(tg('person'),cP);mkC(tg('flagger'),cF);
+ // bộ binh chạy vào sân sau khi cổng đổ
+ s.inf=[];const iA=new THREE.InstancedMesh(soldierGeo(false,false),VM(),22),iB=new THREE.InstancedMesh(soldierGeo(false,true),VM(),8);
+ [iA,iB].forEach((im,b)=>{im.castShadow=true;im.frustumCulled=false;scene.add(im);for(let i=0;i<im.count;i++){const tx=rnd(-26,26),tz=rnd(17,22)+(b?0:rnd(0,8));
+  s.inf.push({im,i,x:rnd(-6,6),z:GZ+rnd(6,22),tx,tz,d:rnd(.5,4.5)+b*.6,sp:rnd(5,7),ph:rnd(0,6),y:-50})}});
+ // chim trong vườn cây bay lên khi cổng đổ
+ s.birds=[];const bm=new THREE.InstancedMesh(birdGeo(),VM(),36);bm.frustumCulled=false;scene.add(bm);s.bm=bm;
+ for(let i=0;i<36;i++){const sx=Math.random()<.5?-1:1;s.birds.push({p:new V3(sx*rnd(60,85),rnd(18,24),rnd(40,128)),v:new V3(sx*rnd(2,5),rnd(5,9),rnd(-6,-1)),ph:rnd(0,6),on:false})}
+ s.deb=[];
  $('#hud').classList.remove('on');pad(null);
- caption('Trưa 30-4-1975, xe tăng Lữ đoàn 203 tiến về Dinh Độc Lập. Xe 843 húc vào cổng phụ bên trái và bị kẹt lại.')},
- update(dt){const s=this;s.t+=dt;const T=s.t390,u=T.userData;u.tick(s.t);s.t843.userData.tick(s.t+1);
-  if(s.t>4.2&&s.cap===0){s.cap=1;caption('Chính trị viên Vũ Đăng Toàn ra lệnh: xe 390 tiến thẳng vào cổng chính!')}
-  if(s.crash<0)s.v=s.t>5?Math.min(28,s.v+dt*14):18;else s.v=Math.max(0,s.v-dt*4.5);
-  if(T.position.z>62)T.position.z-=s.v*dt;else s.v=0;s.dist+=s.v*dt;u.roll(s.dist);
+ caption('Trưa 30-4-1975, xe tăng Lữ đoàn 203 tiến về Dinh Độc Lập. Xe 843 húc vào cổng phụ bên trái và bị kẹt lại.');
+ s.upd(0)},
+ // dt thật -> dt cảnh (chậm lại lúc húc cổng)
+ update(dt){const s=this;s.sl=s.crash<0?1:Math.min(1,.16+Math.max(0,(s.t-s.crash-.35))*.55);s.st+=dt;s.upd(dt*s.sl)},
+ upd(dt){const s=this;s.t+=dt;const T=s.t390,u=T.userData,GZ=s.GZ,P=s.p.userData;u.tick(s.t);s.t843.userData.tick(s.t+1);
+  if(s.t>4.2&&s.cap===0){s.cap=1;caption('Chính trị viên Vũ Đăng Toàn ra lệnh: "Lập tức đâm thẳng vào!"');sfx('gear')}
+  // xe 390: tăng tốc, húc cổng, chạy vào sân rồi dừng trước bãi cỏ
+  if(s.crash<0)s.v=s.t>5?Math.min(30,s.v+dt*14):18;else s.v=T.position.z>60?Math.max(7,s.v-dt*5):Math.max(0,s.v-dt*7);
+  if(T.position.z>54)T.position.z-=s.v*dt;else s.v=0;s.dist+=s.v*dt;u.roll(s.dist);
   if(s.v>1&&Math.random()<.6)for(const sx of[-1.3,1.3])fx.spawn(new V3(sx,.3,T.position.z+3.2),{v:new V3(rnd(-1,1),rnd(.5,1.5),1),life:1.4,s0:.8,s1:3,c0:0xb09a80,a:.35,smoke:true});
-  if(s.v>1&&Math.random()<.4)fx.spawn(new V3(.55,1.8,T.position.z+3.2),{v:new V3(rnd(-.3,.3),rnd(1,2),1),life:1.5,s0:.4,s1:1.6,c0:0x3a3a3a,a:.4,smoke:true});
-  if(s.crash<0&&T.position.z-3.1<=s.GZ+.2){s.crash=s.t;const P=s.p.userData;
-   s.leaves=[{g:P.gL,v:new V3(-5,7,-15),a:new V3(-3.2,1,.6)},{g:P.gR,v:new V3(5,7,-15),a:new V3(-3.2,-1,-.6)}];
-   for(let i=0;i<3;i++)dust(new V3(rnd(-5,5),1,s.GZ),2.4,0xa08a68);fx.flash(new V3(0,3,s.GZ),3,40,.4,0xffe0b0);sfx('boom',1);sfx('shot',.8);shake(.9,.8);
-   caption('Khoảng 10 giờ 45 phút: xe tăng 390 húc đổ cổng chính Dinh Độc Lập.')}
-  for(const l of s.leaves){if(l.v){l.v.y-=22*dt;l.g.position.addScaledVector(l.v,dt);l.g.rotation.x+=l.a.x*dt;l.g.rotation.y+=l.a.y*dt;l.g.rotation.z+=l.a.z*dt;if(l.g.position.y<=.15&&l.v.y<0){l.g.position.y=.15;l.g.rotation.x=-PI/2;l.g.rotation.z=0;l.v=null;dust(l.g.position.clone(),1.4,0xa08a68)}}}
-  const c=s.crash<0?-1:s.t-s.crash,P=s.p.userData;
-  if(s.crash<0){if(s.t<5){cam.position.set(T.position.x+9,2.4,T.position.z+5);cam.lookAt(T.position.x,1.6,T.position.z-8)}else{cam.position.set(15,4,s.GZ-14);cam.lookAt(0,2,T.position.z-2)}}
-  else if(c<3.5){cam.position.set(15,4,s.GZ-14);cam.lookAt(0,2,T.position.z-2)}
-  else if(c<9){const k=Math.min(1,(c-3.5)/5.5),e=k*k*(3-2*k);cam.position.set(15*(1-e)+20*e,4+32*e,(s.GZ-14)*(1-e)+56*e);cam.lookAt(0,2+29*e,(T.position.z-2)*(1-e))}
-  else{cam.position.set(20+Math.sin(c*.1)*2,36,56);cam.lookAt(0,31,0)}
+  if(s.v>1&&Math.random()<.45)fx.spawn(new V3(.55,1.8,T.position.z+3.2),{v:new V3(rnd(-.3,.3),rnd(1,2),1),life:1.5,s0:.4,s1:1.6,c0:0x3a3a3a,a:.4,smoke:true});
+  if(s.crash<0&&T.position.z-3.1<=GZ+.2){s.crash=s.t;
+   s.leaves=[{g:P.gL,v:new V3(-6,8,-17),a:new V3(-3.4,1.2,.7)},{g:P.gR,v:new V3(6,8,-17),a:new V3(-3.4,-1.2,-.7)}];
+   const bg=new THREE.BoxGeometry(.08,2.4,.08),bmat=mat(0x23262a,{metalness:.5,roughness:.5});
+   for(let i=0;i<14;i++){const m=new THREE.Mesh(bg,bmat);m.position.set(rnd(-5,5),rnd(1,2.6),GZ);m.castShadow=true;scene.add(m);s.deb.push({g:m,v:new V3(rnd(-7,7),rnd(4,11),rnd(-18,-6)),a:new V3(rnd(-9,9),rnd(-9,9),rnd(-9,9))})}
+   for(let i=0;i<70;i++)fx.spawn(new V3(rnd(-3,3),rnd(1,2.6),GZ),{v:new V3(rnd(-9,9),rnd(2,12),rnd(-16,-2)),life:rnd(.5,1.1),s0:.35,s1:.1,c0:0xfff0b0,c1:0xff8020,add:true,g:22,drag:.6});
+   for(let i=0;i<4;i++)dust(new V3(rnd(-6,6),1,GZ+rnd(-2,2)),2.8,0xa08a68);
+   fx.flash(new V3(0,3,GZ),5,60,.5,0xffe0b0);fx.ring(new V3(0,.3,GZ),26,1.2,0xe8d0a0);shake(1.2,1.1);
+   music(null);sfx('crash');setTimeout(()=>sfx('clang',.9),700);setTimeout(()=>sfx('clang',.7),1150);
+   s.birds.forEach(b=>b.on=true);
+   caption('10 giờ 45 phút: xe tăng 390 húc đổ cổng chính Dinh Độc Lập, mở đường cho bộ đội tiến vào.')}
+  for(const l of s.leaves.concat(s.deb)){if(l.v){l.v.y-=22*dt;l.g.position.addScaledVector(l.v,dt);l.g.rotation.x+=l.a.x*dt;l.g.rotation.y+=l.a.y*dt;l.g.rotation.z+=l.a.z*dt;
+   if(l.g.position.y<=.12&&l.v.y<0){l.g.position.y=.12;if(l.a.y!==undefined&&s.leaves.includes(l)){l.g.rotation.x=-PI/2;l.g.rotation.z=0;dust(l.g.position.clone(),1.6,0xa08a68);sfx('clang',.6)}else{l.g.rotation.z=PI/2}l.v=null}}}
+  const c=s.crash<0?-1:s.t-s.crash;
+  if(c>=2.6&&s.mus===0){s.mus=1;music('st3');sfx('cheer',.8)}
+  if(c>=4&&s.cap===1){s.cap=2;caption('Bộ đội theo sau xe tăng tràn vào sân Dinh. Đại đội trưởng Bùi Quang Thận cầm cờ chạy vào trong Dinh.')}
+  // đoàn xe tăng theo sau
+  for(const f of s.fol){const m=f.m;let v;if(s.crash<0)v=s.v;else{const tgt=f.path[f.k];if(!tgt){v=0}else{v=Math.min(16,f.v+dt*8,3+Math.hypot(tgt[0]-m.position.x,tgt[1]-m.position.z)*1.2);const dx=tgt[0]-m.position.x,dz=tgt[1]-m.position.z,L=Math.hypot(dx,dz);
+     if(m.position.z>GZ+12&&c<1.2)v=Math.max(0,f.v-dt*18);
+     if(L<3){f.k++}else{const yaw=Math.atan2(-dx,-dz);let dy=yaw-m.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));m.rotation.y+=dy*Math.min(1,dt*3);m.position.x-=Math.sin(m.rotation.y)*v*dt;m.position.z-=Math.cos(m.rotation.y)*v*dt}}}
+   if(s.crash<0)m.position.z-=v*dt;f.v=v;f.dist+=v*dt;m.userData.roll(f.dist);m.userData.tick(s.t+f.k);
+   if(v>1&&Math.random()<.35)fx.spawn(m.position.clone().add(new V3(rnd(-1.3,1.3),.3,0)),{v:new V3(rnd(-1,1),rnd(.5,1.5),0),life:1.2,s0:.8,s1:3,c0:0xb09a80,a:.3,smoke:true})}
+  // dân chúng nhảy mừng, vẫy cờ (mạnh hơn sau khi cổng đổ)
+  const ex=s.crash<0?.5:1.3,O=END._o||(END._o=new THREE.Object3D());
+  for(const cr of s.crowd){cr.L.forEach((p,i)=>{const b=Math.abs(Math.sin(s.t*p.sp+p.ph))*p.j*ex;O.position.set(p.x,b,p.z);O.rotation.set(0,p.r+Math.sin(s.t*2+p.ph)*.25,Math.sin(s.t*p.sp*.5+p.ph)*.06*ex);O.scale.setScalar(1);O.updateMatrix();cr.im.setMatrixAt(i,O.matrix)});cr.im.instanceMatrix.needsUpdate=true}
+  // bộ binh
+  let ims=new Set();for(const q of s.inf){ims.add(q.im);if(c<q.d){q.y=-50}else{const dx=q.tx-q.x,dz=q.tz-q.z,L=Math.hypot(dx,dz);let run=0;if(L>.4){const k=Math.min(1,q.sp*dt/L);q.x+=dx*k;q.z+=dz*k;run=1}q.y=0;
+    const r=Math.atan2(dx,dz)+PI;O.position.set(q.x,run?Math.abs(Math.sin(s.t*11+q.ph))*.18:0,q.z);O.rotation.set(run?.25:0,run?r:PI+Math.sin(s.t+q.ph)*.4,0);O.scale.setScalar(1.05);O.updateMatrix();q.im.setMatrixAt(q.i,O.matrix);continue}
+   O.position.set(0,-50,0);O.updateMatrix();q.im.setMatrixAt(q.i,O.matrix)}ims.forEach(im=>im.instanceMatrix.needsUpdate=true);
+  // chim
+  s.birds.forEach((b,i)=>{if(b.on){b.p.addScaledVector(b.v,dt);b.v.y+=dt*.6}O.position.copy(b.on?b.p:new V3(0,-80,0));O.rotation.set(0,Math.atan2(b.v.x,b.v.z),0);O.scale.set(1,1+Math.sin(s.t*14+b.ph)*.8,1);O.updateMatrix();s.bm.setMatrixAt(i,O.matrix)});s.bm.instanceMatrix.needsUpdate=true;
+  // máy quay
+  if(s.crash<0){if(s.t<4.6){cam.position.set(T.position.x+9,2.4,T.position.z+5);cam.lookAt(T.position.x,1.6,T.position.z-8)}else{cam.position.set(9,1.8,GZ-11);cam.lookAt(0,2.2,T.position.z-2)}}
+  else if(c<2.4){const k=c/2.4;cam.position.set(9-2*k,1.8+.6*k,GZ-11-2*k);cam.lookAt(0,2,T.position.z-2)}
+  else if(c<8){const k=Math.min(1,(c-2.4)/2);cam.position.set(T.position.x+7+3*k,4+3*k,T.position.z+12+6*k);cam.lookAt(0,9,T.position.z-60)}
+  else if(c<14){const k=(c-8)/6,e=k*k*(3-2*k);cam.position.set(70-25*e,26-8*e,150-40*e);cam.lookAt(0,8,60-20*e)}
+  else if(c<19){const k=Math.min(1,(c-14)/5),e=k*k*(3-2*k);cam.position.set(45*(1-e)+20*e,18+18*e,110*(1-e)+56*e);cam.lookAt(0,8+23*e,40*(1-e))}
+  else{const a=(c-19)*.08;cam.position.set(Math.sin(a)*58+0,36+Math.sin(c*.2)*2,Math.cos(a)*58);cam.lookAt(0,30.5,0)}
+  sunFollow(cam.position.x*.5,0,cam.position.z*.5+20);
+  // hạ cờ cũ, kéo cờ Giải phóng
   P.flagOld.userData.wave(s.t);if(P.flagNew.visible)P.flagNew.userData.wave(s.t);
-  if(c>=9.5&&s.ph===0){s.ph=1;caption('Lá cờ của chính quyền Sài Gòn trên nóc Dinh bị hạ xuống.')}
-  if(s.ph===1){P.flagOld.position.y=Math.max(26.4,P.flagOld.position.y-dt*2.4);if(P.flagOld.position.y<=26.4){s.ph=2;s.ft=0;P.flagOld.visible=false;P.flagNew.visible=true;P.flagNew.position.y=26.4;
-    caption('11 giờ 30 phút ngày 30-4-1975: lá cờ cách mạng được kéo lên trên nóc Dinh Độc Lập. Chiến dịch Hồ Chí Minh toàn thắng!')}}
-  if(s.ph===2){P.flagNew.position.y=Math.min(33.3,P.flagNew.position.y+dt*1.7);if(P.flagNew.position.y>=33.3){s.ph=3;s.ft=0}}
-  if(s.ph===3){s.ft+=dt;if(s.ft>4&&!s.done){s.done=true;caption('');finalCard()}}}
+  if(c>=15&&s.ph===0){s.ph=1;caption('Lá cờ của chính quyền Sài Gòn trên nóc Dinh bị hạ xuống.');music(null)}
+  if(s.ph===1){P.flagOld.position.y=Math.max(26.4,P.flagOld.position.y-dt*2.4);if(P.flagOld.position.y<=26.4){s.ph=2;s.ft=0;P.flagOld.visible=false;P.flagNew.visible=true;P.flagNew.position.y=26.4;sfx('roll',3.9)}}
+  if(s.ph===2){P.flagNew.position.y=Math.min(33.3,P.flagNew.position.y+dt*1.7);if(P.flagNew.position.y>=33.3){s.ph=3;s.ft=0;
+    sfx('fanfare');sfx('cheer',1.3);setTimeout(()=>music('endB'),2400);
+    for(let i=0;i<5;i++)setTimeout(()=>{if(stage===END)sfx('cheer',.9)},1500+i*2600);
+    caption('11 giờ 30 phút ngày 30-4-1975: Bùi Quang Thận cắm lá cờ Giải phóng trên nóc Dinh Độc Lập. Chiến dịch Hồ Chí Minh toàn thắng!');
+    for(let i=0;i<60;i++)fx.spawn(new V3(rnd(-3,3),33+rnd(-1,2),rnd(-3,3)),{v:new V3(rnd(-4,4),rnd(1,5),rnd(-4,4)),life:rnd(1.4,2.4),s0:.5,s1:.2,c0:0xffe070,c1:0xff4020,add:true,g:2,drag:.8})}}
+  if(s.ph===3){s.ft+=dt;if(s.ft>2&&Math.random()<.3)fx.spawn(new V3(rnd(-30,30),rnd(36,44),rnd(-20,30)),{v:new V3(rnd(-1,1),-rnd(1,2),rnd(-1,1)),life:3,s0:.35,c0:0xe8202a,a:.9,g:.3,drag:.2,rs:3});
+   if(s.ft>3.5&&!s.title){s.title=1;caption('');endTitle(true)}
+   if(s.ft>10&&!s.done){s.done=true;endTitle(false);finalCard()}}}
 };
+function endTitle(on){let e=$('#endTitle');if(!e){e=document.createElement('div');e.id='endTitle';e.innerHTML='<div class="d">30 · 4 · 1975</div><div class="l">GIẢI PHÓNG HOÀN TOÀN MIỀN NAM<br>THỐNG NHẤT ĐẤT NƯỚC</div>';document.body.appendChild(e)}e.classList.toggle('on',!!on)}
 
 /* ================= KẾT QUẢ & ĐIỂM ================= */
 function loadScores(){try{return JSON.parse(localStorage.getItem('vdl-scores')||'[]')}catch(e){return[]}}
-function saveScore(){const a=loadScores();a.push({name:G.name,id:G.id,score:G.score,at:new Date().toLocaleString('vi-VN')});a.sort((x,y)=>y.score-x.score);try{localStorage.setItem('vdl-scores',JSON.stringify(a.slice(0,50)))}catch(e){}}
+function saveScore(){if(ADM.on)return;const a=loadScores();a.push({name:G.name,id:G.id,score:G.score,at:new Date().toLocaleString('vi-VN')});a.sort((x,y)=>y.score-x.score);try{localStorage.setItem('vdl-scores',JSON.stringify(a.slice(0,50)))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function scoreTable(){const a=loadScores();if(!a.length)return'<p>Chưa có lượt chơi nào trên máy này.</p>';return`<table><thead><tr><th>#</th><th>Họ và tên</th><th>MSSV</th><th style="text-align:right">Điểm</th></tr></thead><tbody>${a.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.id)}</td><td class="n">${r.score}</td></tr>`).join('')}</tbody></table>`}
 function rank(s){return s>=5000?'Xuất sắc':s>=3600?'Giỏi':s>=2200?'Khá':'Cần ôn lại giáo trình'}
@@ -980,7 +1200,7 @@ const REF=[["Xe tải ZIL‑157, đường Trường Sơn (chặng 1)","Dài 6,9
  ["Kỳ Đài Huế, Ngũ Hành Sơn (chặng 3)","Kỳ Đài 3 tầng thành gạch, cột cờ trên đỉnh, nơi cờ Giải phóng tung bay ngày 26-3-1975. Ngũ Hành Sơn là cụm núi đá vôi ven biển Đà Nẵng.",[["Wikipedia: Kỳ đài Huế","https://vi.wikipedia.org/wiki/K%E1%BB%B3_%C4%91%C3%A0i_Hu%E1%BA%BF"],["Wikipedia: Ngũ Hành Sơn","https://vi.wikipedia.org/wiki/Ng%C5%A9_H%C3%A0nh_S%C6%A1n"]]],
  ["Dinh Độc Lập","Cao 26 m, rèm hoa đá đốt trúc ở tầng 2, mái hiên và ban công tạo 3 nét ngang, lầu chữ KHẨU với cột cờ giữa, hồ bán nguyệt, bãi cỏ bầu dục 102 m, hàng rào và cổng sắt.",[["Dinh Độc Lập: Kiến trúc","https://dinhdoclap.gov.vn/en/?p=409"]]]];
 function refCard(back){openCard(`<div class="tag">TƯ LIỆU THAM KHẢO</div><h3>Model tự dựng theo tư liệu</h3><div id="ref">${REF.map(r=>`<p><b>${r[0]}.</b> ${r[1]}<br>${r[2].map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join(' · ')}</p>`).join('')}</div><p class="note">Mọi model, texture và âm thanh được dựng bằng mã, không dùng tài nguyên của người khác. Câu hỏi và số liệu lấy từ giáo trình Lịch sử Đảng Cộng sản Việt Nam, Chương 2, mục II.2.c và II.3.</p><div class="row"><button id="cB">Quay lại</button></div>`);$('#cB').onclick=back}
-function toMenu(){closeCard();G.score=0;G.parts=[0,0,0];go(MENU);paused=false;$('#menu').classList.add('on')}
+function toMenu(){closeCard();endTitle(false);G.score=0;G.parts=[0,0,0];go(MENU);paused=false;$('#menu').classList.add('on')}
 $('#fStart').addEventListener('submit',e=>{e.preventDefault();G.name=$('#iName').value.trim();G.id=$('#iId').value.trim();if(!G.name||!G.id)return;if(RM.on)return roomJoin();audio();G.score=0;G.parts=[0,0,0];$('#menu').classList.remove('on');go(ST1)});
 const backMenu=()=>{closeCard();$('#menu').classList.add('on')};
 $('#bScores').onclick=()=>{$('#menu').classList.remove('on');scoresCard(backMenu)};
@@ -1084,7 +1304,56 @@ async function rmLb(){try{const j=await rmApi('GET',null,'?code='+RM.code+'&lb=1
 function rmFill(j){const t=$('#lkT');if(!t)return;const r=$('#lkR');if(r)r.textContent=j.rank?j.rank+'/'+j.count:'–';
  t.innerHTML=j.top&&j.top.length?`<table><tbody>${j.top.map((p,i)=>`<tr${p.me?' class="me"':''}><td>${i+1}</td><td>${esc(p.n)}</td><td class="n">${p.s}</td></tr>`).join('')}</tbody></table>`:'<p>Chưa có ai trong bảng.</p>'}
 
-window.__vdl={step,go:k=>go({MENU,ST1,ST2,ST3,END}[k]),get stage(){return stage},get paused(){return paused},G,RM};
-go(MENU);requestAnimationFrame(loop);roomBoot();
+
+/* ================= ADMIN MODE: chỉ chủ game dùng để test nhanh =================
+   Mở bằng /?admin, nhập khoá. Khoá được máy chủ kiểm tra (biến ADMIN_KEY trên Vercel), không nằm trong mã này.
+   Khi bật admin: không lưu điểm, không vào phòng chơi. */
+const ADM={on:false,ts:1,fly:false,god:false,autoQ:false,skipUntil:0,yaw:0,pitch:0,keys:{},spd:30,drag:null,fr:0,ft:0,stats:false,
+ onGo(st){admSync()},
+ flyCam(dt){const K=this.keys,f=new V3(-Math.sin(this.yaw)*Math.cos(this.pitch),Math.sin(this.pitch),-Math.cos(this.yaw)*Math.cos(this.pitch)),r=new V3(Math.cos(this.yaw),0,-Math.sin(this.yaw)),m=new V3();
+  if(K.KeyW)m.add(f);if(K.KeyS)m.sub(f);if(K.KeyD)m.add(r);if(K.KeyA)m.sub(r);if(K.KeyE)m.y+=1;if(K.KeyQ)m.y-=1;
+  this.pos.addScaledVector(m,dt*this.spd*(K.ShiftLeft||K.ShiftRight?3:1));cam.position.copy(this.pos);cam.lookAt(this.pos.clone().add(f))}};
+async function admVerify(key){const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key}),cache:'no-store'});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('Lỗi '+r.status));return true}
+function adminBoot(){const q=new URLSearchParams(location.search);if(!q.has('admin')||RM.on)return;
+ let saved='';try{saved=localStorage.getItem('vdl-admin')||''}catch(e){}
+ const ask=msg=>{$('#menu').classList.remove('on');openCard(`<div class="tag">CHẾ ĐỘ QUẢN TRỊ</div><h3>Nhập khoá admin</h3><p class="note">Khoá được đặt trong biến môi trường ADMIN_KEY trên Vercel.</p><form id="fAdm"><input id="iAdm" type="password" autocomplete="current-password" required><p class="err" id="eAdm">${msg||''}</p><div class="row"><button type="submit">Vào admin</button><button type="button" class="ghost" id="bAdmX">Về trang chơi</button></div></form>`);
+  setTimeout(()=>$('#iAdm').focus(),50);$('#bAdmX').onclick=()=>{location.href=location.pathname};
+  $('#fAdm').onsubmit=async e=>{e.preventDefault();const k=$('#iAdm').value;$('#eAdm').textContent='Đang kiểm tra…';try{await admVerify(k);try{localStorage.setItem('vdl-admin',k)}catch(e){}admStart()}catch(er){$('#eAdm').textContent=er.message}}};
+ if(saved)admVerify(saved).then(admStart).catch(()=>{try{localStorage.removeItem('vdl-admin')}catch(e){}ask('Khoá đã lưu không còn đúng, hãy nhập lại.')});else ask()}
+function admStart(){ADM.on=true;closeCard();$('#menu').classList.add('on');G.name='Admin';G.id='ADMIN';$('#iName').value='Admin';$('#iId').value='ADMIN';
+ const p=document.createElement('div');p.id='adm';p.innerHTML=`<button id="aTog" class="aT">⚙ ADMIN</button><div id="aBody">
+ <div class="aH">Nhảy tới</div><div class="aR"><button data-go="MENU">Menu</button><button data-go="ST1">Chặng 1</button><button data-go="ST2">Chặng 2</button><button data-go="ST3">Chặng 3</button><button data-go="END">Cảnh cuối</button></div>
+ <div class="aH">Tua</div><div class="aR"><button data-ff="10">+10 giây</button><button data-ff="30">+30 giây</button><button id="aEnd">Gần cuối chặng</button></div>
+ <div class="aH">Tốc độ</div><div class="aR" id="aTs">${[.25,.5,1,2,4].map(v=>`<button data-ts="${v}"${v===1?' class="on"':''}>${v}×</button>`).join('')}</div>
+ <div class="aH">Tuỳ chọn</div><div class="aR"><button data-t="god">Bất tử</button><button data-t="autoQ">Bỏ qua câu hỏi</button><button data-t="fly">Camera tự do</button><button data-t="stats">Thông số</button><button id="aHide">Ẩn giao diện (H)</button></div>
+ <div class="aH">Khác</div><div class="aR"><a href="host.html?demo=1" target="_blank" rel="noopener">Xem thử công bố top 3</a><button id="aOut">Thoát admin</button></div>
+ <p class="aN" id="aStat"></p><p class="aN">Camera tự do: kéo chuột để nhìn, W A S D để đi, Q E xuống lên, Shift chạy nhanh, lăn chuột đổi tốc độ.</p></div>`;
+ document.body.appendChild(p);
+ const goTo=k=>{const st={MENU,ST1,ST2,ST3,END}[k];G.locked=false;$('#menu').classList.toggle('on',k==='MENU');endTitle(false);ov.classList.remove('on');paused=false;audio();if(k!=='MENU'&&!G.score)G.parts=[0,0,0];go(st)};
+ p.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goTo(b.dataset.go));
+ p.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>admFF(+b.dataset.ff));
+ p.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{ADM.ts=+b.dataset.ts;admSync()});
+ p.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;ADM[k]=!ADM[k];if(k==='fly'&&ADM.fly&&cam){ADM.pos=cam.position.clone();const d=new V3();cam.getWorldDirection(d);ADM.yaw=Math.atan2(-d.x,-d.z);ADM.pitch=Math.asin(clamp(d.y,-1,1))}admSync()});
+ $('#aEnd').onclick=()=>{const s=stage;ADM.skipUntil=performance.now()+1500;
+  if(s===ST1){s.d=Math.max(s.d,s.L-90);s.ci=5}else if(s===ST2){s.kills=Math.max(s.kills,s.goal-2);s.qi=5}else if(s===ST3){s.d=Math.max(s.d,s.L-160)}else if(s===END){if(s.crash<0){s.t=Math.max(s.t,5);s.t390.position.z=Math.min(s.t390.position.z,s.GZ+22)}else admFF(12)}
+  if(ov.classList.contains('on')&&card.querySelector('.opts'))closeCard()};
+ $('#aHide').onclick=admHide;$('#aTog').onclick=()=>p.classList.toggle('min');
+ $('#aOut').onclick=()=>{try{localStorage.removeItem('vdl-admin')}catch(e){}location.href=location.pathname};
+ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(ADM.fly)ADM.keys[e.code]=true;if(e.code==='KeyH'&&!ADM.fly)admHide();if(e.code==='Backquote')p.classList.toggle('min')});
+ addEventListener('keyup',e=>{ADM.keys[e.code]=false});
+ const c=$('#c');c.addEventListener('pointerdown',e=>{if(ADM.fly){ADM.drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)}});
+ c.addEventListener('pointermove',e=>{if(ADM.fly&&ADM.drag){ADM.yaw-=(e.clientX-ADM.drag[0])*.004;ADM.pitch=clamp(ADM.pitch-(e.clientY-ADM.drag[1])*.004,-1.5,1.5);ADM.drag=[e.clientX,e.clientY]}});
+ c.addEventListener('pointerup',()=>ADM.drag=null);c.addEventListener('wheel',e=>{if(ADM.fly){ADM.spd=clamp(ADM.spd*(e.deltaY<0?1.2:1/1.2),2,400)}},{passive:true});
+ setInterval(()=>{if(!ADM.stats)return;const i=R.info.render;$('#aStat').textContent=`FPS ${ADM.fr} · draw ${i.calls} · tam giác ${(i.triangles/1000).toFixed(0)}k · hạt ${fx?fx.live.length:0} · cam ${cam?[cam.position.x,cam.position.y,cam.position.z].map(v=>v.toFixed(0)).join(','):''}`;ADM.fr=0},1000);
+ (function cnt(){ADM.fr++;requestAnimationFrame(cnt)})();
+ admSync();toast('Đã bật chế độ admin','#f2c230')}
+function admFF(sec){const n=Math.round(sec/.05);const was=paused;ADM.skipUntil=performance.now()+2000;for(let i=0;i<n;i++){if(paused&&ov.classList.contains('on')&&card.querySelector('.opts'))closeCard();if(paused)break;stage.update(.05);fx.update(.05)}}
+function admHide(){document.body.classList.toggle('admHide')}
+function admSync(){const p=$('#adm');if(!p)return;p.querySelectorAll('[data-ts]').forEach(b=>b.classList.toggle('on',+b.dataset.ts===ADM.ts));p.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!ADM[b.dataset.t]));$('#aStat').textContent=ADM.stats?'':'';$('#c').style.cursor=ADM.fly?'grab':''}
+// bất tử: bỏ qua va chạm ở chặng 1 và 3
+for(const S of[ST1,ST3]){const h=S.hit;S.hit=function(...a){if(ADM.god)return;return h.apply(this,a)}}
+
+window.__vdl={step,go:k=>go({MENU,ST1,ST2,ST3,END}[k]),get stage(){return stage},get paused(){return paused},G,RM,ADM};
+go(MENU);requestAnimationFrame(loop);roomBoot();adminBoot();
 
 }

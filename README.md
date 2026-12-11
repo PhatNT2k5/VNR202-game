@@ -16,7 +16,9 @@ Mỗi chặng có 5 câu hỏi lấy từ giáo trình. Model, texture và âm t
   2. Màn hình hiện mã QR và mã phòng 6 số. Cả lớp quét mã, nhập họ tên và MSSV. Tên từng người hiện lên màn hình chiếu.
   3. Người dẫn bấm **Bắt đầu**. Game trên mọi máy tự chạy, đồng hồ đếm ngược trên màn hình chiếu và trên máy từng người.
   4. Trong lúc chơi, bảng xếp hạng top 10 trên màn hình chiếu cập nhật khoảng 2 giây một lần. Điểm từ máy người chơi gửi lên 3 giây một lần.
-  5. Hết giờ (hoặc người dẫn bấm **Kết thúc sớm**), game trên mọi máy bị khoá và điểm được chốt. Màn hình chiếu hiện bục vinh danh top 3 và bảng điểm đầy đủ. Bấm **Tải bảng điểm (CSV)** để mở bằng Excel.
+  5. Hết giờ (hoặc người dẫn bấm **Kết thúc sớm**), game trên mọi máy bị khoá và điểm được chốt. Màn hình chiếu công bố lần lượt hạng ba, hạng nhì rồi hạng nhất. Mỗi lần công bố có trống dồn và đèn rọi, sau đó bục dâng lên. Người hạng nhất có pháo giấy, kèn và tiếng vỗ tay. Tiếp theo là bảng điểm đầy đủ. Bấm **Tải bảng điểm (CSV)** để mở bằng Excel, hoặc **Công bố lại** để chiếu lại.
+
+Âm thanh của màn hình chủ phòng bật khi bấm nút đầu tiên trên trang. Hãy nối loa máy chiếu trước khi bấm **Tạo phòng**.
 
 Một số quy tắc của phòng chơi:
 
@@ -55,6 +57,32 @@ Sau đó mở `https://<tên-project>.vercel.app/host` để tạo phòng. Nếu
 
 Gói Free của Upstash cho 500.000 lệnh mỗi tháng (theo trang giá của Upstash, tháng 12/2026). Một buổi 40 người chơi 15 phút dùng khoảng 50.000 lệnh, vậy đủ cho khoảng 10 buổi như thế mỗi tháng. Lớp đông hơn thì tốn nhiều lệnh hơn theo tỉ lệ.
 
+## Chế độ admin (chỉ chủ game)
+
+Admin mode dùng để test nhanh đồ họa, hoạt ảnh và lối chơi mà không phải chơi lại từ đầu như người chơi thường. Khoá admin đặt trên Vercel, không nằm trong code, nên người khác xem mã nguồn cũng không biết khoá.
+
+**Đặt khoá (làm một lần):**
+
+1. Trên Vercel, mở project, vào **Settings → Environment Variables**.
+2. Thêm biến tên `ADMIN_KEY`. Giá trị là một mật khẩu dài, tự đặt, đừng dùng lại mật khẩu khác. Chọn cả Production và Preview rồi bấm **Save**.
+3. Vào **Deployments**, bấm **⋯ → Redeploy**.
+
+**Dùng:** mở `https://<tên-project>.vercel.app/?admin` rồi nhập khoá. Trình duyệt sẽ nhớ khoá, nên lần sau mở lại `/?admin` là vào thẳng. Bấm **Thoát admin** để xoá khoá khỏi máy.
+
+Bảng admin ở góc phải màn hình có các chức năng sau:
+
+- **Nhảy tới:** Menu, Chặng 1, Chặng 2, Chặng 3, Cảnh cuối.
+- **Tua:** +10 giây, +30 giây, hoặc Gần cuối chặng. Ở cảnh cuối, nút này nhảy tới lúc húc cổng.
+- **Tốc độ:** 0,25× (xem chậm hiệu ứng), 0,5×, 1×, 2×, 4×.
+- **Bất tử:** không bị trừ điểm khi va chạm.
+- **Bỏ qua câu hỏi:** bỏ qua cả thẻ giới thiệu chặng.
+- **Camera tự do:** kéo chuột để nhìn, W A S D để đi, Q E để xuống và lên, Shift để đi nhanh, lăn chuột để đổi tốc độ.
+- **Thông số:** FPS, số lệnh vẽ, số tam giác, số hạt hiệu ứng.
+- **Ẩn giao diện:** phím H, dùng khi chụp ảnh màn hình.
+- **Xem thử công bố top 3:** mở màn hình chủ phòng với dữ liệu giả. Không ghi gì vào máy chủ.
+
+Khi đang ở admin mode, điểm không được lưu và không vào được phòng chơi. Nhập sai khoá quá 8 lần trong 15 phút thì bị khoá tạm.
+
 ## Chạy thử trên máy cá nhân
 
 Cần Node.js 18 trở lên. Không cần Upstash, vì máy chủ chạy thử giả lập Redis trong bộ nhớ.
@@ -65,6 +93,7 @@ node dev/server.js
 
 - Màn hình chủ phòng: http://localhost:3000/host
 - Chơi một mình: http://localhost:3000/
+- Admin: http://localhost:3000/?admin (khoá mặc định khi chạy thử là `admin`)
 
 Để điện thoại trong cùng mạng Wi‑Fi quét được QR, mở trang host bằng địa chỉ IP của máy (ví dụ `http://192.168.1.5:3000/host`) thay cho `localhost`.
 
@@ -76,6 +105,8 @@ node dev/server.js
 | `game.js` | Toàn bộ mã game, được ghép từ `src/` |
 | `host.html` | Màn hình chủ phòng: mã QR, sảnh chờ, đồng hồ, bảng xếp hạng, bục vinh danh, xuất CSV |
 | `api/room.js` | API phòng chơi (Vercel Function), lưu dữ liệu vào Upstash Redis |
+| `api/admin.js` | Kiểm tra khoá admin (so với biến `ADMIN_KEY`) |
+| `api/_lib.js` | Hàm dùng chung cho các API |
 | `src/` | Mã nguồn game chia theo phần: lõi, model, từng chặng, cảnh cuối, phòng chơi |
 | `build.js` | Ghép `src/*.js` thành `game.js` |
 | `dev/server.js` | Máy chủ chạy thử trên máy cá nhân |
