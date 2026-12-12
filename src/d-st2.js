@@ -2,8 +2,8 @@
 /* ================= CHẶNG 2: HÀ NỘI 12 NGÀY ĐÊM (bệ phóng trên đồi, máy bay xa gần) ================= */
 const HILLS2=[[0,48,15,42],[-72,-8,17,30],[-28,-42,12,28],[30,-36,13,28],[78,-4,18,32],[-130,20,22,45],[140,15,20,45]];
 function h2(x,z){let h=(fbm(x*.011+5,z*.011+2,4)*34-9)*sstep(-170,-100,z);for(const b of HILLS2){const dx=x-b[0],dz=z-b[1];h+=b[2]*Math.exp(-(dx*dx+dz*dz)/(b[3]*b[3]))}return Math.max(0,h)}
-const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,goal:34,ammo:12,qi:0,planes:[],ms:[],bombs:[],deb:[],fires:[],spT:1,t:0,refill:0,qPend:0,endT:0,done:false,flakT:0,ringT:null});
- s.qs=shuffle(QB[2]).slice(0,5);s.qAt=[6,12,18,24,30];s.cz=40;s.camY=h2(0,40)+3.2;
+const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,goal:15,ammo:12,qi:0,planes:[],ms:[],bombs:[],deb:[],fires:[],spT:1,t:0,refill:0,qPend:0,endT:0,done:false,flakT:0,ringT:null});
+ s.qs=QB[2].map(g=>pick(g));s.qAt=[3,7,11];s.cz=40;s.camY=h2(0,40)+3.2;
  scene.fog=new THREE.Fog(0x141c30,320,1700);fx.flowZ=0;
  const sky=makeSky(0x03060f,0x1a2236,0x0c0e14,new V3(.5,.5,-1),0x8fa6d8,900);stars(1800);
  const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xe8eeff,fog:false,transparent:true,depthWrite:false}));moon.position.copy(new V3(.5,.5,-1).normalize().multiplyScalar(1350));moon.scale.set(60,60,1);sky.add(moon);
@@ -31,8 +31,8 @@ const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,g
  const rd=makeRadar();rd.position.set(14,h2(14,30)-.2,30);rd.rotation.y=.5;scene.add(rd);s.radar=rd;
  s.ring=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.ring,transparent:true,depthTest:false,fog:false}));s.ring.visible=false;s.ring.renderOrder=5;scene.add(s.ring);
  cam.position.set(0,s.camY,s.cz);cam.lookAt(0,s.camY+62,-300);$('#c').classList.add('cross');
- setHud({name:'Chặng 2 · Hà Nội 12 ngày đêm',sub:'B‑52 bị hạ: 0/34',date:'18/12/1972',stat:'12',statL:'Tên lửa SAM‑2',prog:0});pad(null);
- intro('CHẶNG 2 · 18 – 30/12/1972','Hà Nội – Điện Biên Phủ trên không',`<p>Mỹ dùng pháo đài bay <b>B‑52</b> rải thảm bom Hà Nội, Hải Phòng trong 12 ngày đêm. Trận địa tên lửa của ta đặt trên các ngọn đồi ven thành phố.</p><p><b>Bấm hoặc chạm vào máy bay</b> để phóng tên lửa <b>SAM‑2</b>. Máy bay ở xa trông nhỏ và khó trúng hơn; máy bay chiến thuật nhỏ, bay nhanh. Tên lửa bám mục tiêu, tầng đẩy tách ra, đầu đạn nổ khi tới gần. Bắn rơi đủ <b>34 chiếc B‑52</b>. Trả lời đúng để nạp thêm đạn.</p>`)},
+ setHud({name:'Chặng 2 · Hà Nội 12 ngày đêm',sub:'B‑52 bị hạ: 0/15',date:'18/12/1972',stat:'12',statL:'Tên lửa SAM‑2',prog:0});pad(null);
+ intro('CHẶNG 2 · 18 – 30/12/1972','Hà Nội – Điện Biên Phủ trên không',`<p>Mỹ dùng pháo đài bay <b>B‑52</b> rải thảm bom Hà Nội, Hải Phòng trong 12 ngày đêm. Trận địa tên lửa của ta đặt trên các ngọn đồi ven thành phố.</p><p><b>Bấm hoặc chạm vào máy bay</b> để phóng tên lửa <b>SAM‑2</b>. Máy bay ở xa trông nhỏ và khó trúng hơn; máy bay chiến thuật nhỏ, bay nhanh. Tên lửa bám mục tiêu, tầng đẩy tách ra, đầu đạn nổ khi tới gần. Trong 12 ngày đêm, quân dân ta bắn rơi 34 chiếc B‑52; nhiệm vụ của bạn là hạ <b>15 chiếc B‑52</b>. Trả lời đúng để nạp thêm đạn.</p>`)},
  spawnPlane(){const s=this,kind=Math.random()<.72?'b52':'jet';
   for(let tr=0;tr<10;tr++){const D=rnd(170,540),e=rnd(13,34)*PI/180,y=s.camY+D*Math.tan(e),z=s.cz-D;
    if(s.planes.some(p=>p.alive&&Math.abs(p.g.position.y-y)<30&&Math.abs(p.g.position.z-z)<90))continue;
@@ -54,12 +54,12 @@ const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,g
   fx.flash(pos,7,80,.7,0xffc070);shake(.12,.3);sfx('launch')},
  det(m,near){const s=this,p=m.g.position.clone();boom(p,near?3.2:2,.5);scene.remove(m.g);for(const pl of s.planes)if(pl.alive&&pl.g.position.distanceTo(p)<(pl.kind==='b52'?32:22))s.kill(pl);if(s.ringT===m.tg){s.ring.visible=false;s.ringT=null}},
  kill(p){const s=this;p.alive=false;p.fall=true;p.v.set(p.v.x*.55,-4,rnd(-3,3));p.rz=rnd(-.5,.5)*(p.kind==='b52'?1:3);p.rx=rnd(.1,.3);
-  if(p.kind==='b52'){s.kills++;addScore(60);toast('B‑52 bốc cháy! '+Math.min(s.kills,s.goal)+'/34','#ffd27a');if(s.qi<5&&s.kills>=s.qAt[s.qi]&&!s.qPend)s.qPend=1.1;if(s.kills>=s.goal&&!s.endT)s.endT=4}
+  if(p.kind==='b52'){s.kills++;addScore(60);toast('B‑52 bốc cháy! '+Math.min(s.kills,s.goal)+'/'+s.goal,'#ffd27a');if(s.qi<s.qs.length&&s.kills>=s.qAt[s.qi]&&!s.qPend)s.qPend=1.1;if(s.kills>=s.goal&&!s.endT)s.endT=4}
   else{s.other++;addScore(40);toast('Hạ máy bay chiến thuật Mỹ! +40','#ffd27a')}},
  update(dt){const s=this;s.t+=dt;cam.position.set(Math.sin(s.t*.3)*.15,s.camY,s.cz);cam.lookAt(0,s.camY+62,-300);
   s.sl.forEach((c,i)=>{c.rotation.z=Math.sin(s.t*.3+i*1.7)*.5;c.rotation.x=-.2+Math.sin(s.t*.23+i)*.22});s.radar.userData.ant.rotation.y=Math.sin(s.t*.5)*.8;
   s.cl.forEach((c,i)=>{c.position.x+=dt*(3+i%3);if(c.position.x>1200)c.position.x=-1200});
-  s.spT-=dt;if(s.spT<=0&&s.kills<s.goal){if(s.planes.filter(p=>p.alive).length<9)s.spawnPlane();s.spT=Math.max(1.6,3.6-s.kills*.05)*rnd(.7,1.3)}
+  s.spT-=dt;if(s.spT<=0&&s.kills<s.goal){if(s.planes.filter(p=>p.alive).length<9)s.spawnPlane();s.spT=Math.max(1.2,2.4-s.kills*.06)*rnd(.7,1.3)}
   for(let i=s.planes.length-1;i>=0;i--){const p=s.planes[i],g=p.g;
    if(p.alive){g.position.addScaledVector(p.v,dt);
     if(p.kind==='b52'&&!p.bombed&&Math.abs(g.position.x)<260&&Math.random()<dt*.8){p.bombed=true;p.drop=16;p.dropT=0}
@@ -88,8 +88,8 @@ const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,g
    if(Math.random()<.35){const bp=new V3(rnd(-300,300),rnd(120,260),rnd(-160,-420));fx.spawn(bp,{life:.25,s0:10,c0:0xffd890,add:true});fx.spawn(bp,{life:rnd(2,3.5),s0:4,s1:12,c0:0x4a4540,a:.65,smoke:true});if(Math.random()<.3)sfx('flak',.6)}}
   if(s.ammo<=0&&s.ms.length===0&&!s.refill&&!s.qPend&&!s.done){s.refill=4;toast('Hết đạn! Trận địa đang nạp đạn…','#ffb0a0')}
   if(s.refill>0){s.refill-=dt;if(s.refill<=0){s.refill=0;s.ammo+=5;addScore(-30);toast('Đã nạp thêm 5 quả (−30 điểm)','#ffd27a')}}
-  if(s.qPend>0){s.qPend-=dt;if(s.qPend<=0){s.qPend=0;const q=s.qs[s.qi];s.qi++;ask(q,'NẠP ĐẠN '+s.qi+'/5',ok=>{s.ammo+=ok?10:5;toast(ok?'Nạp thêm 10 quả tên lửa!':'Chỉ nạp được 5 quả',ok?'#a6e88a':'#ffb0a0')})}}
+  if(s.qPend>0){s.qPend-=dt;if(s.qPend<=0){s.qPend=0;const q=s.qs[s.qi];s.qi++;ask(q,'NẠP ĐẠN '+s.qi+'/'+s.qs.length,ok=>{s.ammo+=ok?10:5;toast(ok?'Nạp thêm 10 quả tên lửa!':'Chỉ nạp được 5 quả',ok?'#a6e88a':'#ffb0a0')})}}
   if(s.endT>0&&!s.qPend){s.endT-=dt;if(s.endT<=0&&!s.done){s.done=true;return s.finish()}}
-  setHud({prog:s.kills/s.goal,stat:String(s.ammo),sub:'B‑52 bị hạ: '+Math.min(s.kills,34)+'/34'+(s.other?' · máy bay khác: '+s.other:''),date:(18+Math.min(12,Math.floor(s.kills/s.goal*12)))+'/12/1972'})},
+  setHud({prog:s.kills/s.goal,stat:String(s.ammo),sub:'B‑52 bị hạ: '+Math.min(s.kills,s.goal)+'/'+s.goal+(s.other?' · máy bay khác: '+s.other:''),date:(18+Math.min(12,Math.floor(s.kills/s.goal*12)))+'/12/1972'})},
  finish(){openCard(`<div class="tag">CHẶNG 2 HOÀN THÀNH</div><h2>“Điện Biên Phủ trên không”</h2><p>Trong 12 ngày đêm (18 đến 30-12-1972), quân và dân miền Bắc bắn rơi <b>84 máy bay, trong đó có 34 B‑52</b> và 5 F‑111A, bắt sống 43 giặc lái.</p><p>Ngày 15-1-1973, Mỹ tuyên bố ngừng mọi hoạt động phá hoại miền Bắc. Ngày <b>27-1-1973, Hiệp định Paris</b> được ký kết: Mỹ phải chấm dứt chiến tranh, rút hết quân viễn chinh và quân chư hầu khỏi miền Nam. Ta đã “đánh cho Mỹ cút”, tiến lên “đánh cho ngụy nhào”.</p><div class="row"><button id="cN">Sang chặng 3</button></div>`);$('#cN').onclick=()=>{closeCard();go(ST3)}}
 };

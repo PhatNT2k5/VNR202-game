@@ -13,8 +13,8 @@ const MENU={fxN:160,init(){scene.fog=new THREE.Fog(0xc0805a,50,190);
 /* ================= CHẶNG 1: ĐƯỜNG TRƯỜNG SƠN (đêm, 4 làn) ================= */
 const T1L=160;
 function h1(x,w){const a=Math.abs(x),e=sstep(8,26,a);return e*(fbm(x*.025+3.1,w*.014,4)*42+(a-8)*.14)}
-const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:2200,d:0,v:26,lane:1,x:LANES1[1],cargo:40,inv:0,slow:0,shield:0,boost:0,ci:0,spawnT:2.2,itemT:4,jetT:6,ambT:2,obs:[],items:[],jets:[],t:0,done:false,flT:1.5,signs:[]});
- s.cps=[.16,.33,.5,.67,.84].map(k=>k*s.L);s.qs=shuffle(QB[1]).slice(0,5);
+const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:1250,d:0,v:26,lane:1,x:LANES1[1],cargo:40,inv:0,slow:0,shield:0,boost:0,ci:0,spawnT:2.2,itemT:4,jetT:6,ambT:2,obs:[],items:[],jets:[],t:0,done:false,flT:1.5,signs:[]});
+ s.cps=[.25,.5,.75].map(k=>k*s.L);s.qs=QB[1].map(g=>pick(g));
  scene.fog=new THREE.FogExp2(0x1a2438,.0092);
  const sky=makeSky(0x050a18,0x1a2438,0x0c1220,new V3(-.35,.32,-1),0x9fb4e0,700);stars(1500);
  const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xeef2ff,fog:false,transparent:true,depthWrite:false}));moon.position.copy(new V3(-.35,.32,-1).normalize().multiplyScalar(1350));moon.scale.set(70,70,1);sky.add(moon);
@@ -103,7 +103,7 @@ const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:2200,d:0,v:26,l
   for(let i=0;i<5;i++)if(!s.signs[i]&&s.cps[i]-s.d<300&&s.cps[i]>s.d){const g=new THREE.Group(),sb=signBoard([['BINH TRẠM '+(i+1),'800 70px "Saira Condensed", Arial'],['Đoàn 559 · Đường Trường Sơn','600 34px "Be Vietnam Pro", Arial']],'#6b1d16','#ffe9c0');sb.position.set(9.6,0,0);sb.rotation.y=-.3;g.add(sb);
     const h=new THREE.Mesh(tg('hut'),s.M.vmf);h.position.set(15,0,-4);h.rotation.y=-.4;h.castShadow=true;g.add(h);const fl=makeFlag(1.6,1.05);fl.position.set(12,4.2,2);g.add(fl);mk(C(.04,.04,4.6,5),mat(0x444444),g,12,2.3,2);g.userData.fl=fl;scene.add(g);s.signs[i]=g}
   s.signs.forEach((g,i)=>{if(g&&g.parent){g.position.z=s.d-s.cps[i];g.userData.fl.userData.wave(s.t);if(g.position.z>40)rm(g)}});
-  if(s.ci<5&&s.d>=s.cps[s.ci]){const q=s.qs[s.ci];s.ci++;ask(q,'BINH TRẠM '+s.ci+'/5',ok=>{s.cargo=Math.min(100,s.cargo+(ok?14:4));toast(ok?'Nhận thêm hàng chi viện!':'Chỉ nhận được ít hàng',ok?'#a6e88a':'#ffb0a0')})}
+  if(s.ci<s.cps.length&&s.d>=s.cps[s.ci]){const q=s.qs[s.ci];s.ci++;ask(q,'BINH TRẠM '+s.ci+'/'+s.cps.length,ok=>{s.cargo=Math.min(100,s.cargo+(ok?14:4));toast(ok?'Nhận thêm hàng chi viện!':'Chỉ nhận được ít hàng',ok?'#a6e88a':'#ffb0a0')})}
   if(!s.done&&s.d>=s.L){s.done=true;return s.finish()}
   const fxs=[];if(s.shield>0)fxs.push('Khiên '+Math.ceil(s.shield)+' s');if(s.boost>0)fxs.push('Tăng tốc '+Math.ceil(s.boost)+' s');
   setHud({prog:s.d/s.L,stat:Math.round(s.cargo)+'%',date:String(1969+Math.min(3,Math.floor(s.d/s.L*4))),sub:fxs.length?fxs.join(' · '):'Hậu phương lớn chi viện tiền tuyến lớn'});

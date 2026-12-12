@@ -13,8 +13,8 @@ const ST3={fxN:650,
  build(c){const s=this,p=c.m.geometry.attributes.position,col=c.m.geometry.attributes.color;for(let i=0;i<p.count;i++){const X=p.getX(i),w=c.wc-p.getZ(i),y=s.h3(X,w);p.setY(i,y);const b=s.bioAt(w),a=Math.abs(X-cx3(w)),n=fbm(X*.06,w*.06,3),T=TCOL[b];
    const k=_c.set(T[n>.5?1:0]);if(b==='caonguyen'&&n>.58)k.set(0x4a6a2a);if(a<9.5)k.lerp(_c2.set(SHC[b]),.6);if(y<-.25)k.set(0xb0a070);if(y>10)k.lerp(_c2.set(0x2a4420),.5);k.convertSRGBToLinear();col.setXYZ(i,k.r,k.g,k.b)}
   p.needsUpdate=col.needsUpdate=true;c.m.geometry.computeVertexNormals();c.m.geometry.computeBoundingSphere()},
- init(){const s=this;G.si=2;Object.assign(s,{L:3000,d:0,base:30,boost:0,slow:0,shield:0,inv:0,lane:1,x:0,vx:0,yo:0,roll:0,cx:0,obs:[],sh:[],es:[],items:[],spT:2.5,itT:5,rl:0,t:0,done:false,recoil:0,bio:'rung',pend:[]});aimLayer();
- s.st=QB[3].map((x,i)=>({name:x[0],date:x[1],q:pick(x.slice(2)),at:(i+1)/6*s.L,sign:null,asked:false}));
+ init(){const s=this;G.si=2;Object.assign(s,{L:1750,d:0,base:30,boost:0,slow:0,shield:0,inv:0,lane:1,x:0,vx:0,yo:0,roll:0,cx:0,obs:[],sh:[],es:[],items:[],spT:2.5,itT:5,rl:0,t:0,done:false,recoil:0,bio:'rung',pend:[]});aimLayer();
+ s.st=QB[3].map((x,i)=>({name:x[0],date:x[1],q:x.length>2?pick(x.slice(2)):null,at:(i+1)/6*s.L,sign:null,asked:false}));
  s.bioAt=w=>BIO[clamp(Math.floor(w/(s.L/6)),0,5)];s.off=w=>cx3(w)-cx3(s.d);
  scene.fog=new THREE.Fog(0xbcd2e2,110,520);
  makeSky(0x2f6cc0,0xbcd4e8,0x8a9a8a,new V3(.45,.6,-.7),0xfff0c8,500);
@@ -123,7 +123,7 @@ const ST3={fxN:650,
    if(Math.abs(z)<2.6&&Math.abs(s.x-LANES3[it.ln])<1.7){sfx('pick');if(it.type==='shield'){s.shield=8;toast('Khiên bảo vệ 8 giây','#8cf0a0')}else{s.boost=5;toast('Thần tốc!','#ffd27a');addScore(15)}rm(it.m);s.items.splice(i,1);continue}
    if(z>25){rm(it.m);s.items.splice(i,1)}}
   let cur=null;for(const st of s.st){if(st.sign===null&&st.at-s.d<300)st.sign=s.sign(st);if(st.sign){const z=s.d-st.at+2;st.sign.position.set(8.5+s.off(st.at),0,z);st.sign.rotation.y=-.35-Math.atan(dcx3(st.at));st.sign.children.forEach(c=>c.userData.wave&&c.userData.wave(s.t));if(z>40){rm(st.sign);st.sign=false}}
-   if(!st.asked&&s.d>=st.at){st.asked=true;ask(st.q,'TRẠM '+st.name.toUpperCase(),ok=>{if(ok){s.boost=6;toast('THẦN TỐC! Tăng tốc','#ffd27a')}else{s.slow=3;toast('Chậm lại…','#ffb0a0')}})}
+   if(!st.asked&&s.d>=st.at){st.asked=true;if(!st.q){toast('Giải phóng '+st.name+'!','#ffd27a');sfx('ok')}else ask(st.q,'TRẠM '+st.name.toUpperCase(),ok=>{if(ok){s.boost=6;toast('THẦN TỐC! Tăng tốc','#ffd27a')}else{s.slow=3;toast('Chậm lại…','#ffb0a0')}})}
    if(st.asked)cur=st}
   const nx=s.st.find(st=>!st.asked);
   setHud({prog:s.d/s.L,date:cur?cur.date:'1-1975',sub:(nx?'Tiếp theo: '+nx.name:'Tiến vào Dinh Độc Lập')+(s.shield>0?' · Khiên '+Math.ceil(s.shield)+' s':''),stat:s.boost>0?'Thần tốc':s.slow>0?'Chậm':'Bình thường'});

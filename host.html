@@ -100,7 +100,7 @@ td,th{padding:8px 10px;border-bottom:1px solid #fff2;text-align:left}td.n,th.n{t
  <div class="tag">CHƠI CẢ LỚP</div><h1>Tạo phòng chơi</h1>
  <p>Mở trang này trên máy nối máy chiếu. Cả lớp quét mã QR để vào phòng, bấm <b>Bắt đầu</b> thì mọi người cùng chơi. Hết giờ, điểm được chốt và bảng xếp hạng hiện lên.</p>
  <div class="row"><label for="selMin"><b>Thời gian chơi</b></label>
- <select id="selMin"><option value="5">5 phút</option><option value="10">10 phút</option><option value="15" selected>15 phút</option><option value="20">20 phút</option><option value="25">25 phút</option><option value="30">30 phút</option></select>
+ <select id="selMin"><option value="3">3 phút</option><option value="4">4 phút</option><option value="5" selected>5 phút</option></select>
  <button id="bCreate">Tạo phòng</button></div>
  <div id="resumeBox" class="row" style="margin-top:14px" hidden><span>Phòng <b id="resumeCode"></b> bạn tạo trước đó vẫn còn.</span><button class="ghost" id="bResume" style="color:var(--ink);border-color:#0003">Mở lại phòng đó</button></div>
 </div></section>
@@ -112,7 +112,7 @@ td,th{padding:8px 10px;border-bottom:1px solid #fff2;text-align:left}td.n,th.n{t
   <p>Quét mã QR bằng camera điện thoại. Hoặc mở <b id="siteL"></b>, nhập họ tên, MSSV và <b>mã phòng</b> ở trên.</p>
   <div class="row" style="gap:16px"><div><div class="lbl">Đã vào phòng</div><div class="cnt" id="cntL">0</div></div></div>
   <div class="chips" id="chips"></div>
-  <div class="row"><button class="gold" id="bStart">Bắt đầu · 15 phút</button><button class="ghost" id="bNew1">Tạo phòng khác</button></div>
+  <div class="row"><button class="gold" id="bStart">Bắt đầu · 5 phút</button><button class="ghost" id="bNew1">Tạo phòng khác</button></div>
  </div>
 </div></section>
 
@@ -148,7 +148,7 @@ td,th{padding:8px 10px;border-bottom:1px solid #fff2;text-align:left}td.n,th.n{t
 {
 const $=s=>document.querySelector(s);
 const API='/api/room';
-const H={code:'',key:'',state:'',endsAt:0,startAt:0,minutes:15,off:0,players:[],poll:0,tick:0,endPoll:0,known:new Set()};
+const H={code:'',key:'',state:'',endsAt:0,startAt:0,minutes:5,off:0,players:[],poll:0,tick:0,endPoll:0,known:new Set()};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>Date.now()+H.off;
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};

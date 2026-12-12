@@ -6,13 +6,13 @@ Game 3D trên trình duyệt cho phần thuyết trình VNR202, nhóm 9: kháng 
 2. **Hà Nội 12 ngày đêm (12/1972).** Phóng SAM‑2 bắn hạ B‑52.
 3. **Tiến về Sài Gòn (1–4/1975).** Lái xe tăng 390 từ Tây Nguyên, qua Huế, Đà Nẵng về Sài Gòn. Xe tăng địch hiện kèm vòng ngắm co lại, bắn khi vòng chuyển xanh. Cảnh cuối là xe tăng húc đổ cổng Dinh Độc Lập rồi kéo cờ.
 
-Mỗi chặng có 5 câu hỏi lấy từ giáo trình. Model, texture và âm thanh đều dựng bằng mã, theo tư liệu ghi trong [docs/tu-lieu-model.md](docs/tu-lieu-model.md).
+Cả lượt chơi có tối đa 10 câu hỏi (chặng 1: 3, chặng 2: 3, chặng 3: 4), chọn từ bộ đề ôn tập VNR202, chỉ lấy phần nhóm 9 thuyết trình (tiến trình 1954–1975, ý nghĩa đối với Việt Nam, kinh nghiệm lãnh đạo và hạn chế của Đảng). Một lượt chơi khoảng 5 phút. Model, texture và âm thanh đều dựng bằng mã, theo tư liệu ghi trong [docs/tu-lieu-model.md](docs/tu-lieu-model.md).
 
 ## Hai cách chơi
 
 - **Chơi một mình:** mở trang chủ `/`, nhập họ tên và MSSV rồi bấm Bắt đầu.
 - **Phòng chơi cả lớp, kiểu Kahoot:**
-  1. Người dẫn mở `/host` trên máy nối máy chiếu, chọn thời gian (mặc định 15 phút), rồi bấm **Tạo phòng**.
+  1. Người dẫn mở `/host` trên máy nối máy chiếu, chọn thời gian (mặc định 5 phút), rồi bấm **Tạo phòng**.
   2. Màn hình hiện mã QR và mã phòng 6 số. Cả lớp quét mã, nhập họ tên và MSSV. Tên từng người hiện lên màn hình chiếu.
   3. Người dẫn bấm **Bắt đầu**. Game trên mọi máy tự chạy, đồng hồ đếm ngược trên màn hình chiếu và trên máy từng người.
   4. Trong lúc chơi, bảng xếp hạng top 10 trên màn hình chiếu cập nhật khoảng 2 giây một lần. Điểm từ máy người chơi gửi lên 3 giây một lần.

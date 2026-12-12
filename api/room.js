@@ -26,7 +26,7 @@ function view(room, now) {
   let state = room.state || 'lobby';
   const endsAt = +room.endsAt || 0;
   if (state === 'playing' && endsAt && now > endsAt) state = 'ended';
-  return { state, minutes: +room.minutes || 15, startAt: +room.startAt || 0, endsAt, now };
+  return { state, minutes: +room.minutes || 5, startAt: +room.startAt || 0, endsAt, now };
 }
 
 function board(pmap) {
@@ -66,7 +66,7 @@ module.exports = async function handler(req, res) {
     const action = b.action;
 
     if (action === 'create') {
-      const minutes = Math.max(1, Math.min(60, Math.round(+b.minutes || 15)));
+      const minutes = Math.max(1, Math.min(5, Math.round(+b.minutes || 5)));
       const key = rid(12);
       for (let i = 0; i < 8; i++) {
         const code = String(crypto.randomInt(100000, 1000000));
@@ -89,8 +89,8 @@ module.exports = async function handler(req, res) {
       if (b.key !== room.key) return send(res, 403, { error: 'Bạn không phải chủ phòng này.' });
       if (action === 'start') {
         if (room.state !== 'lobby') return send(res, 200, view(room, now));
-        if (b.minutes) room.minutes = Math.max(1, Math.min(60, Math.round(+b.minutes)));
-        room.minutes = +room.minutes || 15;
+        if (b.minutes) room.minutes = Math.max(1, Math.min(5, Math.round(+b.minutes)));
+        room.minutes = +room.minutes || 5;
         const endsAt = now + room.minutes * 60000;
         await pipe([['HSET', K(code), 'state', 'playing', 'startAt', now, 'endsAt', endsAt, 'minutes', room.minutes], ['EXPIRE', K(code), TTL], ['EXPIRE', P(code), TTL]]);
         return send(res, 200, { state: 'playing', minutes: +room.minutes, startAt: now, endsAt, now });

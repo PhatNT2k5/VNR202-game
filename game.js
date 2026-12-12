@@ -388,34 +388,43 @@ const SFX2={
   [50,57,62,66,69,74].forEach(m=>I.brass(t+.56,m+12,2.6,1.2,o));I.roll(t+.56,.6,.8,o);I.cym(t+.56,1,o);I.drum(t+1.4,1,90,40,1.2,o)},
 };
 
-/* ================= CÂU HỎI (theo giáo trình, đáp án đúng đặt đầu, khi hiện sẽ xáo) ================= */
+/* ================= CÂU HỎI =================
+   Lấy từ bộ đề ôn tập VNR202 nhóm cung cấp (main.json, mã câu ghi cuối mỗi dòng), chỉ chọn câu đúng phạm vi nhóm 9 thuyết trình:
+   tiến trình 1954–1975, ý nghĩa thắng lợi đối với Việt Nam, kinh nghiệm lãnh đạo và hạn chế của Đảng.
+   Bỏ các câu về bối cảnh lịch sử và ý nghĩa quốc tế. Đáp án đúng đặt đầu, khi hiện sẽ xáo.
+   Mỗi lượt chơi tối đa 10 câu: chặng 1 hỏi 3 câu, chặng 2 hỏi 3 câu, chặng 3 hỏi 4 câu (mỗi nhóm bốc ngẫu nhiên 1 câu). */
 const QB={
+// Chặng 1: 1954–1965 (mỗi nhóm một mốc, theo thứ tự thời gian)
 1:[
- ["Theo giáo trình, hậu phương miền Bắc đã bảo đảm bao nhiêu phần trăm bộ đội chủ lực cho chiến trường miền Nam?",["80%","70%","65%","50%"]],
- ["Hậu phương miền Bắc bảo đảm bao nhiêu phần trăm vũ khí và lương thực cho chiến trường miền Nam?",["70%","80%","65%","90%"]],
- ["Hậu phương miền Bắc bảo đảm bao nhiêu phần trăm thực phẩm cho chiến trường miền Nam?",["65%","80%","70%","45%"]],
- ["Từ năm 1969, Tổng thống Mỹ R. Níchxơn thực hiện chiến lược chiến tranh nào ở miền Nam?",["“Việt Nam hóa chiến tranh”","“Chiến tranh đặc biệt”","“Chiến tranh cục bộ”","“Chiến tranh đơn phương”"]],
- ["Năm 1971, quân dân Việt Nam – Lào đánh bại cuộc hành quân nào của Mỹ – ngụy nhằm cắt đứt đường mòn Hồ Chí Minh?",["“Lam Sơn 719”","“Toàn thắng 1-1971”","“Junction City”","“Ánh sáng sao”"]],
- ["Câu “Vì độc lập, vì tự do, đánh cho Mỹ cút, đánh cho ngụy nhào” nằm trong văn kiện nào?",["Thư chúc mừng năm mới 1-1-1969 của Hồ Chí Minh","Di chúc của Chủ tịch Hồ Chí Minh","Điếu văn của đồng chí Lê Duẩn","Nghị quyết Hội nghị Trung ương 21"]],
- ["Hội nghị Trung ương 18 (1-1970) chủ trương lấy đâu làm hướng tiến công chính để đẩy lùi “bình định”?",["Nông thôn","Đô thị lớn","Vùng biên giới","Vùng biển đảo"]],
- ["Cuộc chiến đấu ở Thành cổ Quảng Trị năm 1972 kéo dài bao nhiêu ngày đêm?",["81 ngày đêm","55 ngày đêm","12 ngày đêm","100 ngày đêm"]]
+ [["Hội nghị Trung ương nào của Đảng đề ra nghị quyết mở đường cho sự bùng nổ của phong trào Đồng khởi ở miền Nam đầu năm 1960?",["Hội nghị Trung ương lần thứ 15 (1/1959)","Hội nghị Trung ương lần thứ 12 (3/1957)","Hội nghị Trung ương lần thứ 13 (12/1957)","Hội nghị Trung ương lần thứ 14 (11/1958)"]], /* qfed27a1 */
+  ["Ý nghĩa quan trọng của phong trào Đồng khởi là gì?",["Chuyển cách mạng miền Nam từ thế giữ gìn lực lượng sang thế tiến công","Lật đổ chính quyền Mỹ – Diệm","Buộc Mỹ phải ngồi vào bàn đàm phán","Buộc Mỹ phải ký Hiệp định Paris"]]], /* q8ecc089 */
+ [["Đại hội III (9/1960) khẳng định nhiệm vụ cách mạng nào giữ vai trò quyết định nhất đối với sự phát triển của cách mạng cả nước?",["Cách mạng xã hội chủ nghĩa ở miền Bắc","Cách mạng dân tộc dân chủ nhân dân ở miền Nam","Cách mạng hai miền đều quyết định như nhau","Các phương án trả lời đều sai"]], /* qa82c04e */
+  ["Đại hội III (9/1960) của Đảng đã thông qua đường lối nào?",["Cách mạng xã hội chủ nghĩa ở miền Bắc và cách mạng dân tộc dân chủ nhân dân ở miền Nam","Đánh đuổi thực dân Pháp và can thiệp Mỹ, giành độc lập và thống nhất thật sự cho dân tộc","Cả nước quá độ đi lên chủ nghĩa xã hội","Phát triển chế độ dân chủ nhân dân, gây cơ sở cho chủ nghĩa xã hội"]]], /* q6737012 */
+ [["Từ năm 1961 đến 1965, Mỹ thực hiện chiến lược chiến tranh nào ở miền Nam Việt Nam?",["Chiến tranh đặc biệt","Chiến tranh đơn phương","Chiến tranh cục bộ","Việt Nam hóa chiến tranh"]], /* qa8526f1 */
+  ["Âm mưu của Mỹ trong chiến lược “Chiến tranh đặc biệt” là gì?",["Dùng người Việt đánh người Việt","Dùng người Mỹ đánh người Việt","Dùng người Đông Dương đánh người Đông Dương","Dùng người Việt đánh người Việt và người Đông Dương đánh người Đông Dương"]], /* q2c4bb0f */
+  ["Sau khi Mỹ tiến hành “Chiến tranh cục bộ”, Đảng xác định nhiệm vụ và mối quan hệ giữa hai miền như thế nào?",["Miền Nam là tiền tuyến lớn, miền Bắc là hậu phương lớn; bảo vệ miền Bắc là nhiệm vụ của cả nước","Miền Nam là hậu phương lớn, miền Bắc là tiền tuyến lớn; bảo vệ miền Bắc là nhiệm vụ của cả nước","Miền Nam là tiền tuyến lớn, miền Bắc là hậu phương lớn; bảo vệ miền Bắc là nhiệm vụ của miền Bắc","Miền Nam là tiền tuyến lớn, miền Bắc là hậu phương lớn; bảo vệ miền Bắc là nhiệm vụ của miền Nam"]]] /* q02479b1 */
 ],
+// Chặng 2: 1965–1973
 2:[
- ["Trong 12 ngày đêm cuối năm 1972, quân dân miền Bắc bắn rơi bao nhiêu máy bay Mỹ?",["84 chiếc","34 chiếc","43 chiếc","181 chiếc"]],
- ["Trong số máy bay bị bắn rơi trong 12 ngày đêm, có bao nhiêu chiếc B‑52?",["34 chiếc","84 chiếc","15 chiếc","5 chiếc"]],
- ["Ngoài B‑52, giáo trình nêu loại máy bay nào bị bắn rơi 5 chiếc trong 12 ngày đêm?",["F‑111A (cánh cụp, cánh xòe)","F‑4 Phantom","A‑4 Skyhawk","AC‑130"]],
- ["Cuộc tập kích bằng B‑52 vào Hà Nội, Hải Phòng cuối năm 1972 được Mỹ gọi là gì?",["Linebacker II","Rolling Thunder","Lam Sơn 719","Flaming Dart"]],
- ["Ngày nào Chính phủ Mỹ tuyên bố ngừng mọi hoạt động phá hoại miền Bắc?",["15-1-1973","30-12-1972","27-1-1973","2-9-1969"]],
- ["Hiệp định về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam được ký ngày nào?",["27-1-1973","15-1-1973","30-4-1975","21-7-1954"]],
- ["Hội nghị Paris kéo dài bao lâu?",["4 năm 8 tháng 14 ngày","2 năm 6 tháng","12 ngày đêm","5 năm tròn"]],
- ["Qua hai lần chống chiến tranh phá hoại, quân dân miền Bắc bắn rơi bao nhiêu máy bay Mỹ?",["4.181 chiếc","84 chiếc","1.000 chiếc","2.500 chiếc"]]
+ [["Sau thất bại của “Chiến tranh đặc biệt”, Mỹ chuyển sang chiến lược chiến tranh nào?",["Chiến tranh cục bộ","Chiến tranh đơn phương","Việt Nam hóa chiến tranh","Đông Dương hóa chiến tranh"]], /* q226f6b5 */
+  ["Thành quả quan trọng nhất của cuộc Tổng tiến công và nổi dậy Tết Mậu Thân 1968 là gì?",["Đánh bại ý chí xâm lược của Mỹ","Đánh bại quân đội Mỹ trên chiến trường","Đánh bại quân đội Sài Gòn","Đánh đổ chính quyền Sài Gòn"]], /* q7430af2 */
+  ["Đâu là hạn chế của Đảng trong lãnh đạo, chỉ đạo các hoạt động quân sự năm 1968?",["Có biểu hiện chủ quan trong đánh giá tình hình, đề ra yêu cầu chưa sát thực tế","Thiếu tính sáng tạo, bất ngờ, táo bạo","Các trận đánh không có ý nghĩa chiến lược","Không buộc được địch phải xuống thang chiến tranh"]]], /* q630a60f */
+ [["Sau khi lên cầm quyền (1969), Tổng thống Mỹ Nixon thay chiến lược “Chiến tranh cục bộ” bằng chiến lược nào?",["Việt Nam hóa chiến tranh","Chiến tranh tổng lực","Chiến tranh đơn phương","Chiến tranh đặc biệt"]]], /* q97500e4 */
+ [["Hiệp định Paris (1/1973) đánh dấu hoàn thành nhiệm vụ nào của cách mạng miền Nam?",["Buộc quân đội Mỹ rút khỏi miền Nam","Thống nhất đất nước","Giải phóng miền Nam","Kết thúc chiến tranh"]], /* q276c8e7 */
+  ["Hội nghị Trung ương 13 (1/1967) chủ trương mở mặt trận nào để tiến công địch?",["Mặt trận ngoại giao","Mặt trận chính trị","Mặt trận quân sự","Mặt trận binh vận"]]] /* q2a74d20 */
 ],
+// Chặng 3: tên thành phố, ngày giải phóng, rồi các câu có thể hỏi ở đó (không có câu thì không hỏi)
 3:[
- ["Phước Long","6-1-1975",["Theo giáo trình, chiến thắng Phước Long (6-1-1975) có ý nghĩa như thế nào?",["Một đòn thăm dò chiến lược","Trận mở màn Chiến dịch Hồ Chí Minh","Trận kết thúc chiến tranh","Trận buộc Mỹ ký Hiệp định Paris"]],["Hội nghị Bộ Chính trị (cuối 1974 – đầu 1975) đề ra kế hoạch giải phóng miền Nam trong bao lâu?",["Hai năm 1975 – 1976","Một năm 1975","Ba năm 1975 – 1977","Năm năm"]]],
- ["Buôn Ma Thuột","10-3-1975",["Chiến dịch Tây Nguyên mở màn bằng trận tiến công Buôn Ma Thuột vào ngày nào?",["10-3-1975","6-1-1975","26-3-1975","26-4-1975"]],["Sau thắng lợi ở Tây Nguyên, ngày 18-3-1975 Bộ Chính trị quyết định gì?",["Giải phóng miền Nam trong năm 1975","Chờ đến năm 1976 mới tổng công kích","Đàm phán lại với Mỹ","Rút quân về phòng ngự"]]],
- ["Huế","26-3-1975",["Thành phố Huế được giải phóng ngày nào?",["26-3-1975","29-3-1975","10-3-1975","21-3-1975"]]],
- ["Đà Nẵng","29-3-1975",["Ngày 25-3-1975, Bộ Chính trị bổ sung quyết tâm chiến lược như thế nào?",["Giải phóng miền Nam trước mùa mưa","Giải phóng miền Nam trong năm 1976","Chỉ giải phóng Tây Nguyên","Tạm dừng để củng cố lực lượng"]],["Đà Nẵng được giải phóng ngày nào?",["29-3-1975","26-3-1975","30-4-1975","6-4-1975"]]],
- ["Cửa ngõ Sài Gòn","26-4-1975",["Ai ra mệnh lệnh “Thần tốc, thần tốc hơn nữa, táo bạo, táo bạo hơn nữa” ngày 6-4-1975?",["Đại tướng Võ Nguyên Giáp","Đại tướng Văn Tiến Dũng","Đồng chí Lê Duẩn","Đồng chí Phạm Hùng"]],["Ai là Tư lệnh Chiến dịch Hồ Chí Minh?",["Đại tướng Văn Tiến Dũng","Đại tướng Võ Nguyên Giáp","Đồng chí Trần Văn Trà","Đồng chí Lê Đức Thọ"]],["Chiến dịch Hồ Chí Minh giải phóng Sài Gòn – Gia Định bắt đầu ngày nào?",["26-4-1975","30-4-1975","6-4-1975","18-3-1975"]]]
+ ["Phước Long","6-1-1975",["Chiến thắng Phước Long (1/1975) có ý nghĩa gì đối với quyết tâm giải phóng miền Nam trong hai năm 1975 – 1976?",["Đòn thăm dò chiến lược","Đòn đánh quan trọng","Đòn đánh quyết định","Đòn đánh mở màn"]], /* qd4c0807 */
+  ["Cuối 1974 – đầu 1975, khi hạ quyết tâm giải phóng miền Nam trong hai năm 1975 – 1976, Bộ Chính trị đề ra mấy kế hoạch?",["2","1","3","4"]]], /* qa8ac51a */
+ ["Buôn Ma Thuột","10-3-1975",["Ngày 18-3-1975, Bộ Chính trị quyết định vấn đề gì?",["Giải phóng miền Nam trong năm 1975","Giải phóng miền Nam trong hai năm 1975 – 1976","Giải phóng miền Nam trong tháng 4 năm 1975","Giải phóng miền Nam trước mùa mưa năm 1975"]], /* q88fa26e */
+  ["Cuộc Tổng tiến công và nổi dậy mùa Xuân 1975 bắt đầu bằng chiến dịch nào?",["Chiến dịch Tây Nguyên (3/1975)","Tổng tiến công Mậu Thân (1968)","Chiến dịch Huế – Đà Nẵng (3/1975)","Chiến dịch Hồ Chí Minh (4/1975)"]]], /* qaee49e7 */
+ ["Huế","26-3-1975"],
+ ["Đà Nẵng","29-3-1975",["Ngày 25-3-1975, Bộ Chính trị bổ sung quyết tâm chiến lược: giải phóng miền Nam khi nào?",["Trước mùa mưa năm 1975","Trong năm 1975","Cuối năm 1975","Tháng 4 năm 1975"]], /* q1b5995c */
+  ["Ai ra mệnh lệnh “Thần tốc, thần tốc hơn nữa, táo bạo, táo bạo hơn nữa, tranh thủ từng phút, từng giờ, xốc tới mặt trận, giải phóng miền Nam”?",["Võ Nguyên Giáp","Văn Tiến Dũng","Trần Văn Trà","Hoàng Văn Thái"]]], /* qfa8d03a */
+ ["Cửa ngõ Sài Gòn","26-4-1975",["So với Điện Biên Phủ 1954, Chiến dịch Hồ Chí Minh 1975 khác ở kết quả và ý nghĩa nào?",["Kết thúc cuộc chiến tranh giải phóng dân tộc, chấm dứt ách thống trị của thực dân, đế quốc","Đập tan kế hoạch quân sự của địch, buộc địch ký hiệp định và rút quân","Giải phóng hoàn toàn miền Bắc, tạo tiền đề hoàn thành cách mạng dân chủ nhân dân","Làm xoay chuyển cục diện, tạo điều kiện giành thắng lợi cuối cùng"]], /* q95a64dd */
+  ["Nhân tố hàng đầu bảo đảm thắng lợi của kháng chiến chống Mỹ (1954 – 1975) là sự lãnh đạo của Đảng, vì Đảng:",["Có đường lối cách mạng đúng đắn, sáng tạo, độc lập tự chủ","Tranh thủ được sự giúp đỡ của các nước xã hội chủ nghĩa","Lãnh đạo xây dựng miền Bắc thành hậu phương vững mạnh","Kết hợp sức mạnh dân tộc với sức mạnh thời đại"]], /* q3a180da */
+  ["Cuộc kháng chiến chống Mỹ, cứu nước (1954 – 1975) kết thúc bằng thắng lợi của chiến dịch nào?",["Chiến dịch Hồ Chí Minh","Chiến dịch Tây Nguyên","Chiến dịch Huế – Đà Nẵng","Chiến dịch Đường 14 – Phước Long"]]] /* q5b3ba39 */
 ]};
 
 
@@ -735,8 +744,8 @@ const MENU={fxN:160,init(){scene.fog=new THREE.Fog(0xc0805a,50,190);
 /* ================= CHẶNG 1: ĐƯỜNG TRƯỜNG SƠN (đêm, 4 làn) ================= */
 const T1L=160;
 function h1(x,w){const a=Math.abs(x),e=sstep(8,26,a);return e*(fbm(x*.025+3.1,w*.014,4)*42+(a-8)*.14)}
-const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:2200,d:0,v:26,lane:1,x:LANES1[1],cargo:40,inv:0,slow:0,shield:0,boost:0,ci:0,spawnT:2.2,itemT:4,jetT:6,ambT:2,obs:[],items:[],jets:[],t:0,done:false,flT:1.5,signs:[]});
- s.cps=[.16,.33,.5,.67,.84].map(k=>k*s.L);s.qs=shuffle(QB[1]).slice(0,5);
+const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:1250,d:0,v:26,lane:1,x:LANES1[1],cargo:40,inv:0,slow:0,shield:0,boost:0,ci:0,spawnT:2.2,itemT:4,jetT:6,ambT:2,obs:[],items:[],jets:[],t:0,done:false,flT:1.5,signs:[]});
+ s.cps=[.25,.5,.75].map(k=>k*s.L);s.qs=QB[1].map(g=>pick(g));
  scene.fog=new THREE.FogExp2(0x1a2438,.0092);
  const sky=makeSky(0x050a18,0x1a2438,0x0c1220,new V3(-.35,.32,-1),0x9fb4e0,700);stars(1500);
  const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xeef2ff,fog:false,transparent:true,depthWrite:false}));moon.position.copy(new V3(-.35,.32,-1).normalize().multiplyScalar(1350));moon.scale.set(70,70,1);sky.add(moon);
@@ -825,7 +834,7 @@ const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:2200,d:0,v:26,l
   for(let i=0;i<5;i++)if(!s.signs[i]&&s.cps[i]-s.d<300&&s.cps[i]>s.d){const g=new THREE.Group(),sb=signBoard([['BINH TRẠM '+(i+1),'800 70px "Saira Condensed", Arial'],['Đoàn 559 · Đường Trường Sơn','600 34px "Be Vietnam Pro", Arial']],'#6b1d16','#ffe9c0');sb.position.set(9.6,0,0);sb.rotation.y=-.3;g.add(sb);
     const h=new THREE.Mesh(tg('hut'),s.M.vmf);h.position.set(15,0,-4);h.rotation.y=-.4;h.castShadow=true;g.add(h);const fl=makeFlag(1.6,1.05);fl.position.set(12,4.2,2);g.add(fl);mk(C(.04,.04,4.6,5),mat(0x444444),g,12,2.3,2);g.userData.fl=fl;scene.add(g);s.signs[i]=g}
   s.signs.forEach((g,i)=>{if(g&&g.parent){g.position.z=s.d-s.cps[i];g.userData.fl.userData.wave(s.t);if(g.position.z>40)rm(g)}});
-  if(s.ci<5&&s.d>=s.cps[s.ci]){const q=s.qs[s.ci];s.ci++;ask(q,'BINH TRẠM '+s.ci+'/5',ok=>{s.cargo=Math.min(100,s.cargo+(ok?14:4));toast(ok?'Nhận thêm hàng chi viện!':'Chỉ nhận được ít hàng',ok?'#a6e88a':'#ffb0a0')})}
+  if(s.ci<s.cps.length&&s.d>=s.cps[s.ci]){const q=s.qs[s.ci];s.ci++;ask(q,'BINH TRẠM '+s.ci+'/'+s.cps.length,ok=>{s.cargo=Math.min(100,s.cargo+(ok?14:4));toast(ok?'Nhận thêm hàng chi viện!':'Chỉ nhận được ít hàng',ok?'#a6e88a':'#ffb0a0')})}
   if(!s.done&&s.d>=s.L){s.done=true;return s.finish()}
   const fxs=[];if(s.shield>0)fxs.push('Khiên '+Math.ceil(s.shield)+' s');if(s.boost>0)fxs.push('Tăng tốc '+Math.ceil(s.boost)+' s');
   setHud({prog:s.d/s.L,stat:Math.round(s.cargo)+'%',date:String(1969+Math.min(3,Math.floor(s.d/s.L*4))),sub:fxs.length?fxs.join(' · '):'Hậu phương lớn chi viện tiền tuyến lớn'});
@@ -839,8 +848,8 @@ const _c2=new THREE.Color();
 /* ================= CHẶNG 2: HÀ NỘI 12 NGÀY ĐÊM (bệ phóng trên đồi, máy bay xa gần) ================= */
 const HILLS2=[[0,48,15,42],[-72,-8,17,30],[-28,-42,12,28],[30,-36,13,28],[78,-4,18,32],[-130,20,22,45],[140,15,20,45]];
 function h2(x,z){let h=(fbm(x*.011+5,z*.011+2,4)*34-9)*sstep(-170,-100,z);for(const b of HILLS2){const dx=x-b[0],dz=z-b[1];h+=b[2]*Math.exp(-(dx*dx+dz*dz)/(b[3]*b[3]))}return Math.max(0,h)}
-const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,goal:34,ammo:12,qi:0,planes:[],ms:[],bombs:[],deb:[],fires:[],spT:1,t:0,refill:0,qPend:0,endT:0,done:false,flakT:0,ringT:null});
- s.qs=shuffle(QB[2]).slice(0,5);s.qAt=[6,12,18,24,30];s.cz=40;s.camY=h2(0,40)+3.2;
+const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,goal:15,ammo:12,qi:0,planes:[],ms:[],bombs:[],deb:[],fires:[],spT:1,t:0,refill:0,qPend:0,endT:0,done:false,flakT:0,ringT:null});
+ s.qs=QB[2].map(g=>pick(g));s.qAt=[3,7,11];s.cz=40;s.camY=h2(0,40)+3.2;
  scene.fog=new THREE.Fog(0x141c30,320,1700);fx.flowZ=0;
  const sky=makeSky(0x03060f,0x1a2236,0x0c0e14,new V3(.5,.5,-1),0x8fa6d8,900);stars(1800);
  const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xe8eeff,fog:false,transparent:true,depthWrite:false}));moon.position.copy(new V3(.5,.5,-1).normalize().multiplyScalar(1350));moon.scale.set(60,60,1);sky.add(moon);
@@ -868,8 +877,8 @@ const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,g
  const rd=makeRadar();rd.position.set(14,h2(14,30)-.2,30);rd.rotation.y=.5;scene.add(rd);s.radar=rd;
  s.ring=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.ring,transparent:true,depthTest:false,fog:false}));s.ring.visible=false;s.ring.renderOrder=5;scene.add(s.ring);
  cam.position.set(0,s.camY,s.cz);cam.lookAt(0,s.camY+62,-300);$('#c').classList.add('cross');
- setHud({name:'Chặng 2 · Hà Nội 12 ngày đêm',sub:'B‑52 bị hạ: 0/34',date:'18/12/1972',stat:'12',statL:'Tên lửa SAM‑2',prog:0});pad(null);
- intro('CHẶNG 2 · 18 – 30/12/1972','Hà Nội – Điện Biên Phủ trên không',`<p>Mỹ dùng pháo đài bay <b>B‑52</b> rải thảm bom Hà Nội, Hải Phòng trong 12 ngày đêm. Trận địa tên lửa của ta đặt trên các ngọn đồi ven thành phố.</p><p><b>Bấm hoặc chạm vào máy bay</b> để phóng tên lửa <b>SAM‑2</b>. Máy bay ở xa trông nhỏ và khó trúng hơn; máy bay chiến thuật nhỏ, bay nhanh. Tên lửa bám mục tiêu, tầng đẩy tách ra, đầu đạn nổ khi tới gần. Bắn rơi đủ <b>34 chiếc B‑52</b>. Trả lời đúng để nạp thêm đạn.</p>`)},
+ setHud({name:'Chặng 2 · Hà Nội 12 ngày đêm',sub:'B‑52 bị hạ: 0/15',date:'18/12/1972',stat:'12',statL:'Tên lửa SAM‑2',prog:0});pad(null);
+ intro('CHẶNG 2 · 18 – 30/12/1972','Hà Nội – Điện Biên Phủ trên không',`<p>Mỹ dùng pháo đài bay <b>B‑52</b> rải thảm bom Hà Nội, Hải Phòng trong 12 ngày đêm. Trận địa tên lửa của ta đặt trên các ngọn đồi ven thành phố.</p><p><b>Bấm hoặc chạm vào máy bay</b> để phóng tên lửa <b>SAM‑2</b>. Máy bay ở xa trông nhỏ và khó trúng hơn; máy bay chiến thuật nhỏ, bay nhanh. Tên lửa bám mục tiêu, tầng đẩy tách ra, đầu đạn nổ khi tới gần. Trong 12 ngày đêm, quân dân ta bắn rơi 34 chiếc B‑52; nhiệm vụ của bạn là hạ <b>15 chiếc B‑52</b>. Trả lời đúng để nạp thêm đạn.</p>`)},
  spawnPlane(){const s=this,kind=Math.random()<.72?'b52':'jet';
   for(let tr=0;tr<10;tr++){const D=rnd(170,540),e=rnd(13,34)*PI/180,y=s.camY+D*Math.tan(e),z=s.cz-D;
    if(s.planes.some(p=>p.alive&&Math.abs(p.g.position.y-y)<30&&Math.abs(p.g.position.z-z)<90))continue;
@@ -891,12 +900,12 @@ const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,g
   fx.flash(pos,7,80,.7,0xffc070);shake(.12,.3);sfx('launch')},
  det(m,near){const s=this,p=m.g.position.clone();boom(p,near?3.2:2,.5);scene.remove(m.g);for(const pl of s.planes)if(pl.alive&&pl.g.position.distanceTo(p)<(pl.kind==='b52'?32:22))s.kill(pl);if(s.ringT===m.tg){s.ring.visible=false;s.ringT=null}},
  kill(p){const s=this;p.alive=false;p.fall=true;p.v.set(p.v.x*.55,-4,rnd(-3,3));p.rz=rnd(-.5,.5)*(p.kind==='b52'?1:3);p.rx=rnd(.1,.3);
-  if(p.kind==='b52'){s.kills++;addScore(60);toast('B‑52 bốc cháy! '+Math.min(s.kills,s.goal)+'/34','#ffd27a');if(s.qi<5&&s.kills>=s.qAt[s.qi]&&!s.qPend)s.qPend=1.1;if(s.kills>=s.goal&&!s.endT)s.endT=4}
+  if(p.kind==='b52'){s.kills++;addScore(60);toast('B‑52 bốc cháy! '+Math.min(s.kills,s.goal)+'/'+s.goal,'#ffd27a');if(s.qi<s.qs.length&&s.kills>=s.qAt[s.qi]&&!s.qPend)s.qPend=1.1;if(s.kills>=s.goal&&!s.endT)s.endT=4}
   else{s.other++;addScore(40);toast('Hạ máy bay chiến thuật Mỹ! +40','#ffd27a')}},
  update(dt){const s=this;s.t+=dt;cam.position.set(Math.sin(s.t*.3)*.15,s.camY,s.cz);cam.lookAt(0,s.camY+62,-300);
   s.sl.forEach((c,i)=>{c.rotation.z=Math.sin(s.t*.3+i*1.7)*.5;c.rotation.x=-.2+Math.sin(s.t*.23+i)*.22});s.radar.userData.ant.rotation.y=Math.sin(s.t*.5)*.8;
   s.cl.forEach((c,i)=>{c.position.x+=dt*(3+i%3);if(c.position.x>1200)c.position.x=-1200});
-  s.spT-=dt;if(s.spT<=0&&s.kills<s.goal){if(s.planes.filter(p=>p.alive).length<9)s.spawnPlane();s.spT=Math.max(1.6,3.6-s.kills*.05)*rnd(.7,1.3)}
+  s.spT-=dt;if(s.spT<=0&&s.kills<s.goal){if(s.planes.filter(p=>p.alive).length<9)s.spawnPlane();s.spT=Math.max(1.2,2.4-s.kills*.06)*rnd(.7,1.3)}
   for(let i=s.planes.length-1;i>=0;i--){const p=s.planes[i],g=p.g;
    if(p.alive){g.position.addScaledVector(p.v,dt);
     if(p.kind==='b52'&&!p.bombed&&Math.abs(g.position.x)<260&&Math.random()<dt*.8){p.bombed=true;p.drop=16;p.dropT=0}
@@ -925,9 +934,9 @@ const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,g
    if(Math.random()<.35){const bp=new V3(rnd(-300,300),rnd(120,260),rnd(-160,-420));fx.spawn(bp,{life:.25,s0:10,c0:0xffd890,add:true});fx.spawn(bp,{life:rnd(2,3.5),s0:4,s1:12,c0:0x4a4540,a:.65,smoke:true});if(Math.random()<.3)sfx('flak',.6)}}
   if(s.ammo<=0&&s.ms.length===0&&!s.refill&&!s.qPend&&!s.done){s.refill=4;toast('Hết đạn! Trận địa đang nạp đạn…','#ffb0a0')}
   if(s.refill>0){s.refill-=dt;if(s.refill<=0){s.refill=0;s.ammo+=5;addScore(-30);toast('Đã nạp thêm 5 quả (−30 điểm)','#ffd27a')}}
-  if(s.qPend>0){s.qPend-=dt;if(s.qPend<=0){s.qPend=0;const q=s.qs[s.qi];s.qi++;ask(q,'NẠP ĐẠN '+s.qi+'/5',ok=>{s.ammo+=ok?10:5;toast(ok?'Nạp thêm 10 quả tên lửa!':'Chỉ nạp được 5 quả',ok?'#a6e88a':'#ffb0a0')})}}
+  if(s.qPend>0){s.qPend-=dt;if(s.qPend<=0){s.qPend=0;const q=s.qs[s.qi];s.qi++;ask(q,'NẠP ĐẠN '+s.qi+'/'+s.qs.length,ok=>{s.ammo+=ok?10:5;toast(ok?'Nạp thêm 10 quả tên lửa!':'Chỉ nạp được 5 quả',ok?'#a6e88a':'#ffb0a0')})}}
   if(s.endT>0&&!s.qPend){s.endT-=dt;if(s.endT<=0&&!s.done){s.done=true;return s.finish()}}
-  setHud({prog:s.kills/s.goal,stat:String(s.ammo),sub:'B‑52 bị hạ: '+Math.min(s.kills,34)+'/34'+(s.other?' · máy bay khác: '+s.other:''),date:(18+Math.min(12,Math.floor(s.kills/s.goal*12)))+'/12/1972'})},
+  setHud({prog:s.kills/s.goal,stat:String(s.ammo),sub:'B‑52 bị hạ: '+Math.min(s.kills,s.goal)+'/'+s.goal+(s.other?' · máy bay khác: '+s.other:''),date:(18+Math.min(12,Math.floor(s.kills/s.goal*12)))+'/12/1972'})},
  finish(){openCard(`<div class="tag">CHẶNG 2 HOÀN THÀNH</div><h2>“Điện Biên Phủ trên không”</h2><p>Trong 12 ngày đêm (18 đến 30-12-1972), quân và dân miền Bắc bắn rơi <b>84 máy bay, trong đó có 34 B‑52</b> và 5 F‑111A, bắt sống 43 giặc lái.</p><p>Ngày 15-1-1973, Mỹ tuyên bố ngừng mọi hoạt động phá hoại miền Bắc. Ngày <b>27-1-1973, Hiệp định Paris</b> được ký kết: Mỹ phải chấm dứt chiến tranh, rút hết quân viễn chinh và quân chư hầu khỏi miền Nam. Ta đã “đánh cho Mỹ cút”, tiến lên “đánh cho ngụy nhào”.</p><div class="row"><button id="cN">Sang chặng 3</button></div>`);$('#cN').onclick=()=>{closeCard();go(ST3)}}
 };
 
@@ -946,8 +955,8 @@ const ST3={fxN:650,
  build(c){const s=this,p=c.m.geometry.attributes.position,col=c.m.geometry.attributes.color;for(let i=0;i<p.count;i++){const X=p.getX(i),w=c.wc-p.getZ(i),y=s.h3(X,w);p.setY(i,y);const b=s.bioAt(w),a=Math.abs(X-cx3(w)),n=fbm(X*.06,w*.06,3),T=TCOL[b];
    const k=_c.set(T[n>.5?1:0]);if(b==='caonguyen'&&n>.58)k.set(0x4a6a2a);if(a<9.5)k.lerp(_c2.set(SHC[b]),.6);if(y<-.25)k.set(0xb0a070);if(y>10)k.lerp(_c2.set(0x2a4420),.5);k.convertSRGBToLinear();col.setXYZ(i,k.r,k.g,k.b)}
   p.needsUpdate=col.needsUpdate=true;c.m.geometry.computeVertexNormals();c.m.geometry.computeBoundingSphere()},
- init(){const s=this;G.si=2;Object.assign(s,{L:3000,d:0,base:30,boost:0,slow:0,shield:0,inv:0,lane:1,x:0,vx:0,yo:0,roll:0,cx:0,obs:[],sh:[],es:[],items:[],spT:2.5,itT:5,rl:0,t:0,done:false,recoil:0,bio:'rung',pend:[]});aimLayer();
- s.st=QB[3].map((x,i)=>({name:x[0],date:x[1],q:pick(x.slice(2)),at:(i+1)/6*s.L,sign:null,asked:false}));
+ init(){const s=this;G.si=2;Object.assign(s,{L:1750,d:0,base:30,boost:0,slow:0,shield:0,inv:0,lane:1,x:0,vx:0,yo:0,roll:0,cx:0,obs:[],sh:[],es:[],items:[],spT:2.5,itT:5,rl:0,t:0,done:false,recoil:0,bio:'rung',pend:[]});aimLayer();
+ s.st=QB[3].map((x,i)=>({name:x[0],date:x[1],q:x.length>2?pick(x.slice(2)):null,at:(i+1)/6*s.L,sign:null,asked:false}));
  s.bioAt=w=>BIO[clamp(Math.floor(w/(s.L/6)),0,5)];s.off=w=>cx3(w)-cx3(s.d);
  scene.fog=new THREE.Fog(0xbcd2e2,110,520);
  makeSky(0x2f6cc0,0xbcd4e8,0x8a9a8a,new V3(.45,.6,-.7),0xfff0c8,500);
@@ -1056,7 +1065,7 @@ const ST3={fxN:650,
    if(Math.abs(z)<2.6&&Math.abs(s.x-LANES3[it.ln])<1.7){sfx('pick');if(it.type==='shield'){s.shield=8;toast('Khiên bảo vệ 8 giây','#8cf0a0')}else{s.boost=5;toast('Thần tốc!','#ffd27a');addScore(15)}rm(it.m);s.items.splice(i,1);continue}
    if(z>25){rm(it.m);s.items.splice(i,1)}}
   let cur=null;for(const st of s.st){if(st.sign===null&&st.at-s.d<300)st.sign=s.sign(st);if(st.sign){const z=s.d-st.at+2;st.sign.position.set(8.5+s.off(st.at),0,z);st.sign.rotation.y=-.35-Math.atan(dcx3(st.at));st.sign.children.forEach(c=>c.userData.wave&&c.userData.wave(s.t));if(z>40){rm(st.sign);st.sign=false}}
-   if(!st.asked&&s.d>=st.at){st.asked=true;ask(st.q,'TRẠM '+st.name.toUpperCase(),ok=>{if(ok){s.boost=6;toast('THẦN TỐC! Tăng tốc','#ffd27a')}else{s.slow=3;toast('Chậm lại…','#ffb0a0')}})}
+   if(!st.asked&&s.d>=st.at){st.asked=true;if(!st.q){toast('Giải phóng '+st.name+'!','#ffd27a');sfx('ok')}else ask(st.q,'TRẠM '+st.name.toUpperCase(),ok=>{if(ok){s.boost=6;toast('THẦN TỐC! Tăng tốc','#ffd27a')}else{s.slow=3;toast('Chậm lại…','#ffb0a0')}})}
    if(st.asked)cur=st}
   const nx=s.st.find(st=>!st.asked);
   setHud({prog:s.d/s.L,date:cur?cur.date:'1-1975',sub:(nx?'Tiếp theo: '+nx.name:'Tiến vào Dinh Độc Lập')+(s.shield>0?' · Khiên '+Math.ceil(s.shield)+' s':''),stat:s.boost>0?'Thần tốc':s.slow>0?'Chậm':'Bình thường'});
