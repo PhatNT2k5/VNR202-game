@@ -1485,11 +1485,14 @@ function rmTick(){if(!RM.started||G.locked)return;const left=RM.endsAt-rmNow();
  if(left<=0||RM.state==='ended')return timeUp();
  if(Date.now()-RM.lastSync>3000)rmSync();
 }
-async function rmSync(force){if(!RM.tk||(RM.busy&&!force))return null;RM.busy=true;RM.lastSync=Date.now();
- try{const j=await rmApi('POST',{action:'score',code:RM.code,sid:RM.sid,tk:RM.tk,score:G.score,si:G.si,sb:G.sb||0,cb:RM.done?1:cMult(),done:RM.done?1:0});
-  $('#hRoomL').textContent='Hạng '+j.rank+'/'+j.count;return j}
- catch(e){$('#hRoomL').textContent='Mất kết nối…';return null}
- finally{RM.busy=false}
+// Gửi điểm lần lượt từng gói một: lần gửi bắt buộc (về đích, hết giờ) chờ gói đang bay xong rồi mới gửi,
+// để gói cũ không thể đến sau và ghi đè điểm mới. q tăng dần để máy chủ bỏ qua gói đến muộn.
+async function rmSync(force){if(!RM.tk)return null;if(RM.busy&&!force)return null;
+ while(RM.busy)await RM.busy;
+ RM.lastSync=Date.now();RM.q=Math.max((RM.q||0)+1,Date.now());
+ const body={action:'score',code:RM.code,sid:RM.sid,tk:RM.tk,score:G.score,si:G.si,sb:G.sb||0,cb:RM.done?1:cMult(),done:RM.done?1:0,q:RM.q};
+ const pr=rmApi('POST',body).then(j=>{$('#hRoomL').textContent='Hạng '+j.rank+'/'+j.count;return j},e=>{$('#hRoomL').textContent='Mất kết nối…';return null});
+ const mine=RM.busy=pr.then(()=>{});const j=await pr;if(RM.busy===mine)RM.busy=false;return j
 }
 
 async function timeUp(){if(G.locked)return;G.locked=true;paused=true;

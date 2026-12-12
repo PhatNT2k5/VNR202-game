@@ -7,7 +7,7 @@
 // POST /api/room  {action:'create', minutes}                       -> {code, key}
 //                 {action:'start'|'end', code, key}
 //                 {action:'join', code, name, sid, tk?}            -> {sid, tk, resume?}
-//                 {action:'score', code, sid, tk, score, si, sb, cb, done}   (cb = hệ số combo hiện tại 1..3)
+//                 {action:'score', code, sid, tk, score, si, sb, cb, done, q}   (cb = hệ số combo 1..3; q = số thứ tự lần gửi, tăng dần)
 
 const crypto = require('crypto');
 const { env, pipe, clean, rid, send, readBody } = require('./_lib');
@@ -15,7 +15,7 @@ const { env, pipe, clean, rid, send, readBody } = require('./_lib');
 const TTL = 6 * 3600;          // phòng tự xoá sau 6 giờ
 const MAX_PLAYERS = 300;
 const MAX_SCORE = 20000;
-const GRACE = 5000;            // nhận điểm trễ tối đa 5 giây sau khi hết giờ (mạng chậm)
+const GRACE = 6000;            // nhận điểm trễ tối đa 6 giây sau khi hết giờ hoặc chủ phòng bấm kết thúc sớm (mạng chậm)
 
 const obj = a => { const o = {}; if (Array.isArray(a)) for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; else if (a) Object.assign(o, a); return o; };
 const K = c => 'room:' + c, P = c => 'room:' + c + ':p';
@@ -32,7 +32,7 @@ function view(room, now) {
 function board(pmap) {
   return Object.values(pmap).map(v => { try { return JSON.parse(v); } catch (e) { return null; } })
     .filter(Boolean)
-    .sort((a, b) => b.s - a.s || (a.t || 0) - (b.t || 0));
+    .sort((a, b) => b.s - a.s || (a.t || 0) - (b.t || 0) || (a.sid < b.sid ? -1 : a.sid > b.sid ? 1 : 0));  // bằng điểm: ai đạt trước xếp trên; cuối cùng theo MSSV để thứ tự không nhảy qua lại
 }
 
 module.exports = async function handler(req, res) {
@@ -115,7 +115,9 @@ module.exports = async function handler(req, res) {
       if (v.state === 'ended') return send(res, 200, { ...v, sid, tk: '', resume: null });
       if ((+r[2] || 0) >= MAX_PLAYERS) return send(res, 403, { error: 'Phòng đã đủ ' + MAX_PLAYERS + ' người.' });
       const ntk = rid(10);
-      await pipe([['HSET', P(code), sid, JSON.stringify({ n: name, sid, tk: ntk, s: 0, si: 0, sb: 0, d: 0, t: now })], ['EXPIRE', P(code), TTL]]);
+      // HSETNX: hai máy cùng nhập một MSSV cùng lúc thì chỉ máy đầu tiên được nhận, máy sau báo trùng (không ghi đè nhau)
+      const [ok] = await pipe([['HSETNX', P(code), sid, JSON.stringify({ n: name, sid, tk: ntk, s: 0, si: 0, sb: 0, d: 0, t: now, q: 0 })], ['EXPIRE', P(code), TTL]]);
+      if (ok !== 1) return send(res, 409, { error: 'MSSV ' + sid + ' đã vào phòng trên một máy khác. Hãy dùng lại máy đó, hoặc kiểm tra lại MSSV.' });
       return send(res, 200, { ...v, sid, tk: ntk, resume: null });
     }
 
@@ -128,15 +130,20 @@ module.exports = async function handler(req, res) {
       const p = JSON.parse(r[1]);
       if (tk !== p.tk) return send(res, 403, { error: 'Sai mã phiên chơi.' });
       const v = view(room, now);
-      const open = (room.state === 'playing' && now <= (+room.endsAt || 0) + GRACE);
+      // Nhận điểm khi phòng đã bắt đầu và chưa quá hạn chót + GRACE. Kể cả khi chủ phòng bấm "Kết thúc sớm"
+      // (state = ended, endsAt = lúc bấm) vẫn nhận lần gửi chốt điểm của người chơi trong vài giây.
+      const open = (room.state === 'playing' || room.state === 'ended') && +room.startAt > 0 && now <= (+room.endsAt || 0) + GRACE;
+      // q tăng dần theo từng lần gửi của một máy: gói đến muộn (cũ hơn gói đã ghi) bị bỏ qua, không kéo điểm lùi lại
+      const q = Math.max(0, +b.q || 0), stale = q > 0 && q <= (+p.q || 0);
       let pmap;
-      if (open) {
+      if (open && !stale) {
         const s = Math.max(0, Math.min(MAX_SCORE, Math.round(+b.score || 0)));
         const si = Math.max(0, Math.min(3, Math.round(+b.si || 0)));
         const sb = Math.max(0, Math.min(s, Math.round(+b.sb || 0)));
         if (s !== p.s) p.t = now;          // ai đạt điểm đó trước thì xếp trên
         const cb = Math.max(1, Math.min(3, Math.round(+b.cb || 1)));
         Object.assign(p, { s, si, sb, cb, d: b.done ? 1 : p.d });
+        if (q) p.q = q;
         const r2 = await pipe([['HSET', P(code), sid, JSON.stringify(p)], ['HGETALL', P(code)]]);
         pmap = obj(r2[1]);
       } else {
@@ -145,7 +152,7 @@ module.exports = async function handler(req, res) {
       const all = board(pmap);
       const i = all.findIndex(x => x.sid === sid);
       return send(res, 200, {
-        ...v, accepted: open, score: p.s, rank: i + 1, count: all.length,
+        ...v, accepted: open && !stale, score: p.s, rank: i + 1, count: all.length,
         top: all.slice(0, 10).map(x => ({ n: x.n, s: x.s, me: x.sid === sid ? 1 : 0 })),
       });
     }

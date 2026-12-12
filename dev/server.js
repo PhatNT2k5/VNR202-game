@@ -24,8 +24,11 @@ function run([cmd, key, ...a]) {
   }
   throw new Error('ERR unknown command ' + cmd);
 }
+// DEV_LAG=200 node dev/server.js : mỗi lệnh Redis trễ ngẫu nhiên 0..200 ms (để thử tranh chấp khi nhiều người gửi điểm cùng lúc)
+const LAG = +process.env.DEV_LAG || 0;
 http.createServer((req, res) => {
-  let b = ''; req.on('data', c => b += c); req.on('end', () => {
+  let b = ''; req.on('data', c => b += c); req.on('end', async () => {
+    if (LAG) await new Promise(r => setTimeout(r, Math.random() * LAG));
     const body = JSON.parse(b || '[]');
     const out = req.url === '/pipeline' ? body.map(c => { try { return { result: run(c) }; } catch (e) { return { error: e.message }; } }) : (() => { try { return { result: run(body) }; } catch (e) { return { error: e.message }; } })();
     res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(out));

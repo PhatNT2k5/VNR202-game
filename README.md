@@ -28,6 +28,9 @@ Một số quy tắc của phòng chơi:
 
 - Mỗi MSSV chỉ vào phòng trên một máy, để không ai vào thay tên người khác.
 - Nếu lỡ tải lại trang, người chơi vào lại bằng đúng máy đó và chơi tiếp từ đầu chặng đang dở. Điểm tính lại từ mức lúc bắt đầu chặng đó.
+- Khi hết giờ hoặc người dẫn bấm **Kết thúc sớm**, máy chủ vẫn nhận lần gửi chốt điểm của người chơi trong 6 giây. Màn hình chiếu chờ đủ khoảng đó rồi mới công bố top 3, nên không ai bị mất mấy điểm cuối.
+- Mỗi lần gửi điểm có số thứ tự. Nếu mạng chậm làm gói cũ đến sau gói mới, máy chủ bỏ gói cũ, nên điểm không bị kéo lùi. Mỗi người chơi được lưu ở một ô riêng trong Redis, nên điểm của người này không thể ghi đè lên người khác.
+- Bảng top 10 trên màn hình chiếu tự co chiều cao dòng để cả 10 dòng vừa màn hình (kể cả máy chiếu 1366×768).
 - Người vào muộn vẫn chơi được, nhưng chỉ còn thời gian còn lại của phòng.
 - Phòng tự xoá sau 6 giờ.
 
@@ -98,6 +101,7 @@ node dev/server.js
 - Màn hình chủ phòng: http://localhost:3000/host
 - Chơi một mình: http://localhost:3000/
 - Admin: http://localhost:3000/?admin (khoá mặc định khi chạy thử là `admin`)
+- Thử mạng chậm: `DEV_LAG=200 node dev/server.js` làm mỗi lệnh Redis trễ ngẫu nhiên tới 200 ms, để xem bảng xếp hạng khi nhiều người gửi điểm cùng lúc.
 
 Để điện thoại trong cùng mạng Wi‑Fi quét được QR, mở trang host bằng địa chỉ IP của máy (ví dụ `http://192.168.1.5:3000/host`) thay cho `localhost`.
 

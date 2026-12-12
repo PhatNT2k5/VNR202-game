@@ -48,12 +48,12 @@ h1,h2{font:800 clamp(28px,4vw,48px)/1.02 "Saira Condensed";margin:4px 0 12px}
 .clock.warn{color:#ff6b6b;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.6}}
 .bar{height:12px;border-radius:6px;background:#fff2;overflow:hidden;margin:10px 0 20px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .5s linear}
 .lb{position:relative}
-.lr{position:absolute;left:0;right:0;height:58px;display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px;padding:0 16px;border-radius:12px;background:#0005;border:1px solid #fff2;overflow:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.lr{position:absolute;left:0;right:0;height:calc(var(--rh,66px) - 8px);display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px;padding:0 16px;border-radius:12px;background:#0005;border:1px solid #fff2;overflow:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .lr .fill{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#c8102e66,#f2c23033);transition:width .8s ease;z-index:-1}
-.lr .rk{font:800 30px "Saira Condensed";color:var(--gold);text-align:center}
-.lr .nm{font-weight:700;font-size:clamp(17px,1.7vw,23px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .rk{font:800 min(30px,calc(var(--rh,66px)*.5)) "Saira Condensed";color:var(--gold);text-align:center}
+.lr .nm{font-weight:700;font-size:min(clamp(17px,1.7vw,23px),calc(var(--rh,66px)*.38));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lr .nm small{font-weight:400;font-size:13px;opacity:.7;margin-left:8px}
-.lr .sc{font:800 clamp(26px,2.6vw,34px) "Saira Condensed";font-variant-numeric:tabular-nums}
+.lr .sc{font:800 min(clamp(26px,2.6vw,34px),calc(var(--rh,66px)*.55)) "Saira Condensed";font-variant-numeric:tabular-nums}
 .lr.up{animation:flash 1s}@keyframes flash{from{background:#f2c23088}}
 .side{background:#0005;border:1px solid #fff2;border-radius:16px;padding:16px;text-align:center}
 .side svg{width:100%;height:auto;background:#fff;border-radius:10px;padding:8px}
@@ -182,10 +182,16 @@ async function resume(code,key){ac();err('');try{const j=await api('GET',null,`?
 
 function enter(state){H.state=state;clearInterval(H.poll);clearInterval(H.tick);
  if(state==='lobby'){show('sLobby');$('#bStart').textContent='Bắt đầu · '+H.minutes+' phút';H.poll=setInterval(poll,2000);poll()}
- else if(state==='playing'){show('sPlay');H.poll=setInterval(poll,2000);H.tick=setInterval(tick,200);poll();tick()}
+ else if(state==='playing'){show('sPlay');renderLb();H.poll=setInterval(poll,2000);H.tick=setInterval(tick,200);poll();tick()}
  else if(state==='ended'){show('sEnd');renderEnd();reveal();if(!H.demo){let n=0;H.poll=setInterval(()=>{if(++n>10)clearInterval(H.poll);else poll()},2500)}}
 }
-async function poll(){if(H.demo)return;try{const j=await api('GET',null,`?code=${H.code}&lb=1&key=${encodeURIComponent(H.key)}`);const prev=H.state;apply(j);
+// Mạng chậm thì các lần hỏi bảng xếp hạng có thể về không đúng thứ tự: chỉ dùng kết quả của lần hỏi mới nhất,
+// và trạng thái phòng chỉ đi tới (sảnh chờ → đang chơi → kết thúc), không bao giờ lùi lại.
+const ORD={lobby:0,playing:1,ended:2};H.pSeq=0;H.pGot=0;
+async function poll(){if(H.demo)return;const my=++H.pSeq,code=H.code;try{const j=await api('GET',null,`?code=${code}&lb=1&key=${encodeURIComponent(H.key)}`);
+  if(my<H.pGot||code!==H.code)return;H.pGot=my;
+  if((ORD[j.state]??0)<(ORD[H.state]??0))j.state=H.state;
+  const prev=H.state;apply(j);
   if(j.state!==prev&&!(prev==='ended'))enter(j.state);else render();err('')}
  catch(e){err(e.status===404?'Phòng đã hết hạn. Hãy tạo phòng mới.':'Mất kết nối máy chủ: '+e.message)}}
 function apply(j){H.state=j.state;H.endsAt=j.endsAt;H.startAt=j.startAt;H.minutes=j.minutes||H.minutes;if(j.players)H.players=j.players}
@@ -196,16 +202,22 @@ function renderLobby(){$('#cntL').textContent=H.players.length;const c=$('#chips
  c.innerHTML=[...H.players].sort((a,b)=>a.t-b.t).map(p=>`<span class="chip"${H.known.has(p.sid)?' style="animation:none"':''}>${esc(p.n)}</span>`).join('');
  H.players.forEach(p=>H.known.add(p.sid))}
 
-const ROWH=66,rows=new Map();
-function renderLb(){$('#cntP').textContent=H.players.length;const lb=$('#lb');const top=H.players.slice(0,10),max=Math.max(1,...top.map(p=>p.s));
+// Chiều cao mỗi dòng co theo màn hình để cả 10 dòng luôn nằm gọn trong máy chiếu (không ai bị khuất dưới mép)
+let ROWH=66;const rows=new Map();
+function fitRows(){const lb=$('#lb');const top=lb.getBoundingClientRect().top;const h=Math.max(40,Math.min(66,Math.floor((innerHeight-top-12)/10)));
+ if(h!==ROWH||!lb.style.getPropertyValue('--rh')){ROWH=h;lb.style.setProperty('--rh',h+'px');return true}return false}
+addEventListener('resize',()=>{if(H.state==='playing'&&fitRows())renderLb()});
+function renderLb(){$('#cntP').textContent=H.players.length;const lb=$('#lb');fitRows();const em=lb.querySelector('.emp');if(em&&H.players.length)em.remove();const top=H.players.slice(0,10),max=Math.max(1,...top.map(p=>p.s));
  lb.style.height=Math.max(1,top.length)*ROWH+'px';const keep=new Set();
  top.forEach((p,i)=>{keep.add(p.sid);let r=rows.get(p.sid);
   if(!r){r=document.createElement('div');r.className='lr';r.innerHTML='<div class="fill"></div><div class="rk"></div><div class="nm"></div><div class="sc"></div>';r.style.transform=`translateY(${(top.length)*ROWH}px)`;lb.appendChild(r);rows.set(p.sid,r);r._s=-1;void r.offsetWidth}
-  r.querySelector('.rk').textContent=i+1;r.querySelector('.nm').innerHTML=esc(p.n)+(!p.d&&p.cb>1?`<b class="cb c${p.cb}">🔥x${p.cb}</b>`:'')+`<small>${STAGE[p.d?3:Math.min(2,p.si|0)]}</small>`;
+  r.querySelector('.rk').textContent=i+1;
+  const nm=esc(p.n)+(!p.d&&p.cb>1?`<b class="cb c${p.cb}">🔥x${p.cb}</b>`:'')+`<small>${STAGE[p.d?3:Math.min(2,p.si|0)]}</small>`;
+  if(r._nm!==nm){r._nm=nm;r.querySelector('.nm').innerHTML=nm}  // chỉ vẽ lại tên khi đổi, để huy hiệu combo không bị giật
   if(r._s!==p.s){if(r._s>=0){r.classList.remove('up');void r.offsetWidth;r.classList.add('up')}r._s=p.s;r.querySelector('.sc').textContent=p.s}
   r.querySelector('.fill').style.width=(p.s/max*100)+'%';r.style.transform=`translateY(${i*ROWH}px)`});
  for(const[k,r]of rows)if(!keep.has(k)){r.remove();rows.delete(k)}
- if(!top.length)lb.innerHTML='<p class="note">Chưa có điểm.</p>',rows.clear()}
+ if(!top.length&&!lb.querySelector('.emp'))lb.innerHTML='<p class="note emp">Chưa có người chơi.</p>',rows.clear()}
 
 function tick(){const left=H.endsAt-now(),tot=H.minutes*60000;const sec=Math.ceil(left/1000);if(sec<=10&&sec>0&&sec!==H.lastBeep){H.lastBeep=sec;S.beep(sec<=3)}$('#clock').textContent=mmss(left);$('#clock').classList.toggle('warn',left<60000);
  $('#barT').style.width=Math.max(0,Math.min(100,left/tot*100))+'%';
@@ -255,7 +267,7 @@ function msg(t,cls){const m=$('#revMsg');m.textContent=t;m.className='revMsg'+(c
 async function reveal(){const id=++REV.run,W=ms=>new Promise(r=>setTimeout(r,ms)),alive=()=>REV.run===id,st=$('.stage3');
  $('#endRest').classList.add('hid');document.querySelectorAll('.pd').forEach(p=>{p.classList.remove('show');p.querySelector('.nm').textContent='';p.querySelector('.sc').textContent='0'});
  msg('HẾT GIỜ!','gold');S.whistle();await W(1700);if(!alive())return;
- msg('Đang tổng hợp điểm…','small');await W(H.demo?1200:3500);if(!alive())return;if(!H.demo)await poll();
+ msg('Đang tổng hợp điểm…','small');await W(H.demo?1200:5500);if(!alive())return;if(!H.demo)await poll();
  const top=H.players.slice(0,3);if(!top.length){msg('Không có người chơi','small');$('#endRest').classList.remove('hid');return}
  for(const r of[3,2,1]){const p=top[r-1];if(!p)continue;
   msg(r===1?'VÀ NGƯỜI ĐỨNG ĐẦU LÀ…':r===2?'HẠNG NHÌ':'HẠNG BA','drum');st.classList.add('drum');if(r===1)st.classList.add('dim');
