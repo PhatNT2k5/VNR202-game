@@ -14,10 +14,10 @@ const MENU={fxN:160,init(){scene.fog=new THREE.Fog(0xc0805a,50,190);
 const T1L=160;
 function h1(x,w){const a=Math.abs(x),e=sstep(8,26,a);return e*(fbm(x*.025+3.1,w*.014,4)*42+(a-8)*.14)}
 /* sự kiện bất ngờ chặng 1: bám kịch bản (Mỹ mở rộng chiến tranh sang Lào, ném bom chặn tuyến chi viện; Đường 9 – Nam Lào 1971) */
-const EV1=[s=>({tag:'TRƯỜNG SƠN · BÁO ĐỘNG',title:'Máy bay Mỹ ném bom chặn đường!',fact:'Mỹ mở rộng chiến tranh sang Lào, ném bom ngày đêm hòng cắt đứt tuyến chi viện từ hậu phương miền Bắc. Bấm để vượt trọng điểm trước khi bom rơi!',btn:'VƯỢT!',
+const EV1=[s=>({tag:'TRƯỜNG SƠN · BÁO ĐỘNG',title:'Bom cày nát mặt đường!',fact:'Mỹ mở rộng chiến tranh sang Lào, ném bom ngày đêm hòng cắt đứt tuyến chi viện từ hậu phương miền Bắc. San lấp hố bom để xe qua!',btn:'SAN LẤP!',act:{type:'mash',n:10},
   start(){for(let i=0;i<7;i++)setTimeout(()=>{if(stage===s)boom(new V3(rnd(-9,9),.6,-rnd(30,90)),rnd(1.4,2.2),null,{ground:true,dirt:0x6b4a30})},200+i*380)},
-  okMsg:'Lao qua trọng điểm an toàn!',ok(){s.boost=3},failMsg:'Bom rơi sát xe, mất 8% hàng.',fail(){s.cargo=Math.max(0,s.cargo-8);boom(new V3(s.x+2.5,.6,-5),1.8,null,{ground:true,dirt:0x6b4a30});shake(.6,.5)}}),
- s=>({tag:'1971 · ĐƯỜNG 9 – NAM LÀO',title:'Địch hành quân cắt đường chi viện!',fact:'Quân dân ba nước Đông Dương phối hợp đập tan cuộc hành quân lớn Đường 9 – Nam Lào. Bấm để mở đường vòng, giữ mạch chi viện!',btn:'MỞ ĐƯỜNG!',
+  okMsg:'Đường thông, xe vượt trọng điểm!',ok(){s.boost=3},failMsg:'Bom rơi sát xe, mất 8% hàng.',fail(){s.cargo=Math.max(0,s.cargo-8);boom(new V3(s.x+2.5,.6,-5),1.8,null,{ground:true,dirt:0x6b4a30});shake(.6,.5)}}),
+ s=>({tag:'1971 · ĐƯỜNG 9 – NAM LÀO',title:'Địch hành quân cắt đường chi viện!',fact:'Quân dân ba nước Đông Dương phối hợp đập tan cuộc hành quân lớn Đường 9 – Nam Lào. Theo hướng giao liên chỉ để rẽ sang đường vòng, giữ mạch chi viện!',act:{type:'seq',n:4},
   start(){for(let i=0;i<5;i++)setTimeout(()=>{if(stage===s)boom(new V3(rnd(-30,30),1,-rnd(80,160)),2.4,null,{ground:true})},300+i*450)},
   okMsg:'Đường chi viện thông suốt!',ok(){s.boost=3;s.cargo=Math.min(100,s.cargo+5)},failMsg:'Xe phải dừng chờ, chậm tiến độ.',fail(){s.slow=2}})];
 const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:1250,d:0,v:26,lane:1,x:LANES1[1],cargo:40,inv:0,slow:0,shield:0,boost:0,ci:0,spawnT:2.2,itemT:4,jetT:6,ambT:2,obs:[],items:[],jets:[],t:0,done:false,flT:1.5,signs:[]});

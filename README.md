@@ -8,7 +8,7 @@ Game 3D trên trình duyệt cho phần thuyết trình VNR202, nhóm 9: kháng 
 
 **Combo:** né sát vật cản, bắn trúng, trả lời đúng liên tiếp thì chuỗi tăng. Chuỗi 5 nhân điểm x2, chuỗi 10 nhân x3. Trúng đòn, bắn trượt, trả lời sai hoặc lỡ sự kiện thì mất chuỗi. Hệ số combo hiện trên bảng xếp hạng trực tiếp ở trang `/host`.
 
-**Sự kiện bất ngờ:** còi báo động, màn hình đỏ, có 3 giây để bấm (Space, Enter hoặc chạm). Mỗi sự kiện gắn một mốc trong kịch bản thuyết trình: ném bom chặn đường Trường Sơn, Đường 9 – Nam Lào 1971, B‑52 tập kích Hà Nội 12 ngày đêm, Buôn Ma Thuột 10/3/1975, truy kích trên đường số 7, Đà Nẵng 29/3/1975. Bấm trong 1,2 giây đầu được thêm điểm "thần tốc".
+**Sự kiện bất ngờ:** còi báo động, màn hình đỏ, có khoảng 4 giây để xử lý. Mỗi sự kiện gắn một mốc trong kịch bản thuyết trình: ném bom chặn đường Trường Sơn, Đường 9 – Nam Lào 1971, B‑52 tập kích Hà Nội 12 ngày đêm, Buôn Ma Thuột 10/3/1975, truy kích trên đường số 7, Đà Nẵng 29/3/1975. Mỗi sự kiện một thao tác hợp với tình huống: bấm liên tục để san lấp hố bom hay truy kích, bấm đúng chuỗi phím mũi tên để đài radar khoá mục tiêu hay chọn đường vòng, giữ phím cho đầy thanh để pháo binh bắn chuẩn bị hay bám sát B‑52. Trên điện thoại có nút chạm tương ứng. Làm xong trong nửa thời gian đầu được thêm điểm "thần tốc".
 
 Cả lượt chơi có tối đa 10 câu hỏi (chặng 1: 3, chặng 2: 3, chặng 3: 4), chọn từ bộ đề ôn tập VNR202, chỉ lấy phần nhóm 9 thuyết trình (tiến trình 1954–1975, ý nghĩa đối với Việt Nam, kinh nghiệm lãnh đạo và hạn chế của Đảng). Một lượt chơi khoảng 5 phút. Model, texture và âm thanh đều dựng bằng mã, theo tư liệu ghi trong [docs/tu-lieu-model.md](docs/tu-lieu-model.md).
 

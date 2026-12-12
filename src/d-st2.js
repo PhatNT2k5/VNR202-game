@@ -5,9 +5,9 @@ function h2(x,z){let h=(fbm(x*.011+5,z*.011+2,4)*34-9)*sstep(-170,-100,z);for(co
 /* sự kiện bất ngờ chặng 2: 12 ngày đêm B‑52 tập kích Hà Nội, Hải Phòng (kịch bản slide 2d-2) */
 function ev2Kill(s,n){const L=s.planes.filter(p=>p.alive&&!p.fall).sort((a,b)=>(b.kind==='b52')-(a.kind==='b52'));for(const p of L.slice(0,n)){boom(p.g.position.clone(),3.4,.5);fx.flash(p.g.position,8,90,.5,0xffc070);s.kill(p)}}
 function ev2Carpet(s){for(let i=0;i<8;i++)setTimeout(()=>{if(stage!==s)return;fx.flash(new V3(rnd(-260,260),20,-rnd(320,520)),30,260,.5,0xffa040);sfx('far',.9);shake(.2,.3)},i*170);s.ammo=Math.max(0,s.ammo-2)}
-const EV2=[s=>({tag:'HÀ NỘI · 12 NGÀY ĐÊM',title:'Tốp B‑52 lọt vào tầm bắn!',fact:'Cuối năm 1972, Mỹ dùng B‑52 tập kích chiến lược vào Hà Nội, Hải Phòng. Bấm để phóng loạt tên lửa đón đánh!',btn:'PHÓNG!',pts:60,
+const EV2=[s=>({tag:'HÀ NỘI · 12 NGÀY ĐÊM',title:'Tốp B‑52 lọt vào tầm bắn!',fact:'Cuối năm 1972, Mỹ dùng B‑52 tập kích chiến lược vào Hà Nội, Hải Phòng. Bấm đúng chuỗi phím để đài radar khóa mục tiêu rồi phóng!',act:{type:'seq',n:4},pts:60,
   okMsg:'Loạt tên lửa trúng đích!',ok(){ev2Kill(s,1)},failMsg:'B‑52 cắt bom, trận địa mất 2 quả tên lửa.',fail(){ev2Carpet(s)}}),
- s=>({tag:'ĐIỆN BIÊN PHỦ TRÊN KHÔNG',title:'B‑52 rải thảm bom nội thành!',fact:'Quân dân miền Bắc làm nên “Điện Biên Phủ trên không”, buộc Mỹ ký Hiệp định Paris ngày 27-1-1973. Bấm để bắn chặn trước khi chúng cắt bom!',btn:'BẮN CHẶN!',pts:60,
+ s=>({tag:'ĐIỆN BIÊN PHỦ TRÊN KHÔNG',title:'B‑52 rải thảm bom nội thành!',fact:'Quân dân miền Bắc làm nên “Điện Biên Phủ trên không”, buộc Mỹ ký Hiệp định Paris ngày 27-1-1973. Giữ để bám sát mục tiêu trên màn radar, đủ thì tên lửa tự phóng!',btn:'GIỮ ĐỂ BÁM SÁT',act:{type:'hold',need:1.4},pts:60,
   okMsg:'Bắn rơi tại chỗ!',ok(){ev2Kill(s,2)},failMsg:'Bom rơi xuống phố, trận địa mất 2 quả tên lửa.',fail(){ev2Carpet(s)}})];
 const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,goal:15,ammo:12,qi:0,planes:[],ms:[],bombs:[],deb:[],fires:[],spT:1,t:0,refill:0,qPend:0,endT:0,done:false,flakT:0,ringT:null});
  s.qs=QB[2].map(g=>pick(g));s.qAt=[3,7,11];s.evs=[{at:5,o:EV2[0]},{at:9,o:EV2[1]}];s.cz=40;s.camY=h2(0,40)+3.2;

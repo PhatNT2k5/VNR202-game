@@ -104,6 +104,15 @@ body.admHide #adm{opacity:.35}
 #sur .st{font:800 14px "Saira Condensed";letter-spacing:.12em;color:#ff8a7a}#sur h2{margin:4px 0 6px;font:900 clamp(26px,4.4vw,40px)/1.05 "Saira Condensed";color:#fff}
 #sur p{margin:0 0 10px;font-size:15px;line-height:1.35;opacity:.92}#sur button{font:900 30px "Saira Condensed";padding:10px 44px;border-radius:12px;border:0;background:var(--gold);color:#2a1a00;cursor:pointer;animation:sBtn .5s infinite alternate}
 #sur .sbar{height:10px;border-radius:5px;background:#fff2;margin:12px 0 4px;overflow:hidden}#sur .sbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4a3a,var(--gold))}
+#sur .sh{font-size:14px;color:var(--gold);margin:0 0 8px}#sur kbd{border:1px solid #fff6;border-radius:4px;padding:0 5px;font:700 12px monospace;background:#fff1}
+#sur .sq{display:flex;justify-content:center;gap:10px;margin:2px 0 10px}#sur .sq span{width:58px;height:58px;border-radius:10px;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;font:900 32px/1 sans-serif;background:#0006;transition:all .12s}
+#sur .sq span.d{background:#2e9a3a;border-color:#7dff7a;color:#fff;transform:scale(.9)}
+#sur .sk[hidden]{display:none}#sur .sh2{font-size:12px;opacity:.7;margin:-4px 0 6px}#sur .sk{display:flex;justify-content:center;gap:8px}#sur .sk button{font:900 26px/1 sans-serif;padding:12px 0;width:68px;animation:none;background:#33302a;color:#fff;border:1px solid #fff5;touch-action:none}
+#sur .sp{position:relative;height:16px;border-radius:8px;background:#fff2;margin:12px 0 0;overflow:hidden}#sur .sp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ad06a,#b8ff7a);transition:width .08s}
+#sur .sp b{position:absolute;inset:0;font:800 12px/16px "Saira Condensed";letter-spacing:.06em}
+#sur button.hold{touch-action:none;user-select:none;-webkit-user-select:none}#sur .sb.hd button.hold{background:#7dff7a;transform:scale(.96);animation:none}#sur .sb.hd{box-shadow:0 0 50px #7dff7a88}
+#sur .sb.bp{animation:sBp .12s}#sur .sb.wr{animation:sWr .3s}
+@keyframes sBp{50%{transform:translate(-50%,-50%) scale(1.025)}}@keyframes sWr{25%{transform:translate(calc(-50% - 8px),-50%)}75%{transform:translate(calc(-50% + 8px),-50%)}}
 #sur .sr{font:800 20px "Saira Condensed";min-height:1.3em;margin:6px 0 0}#sur.ok .sb{border-color:#6ad07a;box-shadow:0 0 40px #4ad06a99}#sur.ok .sr{color:#8cf0a0}#sur.no .sr{color:#ff8a7a}#sur.ok button,#sur.no button{animation:none;opacity:.4}
 #sur.ok .sv,#sur.no .sv{animation:none;background:none}
 @keyframes sAl{50%{background:radial-gradient(ellipse at center,#0000 45%,#ff000044 100%)}}@keyframes sIn{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}@keyframes sBtn{to{transform:scale(1.07)}}

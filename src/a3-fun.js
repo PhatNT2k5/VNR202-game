@@ -15,16 +15,40 @@ function comboUp(n,why){if(G.locked||!stage||stage===MENU||stage===END)return;co
 function comboBreak(){const m0=cMult();if(G.combo>=3){comboHud('brk');sfx('bad',.5)}G.combo=0;comboHud();if(m0>1&&RM.on&&RM.started)rmSync()}
 /* ---- sự kiện bất ngờ ---- */
 const EV={on:false,iv:0};
-function surprise(o){if(EV.on||G.locked||paused)return false;EV.on=true;const T=o.T||3,t0=performance.now();let done=false;
+/* Ba kiểu thao tác (bàn phím và màn hình chạm đều chơi được):
+   mash: bấm liên tục Space / chạm nút cho đủ số lần;  seq: bấm đúng chuỗi mũi tên (sai thì chỉ rung, không mất tiến độ);
+   hold: giữ Space / giữ nút cho đầy thanh (thả ra thì thanh tụt chậm). */
+const ARW={L:['ArrowLeft','KeyA','←'],U:['ArrowUp','KeyW','↑'],R:['ArrowRight','KeyD','→'],D:['ArrowDown','KeyS','↓']};
+function surprise(o){if(EV.on||G.locked||paused)return false;EV.on=true;const A=o.act||{type:'mash',n:10},T=o.T||(A.type==='seq'?4.5:4),t0=performance.now();let done=false,prog=0,held=false,hp=0;
+ const seq=A.type==='seq'?(A.keys||shuffle(['L','U','R','D']).slice(0,A.n||4)):null,need=A.type==='mash'?(A.n||10):A.type==='hold'?(A.need||1.4):seq.length;
  let e=$('#sur');if(!e){e=document.createElement('div');e.id='sur';document.body.appendChild(e)}
- e.innerHTML=`<div class="sv"></div><div class="sb"><div class="st">${o.tag}</div><h2>${o.title}</h2><p>${o.fact}</p><button id="surGo">${o.btn||'BẤM!'}</button><div class="sbar"><i></i></div><p class="sr"></p></div>`;
+ const hint=A.type==='mash'?`Bấm liên tục <kbd>Space</kbd> hoặc chạm nút ${need} lần`:A.type==='hold'?'Giữ <kbd>Space</kbd> hoặc giữ nút cho đầy thanh':'Bấm đúng thứ tự: ';
+ const pad=A.type==='seq'?`<div class="sq">${seq.map(k=>`<span>${ARW[k][2]}</span>`).join('')}</div>${COARSE?'':'<p class="sh2">Dùng phím mũi tên hoặc W A S D</p>'}<div class="sk"${COARSE?'':' hidden'}>${['L','U','D','R'].map(k=>`<button data-k="${k}">${ARW[k][2]}</button>`).join('')}</div>`
+  :`<button id="surGo" class="${A.type}">${o.btn||'BẤM!'}</button>`;
+ e.innerHTML=`<div class="sv"></div><div class="sb"><div class="st">${o.tag}</div><h2>${o.title}</h2><p>${o.fact}</p><p class="sh">${hint}</p>${pad}<div class="sp"><i></i><b></b></div><div class="sbar"><i></i></div><p class="sr"></p></div>`;
  e.className='on';sfx('siren');shake(.25,.4);if(o.start)o.start();
- const bar=e.querySelector('.sbar i'),key=ev=>{if(ev.code==='Space'||ev.code==='Enter'){ev.preventDefault();ev.stopImmediatePropagation();hit()}};
- function end(ok,quick){if(done)return;done=true;clearInterval(EV.iv);removeEventListener('keydown',key,true);e.classList.add(ok?'ok':'no');
+ const bar=e.querySelector('.sbar i'),pf=e.querySelector('.sp i'),pl=e.querySelector('.sp b'),box=e.querySelector('.sb');
+ const show=()=>{const k=A.type==='hold'?hp/need:prog/need;pf.style.width=Math.min(1,k)*100+'%';pl.textContent=A.type==='hold'?Math.round(Math.min(1,k)*100)+'%':Math.min(prog,need)+'/'+need;
+  if(seq)e.querySelectorAll('.sq span').forEach((x,i)=>x.classList.toggle('d',i<prog))};
+ const bump=()=>{box.classList.remove('bp');void box.offsetWidth;box.classList.add('bp')};
+ function press(k){if(done)return;
+  if(A.type==='mash'&&k==='go'){prog++;sfx('tick');bump();show();if(prog>=need)fin()}
+  else if(A.type==='seq'&&k!=='go'){if(k===seq[prog]){prog++;sfx('tick');show();if(prog>=need)fin()}else{sfx('bad',.35);box.classList.remove('wr');void box.offsetWidth;box.classList.add('wr')}}}
+ const kd=ev=>{const c=ev.code;let k=null;if(c==='Space'||c==='Enter')k='go';for(const n in ARW)if(ARW[n][0]===c||ARW[n][1]===c)k=n;if(!k)return;ev.preventDefault();ev.stopImmediatePropagation();
+  if(A.type==='hold'){if(k==='go')held=true;return}if(ev.repeat)return;press(k)};
+ const ku=ev=>{if(ev.code==='Space'||ev.code==='Enter'){ev.preventDefault();ev.stopImmediatePropagation();held=false}};
+ function off(){clearInterval(EV.iv);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('pointerup',pu,true)}
+ const pu=()=>{held=false};
+ function fin(){end(true,(performance.now()-t0)/1000<T*.5)}
+ function end(ok,quick){if(done)return;done=true;off();e.classList.add(ok?'ok':'no');
   const r=e.querySelector('.sr');if(ok){const pts=(o.pts||80)+(quick?40:0),m=cMult();addScore(pts);comboUp(2);sfx('ok');r.textContent=(quick?'THẦN TỐC! ':'')+o.okMsg+' +'+pts*m+(m>1?' (x'+m+')':'')}else{comboBreak();sfx('bad');r.textContent=o.failMsg}
-  if(ok&&o.ok)o.ok();if(!ok&&o.fail)o.fail();setTimeout(()=>{e.className='';EV.on=false},1300)}
- function hit(){if(done)return;end(true,(performance.now()-t0)/1000<1.2)}
- EV.iv=setInterval(()=>{if(paused&&!done){done=true;clearInterval(EV.iv);removeEventListener('keydown',key,true);e.className='';EV.on=false;return}
-  const k=1-(performance.now()-t0)/1000/T;bar.style.width=Math.max(0,k)*100+'%';if(k<=0)end(false)},50);
- addEventListener('keydown',key,true);e.querySelector('#surGo').onpointerdown=ev=>{ev.preventDefault();hit()};e.querySelector('.sv').onpointerdown=ev=>{ev.preventDefault();hit()};
- if(ADM.autoQ)setTimeout(hit,500);return true}
+  if(ok&&o.ok)o.ok();if(!ok&&o.fail)o.fail();setTimeout(()=>{e.className='';EV.on=false},1400)}
+ let last=performance.now(),hs=0;
+ EV.iv=setInterval(()=>{if(paused&&!done){done=true;off();e.className='';EV.on=false;return}const now=performance.now(),dt=(now-last)/1000;last=now;
+  if(A.type==='hold'){hp=held?hp+dt:Math.max(0,hp-dt*.5);if(held&&now-hs>140){hs=now;sfx('tick',.4)}box.classList.toggle('hd',held);show();if(hp>=need)fin()}
+  const k=1-(now-t0)/1000/T;bar.style.width=Math.max(0,k)*100+'%';if(k<=0)end(false)},40);
+ addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);addEventListener('pointerup',pu,true);
+ const go=e.querySelector('#surGo');if(go)go.onpointerdown=ev=>{ev.preventDefault();if(A.type==='hold')held=true;else press('go')};
+ if(A.type==='mash')e.querySelector('.sv').onpointerdown=ev=>{ev.preventDefault();press('go')};
+ e.querySelectorAll('.sk button').forEach(b=>b.onpointerdown=ev=>{ev.preventDefault();press(b.dataset.k)});show();
+ if(ADM.autoQ)setTimeout(()=>{if(!done)fin()},500);return true}

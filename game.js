@@ -406,19 +406,43 @@ function comboUp(n,why){if(G.locked||!stage||stage===MENU||stage===END)return;co
 function comboBreak(){const m0=cMult();if(G.combo>=3){comboHud('brk');sfx('bad',.5)}G.combo=0;comboHud();if(m0>1&&RM.on&&RM.started)rmSync()}
 /* ---- sự kiện bất ngờ ---- */
 const EV={on:false,iv:0};
-function surprise(o){if(EV.on||G.locked||paused)return false;EV.on=true;const T=o.T||3,t0=performance.now();let done=false;
+/* Ba kiểu thao tác (bàn phím và màn hình chạm đều chơi được):
+   mash: bấm liên tục Space / chạm nút cho đủ số lần;  seq: bấm đúng chuỗi mũi tên (sai thì chỉ rung, không mất tiến độ);
+   hold: giữ Space / giữ nút cho đầy thanh (thả ra thì thanh tụt chậm). */
+const ARW={L:['ArrowLeft','KeyA','←'],U:['ArrowUp','KeyW','↑'],R:['ArrowRight','KeyD','→'],D:['ArrowDown','KeyS','↓']};
+function surprise(o){if(EV.on||G.locked||paused)return false;EV.on=true;const A=o.act||{type:'mash',n:10},T=o.T||(A.type==='seq'?4.5:4),t0=performance.now();let done=false,prog=0,held=false,hp=0;
+ const seq=A.type==='seq'?(A.keys||shuffle(['L','U','R','D']).slice(0,A.n||4)):null,need=A.type==='mash'?(A.n||10):A.type==='hold'?(A.need||1.4):seq.length;
  let e=$('#sur');if(!e){e=document.createElement('div');e.id='sur';document.body.appendChild(e)}
- e.innerHTML=`<div class="sv"></div><div class="sb"><div class="st">${o.tag}</div><h2>${o.title}</h2><p>${o.fact}</p><button id="surGo">${o.btn||'BẤM!'}</button><div class="sbar"><i></i></div><p class="sr"></p></div>`;
+ const hint=A.type==='mash'?`Bấm liên tục <kbd>Space</kbd> hoặc chạm nút ${need} lần`:A.type==='hold'?'Giữ <kbd>Space</kbd> hoặc giữ nút cho đầy thanh':'Bấm đúng thứ tự: ';
+ const pad=A.type==='seq'?`<div class="sq">${seq.map(k=>`<span>${ARW[k][2]}</span>`).join('')}</div>${COARSE?'':'<p class="sh2">Dùng phím mũi tên hoặc W A S D</p>'}<div class="sk"${COARSE?'':' hidden'}>${['L','U','D','R'].map(k=>`<button data-k="${k}">${ARW[k][2]}</button>`).join('')}</div>`
+  :`<button id="surGo" class="${A.type}">${o.btn||'BẤM!'}</button>`;
+ e.innerHTML=`<div class="sv"></div><div class="sb"><div class="st">${o.tag}</div><h2>${o.title}</h2><p>${o.fact}</p><p class="sh">${hint}</p>${pad}<div class="sp"><i></i><b></b></div><div class="sbar"><i></i></div><p class="sr"></p></div>`;
  e.className='on';sfx('siren');shake(.25,.4);if(o.start)o.start();
- const bar=e.querySelector('.sbar i'),key=ev=>{if(ev.code==='Space'||ev.code==='Enter'){ev.preventDefault();ev.stopImmediatePropagation();hit()}};
- function end(ok,quick){if(done)return;done=true;clearInterval(EV.iv);removeEventListener('keydown',key,true);e.classList.add(ok?'ok':'no');
+ const bar=e.querySelector('.sbar i'),pf=e.querySelector('.sp i'),pl=e.querySelector('.sp b'),box=e.querySelector('.sb');
+ const show=()=>{const k=A.type==='hold'?hp/need:prog/need;pf.style.width=Math.min(1,k)*100+'%';pl.textContent=A.type==='hold'?Math.round(Math.min(1,k)*100)+'%':Math.min(prog,need)+'/'+need;
+  if(seq)e.querySelectorAll('.sq span').forEach((x,i)=>x.classList.toggle('d',i<prog))};
+ const bump=()=>{box.classList.remove('bp');void box.offsetWidth;box.classList.add('bp')};
+ function press(k){if(done)return;
+  if(A.type==='mash'&&k==='go'){prog++;sfx('tick');bump();show();if(prog>=need)fin()}
+  else if(A.type==='seq'&&k!=='go'){if(k===seq[prog]){prog++;sfx('tick');show();if(prog>=need)fin()}else{sfx('bad',.35);box.classList.remove('wr');void box.offsetWidth;box.classList.add('wr')}}}
+ const kd=ev=>{const c=ev.code;let k=null;if(c==='Space'||c==='Enter')k='go';for(const n in ARW)if(ARW[n][0]===c||ARW[n][1]===c)k=n;if(!k)return;ev.preventDefault();ev.stopImmediatePropagation();
+  if(A.type==='hold'){if(k==='go')held=true;return}if(ev.repeat)return;press(k)};
+ const ku=ev=>{if(ev.code==='Space'||ev.code==='Enter'){ev.preventDefault();ev.stopImmediatePropagation();held=false}};
+ function off(){clearInterval(EV.iv);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('pointerup',pu,true)}
+ const pu=()=>{held=false};
+ function fin(){end(true,(performance.now()-t0)/1000<T*.5)}
+ function end(ok,quick){if(done)return;done=true;off();e.classList.add(ok?'ok':'no');
   const r=e.querySelector('.sr');if(ok){const pts=(o.pts||80)+(quick?40:0),m=cMult();addScore(pts);comboUp(2);sfx('ok');r.textContent=(quick?'THẦN TỐC! ':'')+o.okMsg+' +'+pts*m+(m>1?' (x'+m+')':'')}else{comboBreak();sfx('bad');r.textContent=o.failMsg}
-  if(ok&&o.ok)o.ok();if(!ok&&o.fail)o.fail();setTimeout(()=>{e.className='';EV.on=false},1300)}
- function hit(){if(done)return;end(true,(performance.now()-t0)/1000<1.2)}
- EV.iv=setInterval(()=>{if(paused&&!done){done=true;clearInterval(EV.iv);removeEventListener('keydown',key,true);e.className='';EV.on=false;return}
-  const k=1-(performance.now()-t0)/1000/T;bar.style.width=Math.max(0,k)*100+'%';if(k<=0)end(false)},50);
- addEventListener('keydown',key,true);e.querySelector('#surGo').onpointerdown=ev=>{ev.preventDefault();hit()};e.querySelector('.sv').onpointerdown=ev=>{ev.preventDefault();hit()};
- if(ADM.autoQ)setTimeout(hit,500);return true}
+  if(ok&&o.ok)o.ok();if(!ok&&o.fail)o.fail();setTimeout(()=>{e.className='';EV.on=false},1400)}
+ let last=performance.now(),hs=0;
+ EV.iv=setInterval(()=>{if(paused&&!done){done=true;off();e.className='';EV.on=false;return}const now=performance.now(),dt=(now-last)/1000;last=now;
+  if(A.type==='hold'){hp=held?hp+dt:Math.max(0,hp-dt*.5);if(held&&now-hs>140){hs=now;sfx('tick',.4)}box.classList.toggle('hd',held);show();if(hp>=need)fin()}
+  const k=1-(now-t0)/1000/T;bar.style.width=Math.max(0,k)*100+'%';if(k<=0)end(false)},40);
+ addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);addEventListener('pointerup',pu,true);
+ const go=e.querySelector('#surGo');if(go)go.onpointerdown=ev=>{ev.preventDefault();if(A.type==='hold')held=true;else press('go')};
+ if(A.type==='mash')e.querySelector('.sv').onpointerdown=ev=>{ev.preventDefault();press('go')};
+ e.querySelectorAll('.sk button').forEach(b=>b.onpointerdown=ev=>{ev.preventDefault();press(b.dataset.k)});show();
+ if(ADM.autoQ)setTimeout(()=>{if(!done)fin()},500);return true}
 
 /* ================= CÂU HỎI =================
    Lấy từ bộ đề ôn tập VNR202 nhóm cung cấp (main.json, mã câu ghi cuối mỗi dòng), chỉ chọn câu đúng phạm vi nhóm 9 thuyết trình:
@@ -777,10 +801,10 @@ const MENU={fxN:160,init(){scene.fog=new THREE.Fog(0xc0805a,50,190);
 const T1L=160;
 function h1(x,w){const a=Math.abs(x),e=sstep(8,26,a);return e*(fbm(x*.025+3.1,w*.014,4)*42+(a-8)*.14)}
 /* sự kiện bất ngờ chặng 1: bám kịch bản (Mỹ mở rộng chiến tranh sang Lào, ném bom chặn tuyến chi viện; Đường 9 – Nam Lào 1971) */
-const EV1=[s=>({tag:'TRƯỜNG SƠN · BÁO ĐỘNG',title:'Máy bay Mỹ ném bom chặn đường!',fact:'Mỹ mở rộng chiến tranh sang Lào, ném bom ngày đêm hòng cắt đứt tuyến chi viện từ hậu phương miền Bắc. Bấm để vượt trọng điểm trước khi bom rơi!',btn:'VƯỢT!',
+const EV1=[s=>({tag:'TRƯỜNG SƠN · BÁO ĐỘNG',title:'Bom cày nát mặt đường!',fact:'Mỹ mở rộng chiến tranh sang Lào, ném bom ngày đêm hòng cắt đứt tuyến chi viện từ hậu phương miền Bắc. San lấp hố bom để xe qua!',btn:'SAN LẤP!',act:{type:'mash',n:10},
   start(){for(let i=0;i<7;i++)setTimeout(()=>{if(stage===s)boom(new V3(rnd(-9,9),.6,-rnd(30,90)),rnd(1.4,2.2),null,{ground:true,dirt:0x6b4a30})},200+i*380)},
-  okMsg:'Lao qua trọng điểm an toàn!',ok(){s.boost=3},failMsg:'Bom rơi sát xe, mất 8% hàng.',fail(){s.cargo=Math.max(0,s.cargo-8);boom(new V3(s.x+2.5,.6,-5),1.8,null,{ground:true,dirt:0x6b4a30});shake(.6,.5)}}),
- s=>({tag:'1971 · ĐƯỜNG 9 – NAM LÀO',title:'Địch hành quân cắt đường chi viện!',fact:'Quân dân ba nước Đông Dương phối hợp đập tan cuộc hành quân lớn Đường 9 – Nam Lào. Bấm để mở đường vòng, giữ mạch chi viện!',btn:'MỞ ĐƯỜNG!',
+  okMsg:'Đường thông, xe vượt trọng điểm!',ok(){s.boost=3},failMsg:'Bom rơi sát xe, mất 8% hàng.',fail(){s.cargo=Math.max(0,s.cargo-8);boom(new V3(s.x+2.5,.6,-5),1.8,null,{ground:true,dirt:0x6b4a30});shake(.6,.5)}}),
+ s=>({tag:'1971 · ĐƯỜNG 9 – NAM LÀO',title:'Địch hành quân cắt đường chi viện!',fact:'Quân dân ba nước Đông Dương phối hợp đập tan cuộc hành quân lớn Đường 9 – Nam Lào. Theo hướng giao liên chỉ để rẽ sang đường vòng, giữ mạch chi viện!',act:{type:'seq',n:4},
   start(){for(let i=0;i<5;i++)setTimeout(()=>{if(stage===s)boom(new V3(rnd(-30,30),1,-rnd(80,160)),2.4,null,{ground:true})},300+i*450)},
   okMsg:'Đường chi viện thông suốt!',ok(){s.boost=3;s.cargo=Math.min(100,s.cargo+5)},failMsg:'Xe phải dừng chờ, chậm tiến độ.',fail(){s.slow=2}})];
 const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:1250,d:0,v:26,lane:1,x:LANES1[1],cargo:40,inv:0,slow:0,shield:0,boost:0,ci:0,spawnT:2.2,itemT:4,jetT:6,ambT:2,obs:[],items:[],jets:[],t:0,done:false,flT:1.5,signs:[]});
@@ -893,9 +917,9 @@ function h2(x,z){let h=(fbm(x*.011+5,z*.011+2,4)*34-9)*sstep(-170,-100,z);for(co
 /* sự kiện bất ngờ chặng 2: 12 ngày đêm B‑52 tập kích Hà Nội, Hải Phòng (kịch bản slide 2d-2) */
 function ev2Kill(s,n){const L=s.planes.filter(p=>p.alive&&!p.fall).sort((a,b)=>(b.kind==='b52')-(a.kind==='b52'));for(const p of L.slice(0,n)){boom(p.g.position.clone(),3.4,.5);fx.flash(p.g.position,8,90,.5,0xffc070);s.kill(p)}}
 function ev2Carpet(s){for(let i=0;i<8;i++)setTimeout(()=>{if(stage!==s)return;fx.flash(new V3(rnd(-260,260),20,-rnd(320,520)),30,260,.5,0xffa040);sfx('far',.9);shake(.2,.3)},i*170);s.ammo=Math.max(0,s.ammo-2)}
-const EV2=[s=>({tag:'HÀ NỘI · 12 NGÀY ĐÊM',title:'Tốp B‑52 lọt vào tầm bắn!',fact:'Cuối năm 1972, Mỹ dùng B‑52 tập kích chiến lược vào Hà Nội, Hải Phòng. Bấm để phóng loạt tên lửa đón đánh!',btn:'PHÓNG!',pts:60,
+const EV2=[s=>({tag:'HÀ NỘI · 12 NGÀY ĐÊM',title:'Tốp B‑52 lọt vào tầm bắn!',fact:'Cuối năm 1972, Mỹ dùng B‑52 tập kích chiến lược vào Hà Nội, Hải Phòng. Bấm đúng chuỗi phím để đài radar khóa mục tiêu rồi phóng!',act:{type:'seq',n:4},pts:60,
   okMsg:'Loạt tên lửa trúng đích!',ok(){ev2Kill(s,1)},failMsg:'B‑52 cắt bom, trận địa mất 2 quả tên lửa.',fail(){ev2Carpet(s)}}),
- s=>({tag:'ĐIỆN BIÊN PHỦ TRÊN KHÔNG',title:'B‑52 rải thảm bom nội thành!',fact:'Quân dân miền Bắc làm nên “Điện Biên Phủ trên không”, buộc Mỹ ký Hiệp định Paris ngày 27-1-1973. Bấm để bắn chặn trước khi chúng cắt bom!',btn:'BẮN CHẶN!',pts:60,
+ s=>({tag:'ĐIỆN BIÊN PHỦ TRÊN KHÔNG',title:'B‑52 rải thảm bom nội thành!',fact:'Quân dân miền Bắc làm nên “Điện Biên Phủ trên không”, buộc Mỹ ký Hiệp định Paris ngày 27-1-1973. Giữ để bám sát mục tiêu trên màn radar, đủ thì tên lửa tự phóng!',btn:'GIỮ ĐỂ BÁM SÁT',act:{type:'hold',need:1.4},pts:60,
   okMsg:'Bắn rơi tại chỗ!',ok(){ev2Kill(s,2)},failMsg:'Bom rơi xuống phố, trận địa mất 2 quả tên lửa.',fail(){ev2Carpet(s)}})];
 const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,goal:15,ammo:12,qi:0,planes:[],ms:[],bombs:[],deb:[],fires:[],spT:1,t:0,refill:0,qPend:0,endT:0,done:false,flakT:0,ringT:null});
  s.qs=QB[2].map(g=>pick(g));s.qAt=[3,7,11];s.evs=[{at:5,o:EV2[0]},{at:9,o:EV2[1]}];s.cz=40;s.camY=h2(0,40)+3.2;
@@ -995,11 +1019,11 @@ const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,g
 /* sự kiện bất ngờ chặng 3: Buôn Ma Thuột 10/3, truy kích đường số 7, Đà Nẵng 29/3 (kịch bản slide 2e-2, 2e-3) */
 function ev3Clear(s){for(let i=s.obs.length-1;i>=0;i--){const o=s.obs[i],z=s.d-o.w;if(o.type==='crater'||z<-260||z>2)continue;boom(new V3(o.m.position.x,1.2,o.m.position.z),2,.6,{ground:true});rm(o.m);if(o.ring)rm(o.ring);if(o.el)o.el.remove();s.obs.splice(i,1)}}
 function ev3Arty(s){for(let i=0;i<6;i++)setTimeout(()=>{if(stage===s)boom(new V3(rnd(-14,14),1,-rnd(60,150)),rnd(2,2.8),.6,{ground:true})},150+i*330)}
-const EV3=[s=>({tag:'10/3/1975 · BUÔN MA THUỘT',title:'Đánh bất ngờ Buôn Ma Thuột!',fact:'Ta nghi binh thu hút địch lên phía Bắc Tây Nguyên rồi bất ngờ đánh chiếm Buôn Ma Thuột, mở màn Chiến dịch Tây Nguyên. Bấm để xung phong!',btn:'XUNG PHONG!',pts:100,
+const EV3=[s=>({tag:'10/3/1975 · BUÔN MA THUỘT',title:'Đánh bất ngờ Buôn Ma Thuột!',fact:'Ta nghi binh thu hút địch lên phía Bắc Tây Nguyên rồi bất ngờ đánh Buôn Ma Thuột, mở màn Chiến dịch Tây Nguyên. Giữ để pháo binh bắn chuẩn bị, đủ thì xung phong!',btn:'GIỮ: PHÁO BẮN',act:{type:'hold',need:1.4},pts:100,
   start(){ev3Arty(s)},okMsg:'Đòn điểm huyệt trúng đích!',ok(){s.boost=4;ev3Clear(s)},failMsg:'Lỡ thời cơ, phải đánh thêm một đợt.',fail(){s.slow=2}}),
- s=>({tag:'3/1975 · ĐƯỜNG SỐ 7',title:'Địch rút chạy khỏi Tây Nguyên!',fact:'Quân ta truy kích địch rút chạy trên đường số 7, giải phóng hoàn toàn Tây Nguyên. Bấm để truy kích!',btn:'TRUY KÍCH!',pts:100,
+ s=>({tag:'3/1975 · ĐƯỜNG SỐ 7',title:'Địch rút chạy khỏi Tây Nguyên!',fact:'Quân ta truy kích địch rút chạy trên đường số 7, giải phóng hoàn toàn Tây Nguyên. Bấm liên tục để tăng tốc truy kích!',btn:'TRUY KÍCH!',act:{type:'mash',n:12},pts:100,
   okMsg:'Truy kích thần tốc!',ok(){s.boost=4;ev3Clear(s)},failMsg:'Địch kịp rút, ta chậm một nhịp.',fail(){s.slow=2}}),
- s=>({tag:'29/3/1975 · ĐÀ NẴNG',title:'Tiến công căn cứ Đà Nẵng!',fact:'Quân ta đập tan căn cứ quân sự liên hợp lớn nhất miền Trung tại Đà Nẵng, đẩy quân Sài Gòn vào thế tan rã. Bấm để tiến công!',btn:'TIẾN CÔNG!',pts:100,
+ s=>({tag:'29/3/1975 · ĐÀ NẴNG',title:'Tiến công căn cứ Đà Nẵng!',fact:'Quân ta đập tan căn cứ quân sự liên hợp lớn nhất miền Trung tại Đà Nẵng, đẩy quân Sài Gòn vào thế tan rã. Bấm đúng thứ tự để các mũi tiến công cùng đánh vào căn cứ!',act:{type:'seq',n:3},pts:100,
   start(){ev3Arty(s)},okMsg:'Căn cứ địch tan rã!',ok(){s.boost=4;ev3Clear(s)},failMsg:'Vấp phải phòng tuyến, chậm lại.',fail(){s.slow=2}})];
 const BIO=['rung','caonguyen','dongbang','venbien','venbien','dothi'];
 const BIOC={rung:0x5a7a3a,caonguyen:0xa0603a,dongbang:0xffffff,venbien:0xd8c89a,dothi:0x8a8478};
