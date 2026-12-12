@@ -63,7 +63,7 @@ function rmWait(){
  tickW();RM.waitIv=setInterval(tickW,2000);
 }
 
-function rmBegin(){const r=RM.resume;G.score=r?r.sb:0;G.parts=[0,0,0];RM.started=true;$('#hRoom').hidden=false;
+function rmBegin(){const r=RM.resume;G.score=r?r.sb:0;G.parts=[0,0,0];G.combo=0;G.cMax=0;RM.started=true;$('#hRoom').hidden=false;
  const si=r?Math.max(0,Math.min(2,r.si|0)):0;go([ST1,ST2,ST3][si]);
  if(si>0)toast('Tiếp tục từ chặng '+(si+1),'#f2c230');
  clearInterval(RM.iv);RM.iv=setInterval(rmTick,250);rmTick();
@@ -77,7 +77,7 @@ function rmTick(){if(!RM.started||G.locked)return;const left=RM.endsAt-rmNow();
  if(Date.now()-RM.lastSync>3000)rmSync();
 }
 async function rmSync(force){if(!RM.tk||(RM.busy&&!force))return null;RM.busy=true;RM.lastSync=Date.now();
- try{const j=await rmApi('POST',{action:'score',code:RM.code,sid:RM.sid,tk:RM.tk,score:G.score,si:G.si,sb:G.sb||0,done:RM.done?1:0});
+ try{const j=await rmApi('POST',{action:'score',code:RM.code,sid:RM.sid,tk:RM.tk,score:G.score,si:G.si,sb:G.sb||0,cb:RM.done?1:cMult(),done:RM.done?1:0});
   $('#hRoomL').textContent='Hạng '+j.rank+'/'+j.count;return j}
  catch(e){$('#hRoomL').textContent='Mất kết nối…';return null}
  finally{RM.busy=false}

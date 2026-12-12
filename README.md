@@ -6,6 +6,10 @@ Game 3D trên trình duyệt cho phần thuyết trình VNR202, nhóm 9: kháng 
 2. **Hà Nội 12 ngày đêm (12/1972).** Phóng SAM‑2 bắn hạ B‑52.
 3. **Tiến về Sài Gòn (1–4/1975).** Lái xe tăng 390 từ Tây Nguyên, qua Huế, Đà Nẵng về Sài Gòn. Xe tăng địch hiện kèm vòng ngắm co lại, bắn khi vòng chuyển xanh. Cảnh cuối là xe tăng húc đổ cổng Dinh Độc Lập rồi kéo cờ.
 
+**Combo:** né sát vật cản, bắn trúng, trả lời đúng liên tiếp thì chuỗi tăng. Chuỗi 5 nhân điểm x2, chuỗi 10 nhân x3. Trúng đòn, bắn trượt, trả lời sai hoặc lỡ sự kiện thì mất chuỗi. Hệ số combo hiện trên bảng xếp hạng trực tiếp ở trang `/host`.
+
+**Sự kiện bất ngờ:** còi báo động, màn hình đỏ, có 3 giây để bấm (Space, Enter hoặc chạm). Mỗi sự kiện gắn một mốc trong kịch bản thuyết trình: ném bom chặn đường Trường Sơn, Đường 9 – Nam Lào 1971, B‑52 tập kích Hà Nội 12 ngày đêm, Buôn Ma Thuột 10/3/1975, truy kích trên đường số 7, Đà Nẵng 29/3/1975. Bấm trong 1,2 giây đầu được thêm điểm "thần tốc".
+
 Cả lượt chơi có tối đa 10 câu hỏi (chặng 1: 3, chặng 2: 3, chặng 3: 4), chọn từ bộ đề ôn tập VNR202, chỉ lấy phần nhóm 9 thuyết trình (tiến trình 1954–1975, ý nghĩa đối với Việt Nam, kinh nghiệm lãnh đạo và hạn chế của Đảng). Một lượt chơi khoảng 5 phút. Model, texture và âm thanh đều dựng bằng mã, theo tư liệu ghi trong [docs/tu-lieu-model.md](docs/tu-lieu-model.md).
 
 ## Hai cách chơi

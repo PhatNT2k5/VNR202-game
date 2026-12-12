@@ -91,6 +91,23 @@ body.admHide #adm{opacity:.35}
 .aimR.go i{border-color:#5aff5a;box-shadow:0 0 18px #5aff5a;animation:pulse .3s infinite alternate}
 .aimR.hit{opacity:0;transition:opacity .2s}
 @keyframes pulse{to{transform:scale(1.08)}}
+#combo{position:fixed;right:max(14px,2vw);top:74px;z-index:3;display:none;align-items:center;gap:8px;padding:6px 12px 8px;border-radius:12px;background:#000a;border:1px solid #fff3;pointer-events:none;font-family:"Saira Condensed",sans-serif;flex-wrap:wrap;width:150px}
+#combo.on{display:flex}#combo b{font:900 34px/1 "Saira Condensed";color:#fff}#combo span{font-size:14px;opacity:.85}
+#combo i{display:block;width:100%;height:5px;border-radius:3px;background:#fff2;overflow:hidden}#combo em{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+#combo[data-m="2"]{border-color:#f2c230aa;box-shadow:0 0 18px #f2c23055}#combo[data-m="2"] b{color:var(--gold)}
+#combo[data-m="3"]{border-color:#ff5a3c;box-shadow:0 0 26px #ff5a3c88;background:#3a0a04cc}#combo[data-m="3"] b{color:#ff7a4a;text-shadow:0 0 12px #ff3a00}
+#combo.pop{animation:cpop .25s}#combo.lvl{animation:clvl .6s}#combo.brk{animation:cbrk .45s}
+@keyframes cpop{50%{transform:scale(1.08)}}@keyframes clvl{0%{transform:scale(1)}30%{transform:scale(1.35) rotate(-4deg)}60%{transform:scale(.95)}100%{transform:scale(1)}}@keyframes cbrk{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+#sur{position:fixed;inset:0;z-index:5;display:none}#sur.on{display:block}
+#sur .sv{position:absolute;inset:0;background:radial-gradient(ellipse at center,#0000 35%,#b0000088 100%);animation:sAl .5s steps(2) infinite;cursor:pointer;touch-action:none}
+#sur .sb{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(560px,92vw);text-align:center;background:#1a0505e6;border:2px solid var(--red);border-radius:16px;padding:14px 18px 16px;box-shadow:0 0 40px #c8102e99;animation:sIn .28s ease-out}
+#sur .st{font:800 14px "Saira Condensed";letter-spacing:.12em;color:#ff8a7a}#sur h2{margin:4px 0 6px;font:900 clamp(26px,4.4vw,40px)/1.05 "Saira Condensed";color:#fff}
+#sur p{margin:0 0 10px;font-size:15px;line-height:1.35;opacity:.92}#sur button{font:900 30px "Saira Condensed";padding:10px 44px;border-radius:12px;border:0;background:var(--gold);color:#2a1a00;cursor:pointer;animation:sBtn .5s infinite alternate}
+#sur .sbar{height:10px;border-radius:5px;background:#fff2;margin:12px 0 4px;overflow:hidden}#sur .sbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4a3a,var(--gold))}
+#sur .sr{font:800 20px "Saira Condensed";min-height:1.3em;margin:6px 0 0}#sur.ok .sb{border-color:#6ad07a;box-shadow:0 0 40px #4ad06a99}#sur.ok .sr{color:#8cf0a0}#sur.no .sr{color:#ff8a7a}#sur.ok button,#sur.no button{animation:none;opacity:.4}
+#sur.ok .sv,#sur.no .sv{animation:none;background:none}
+@keyframes sAl{50%{background:radial-gradient(ellipse at center,#0000 45%,#ff000044 100%)}}@keyframes sIn{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}@keyframes sBtn{to{transform:scale(1.07)}}
+@media(pointer:coarse){#combo{top:auto;bottom:130px;right:12px}}
 @media(prefers-reduced-motion:reduce){#toast,#cap{transition:none}}
 </style>
 </head>

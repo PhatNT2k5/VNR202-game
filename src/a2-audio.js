@@ -110,6 +110,7 @@ function thump(v){if(!BUS)return;tone('sine',72,AC.currentTime,.7,.7*Math.min(1.
 const SFX2={
  ok(v){const t=AC.currentTime;[76,79,84,88].forEach((m,i)=>{tone('sine',mtof(m),t+i*.07,.6,.16,BUS.sfx,{rv:.35});tone('triangle',mtof(m+12),t+i*.07,.25,.04,BUS.sfx)})},
  bad(v){const t=AC.currentTime;tone('sawtooth',mtof(50),t,.22,.12,BUS.sfx,{lp:900});tone('sawtooth',mtof(45),t+.2,.4,.12,BUS.sfx,{lp:700,f1:mtof(43)})},
+ combo(v){const t=AC.currentTime,b=v>=3?79:74;[0,4,7,12].forEach((d,i)=>{tone('square',mtof(b+d),t+i*.055,.18,.07,BUS.sfx,{lp:3200,rv:.25});tone('sine',mtof(b+d+12),t+i*.055,.3,.06,BUS.sfx)})},
  tick(v){tone('square',1900,AC.currentTime,.03,.04,BUS.sfx,{lp:4000})},
  tick2(v){const t=AC.currentTime;tone('square',2500,t,.04,.07,BUS.sfx,{lp:5000});tone('square',2500,t+.09,.04,.05,BUS.sfx,{lp:5000})},
  win(v){const t=AC.currentTime,o=BUS.sfx;[62,66,69].forEach((m,i)=>I.brass(t+i*.16,m+12,.17,1.2,o));[62,66,69,74].forEach(m=>I.brass(t+.5,m+12,1.6,1.1,o));I.drum(t+.5,1,90,40,1,o);I.cym(t+.5,.6,o)},

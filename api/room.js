@@ -7,7 +7,7 @@
 // POST /api/room  {action:'create', minutes}                       -> {code, key}
 //                 {action:'start'|'end', code, key}
 //                 {action:'join', code, name, sid, tk?}            -> {sid, tk, resume?}
-//                 {action:'score', code, sid, tk, score, si, sb, done}
+//                 {action:'score', code, sid, tk, score, si, sb, cb, done}   (cb = hệ số combo hiện tại 1..3)
 
 const crypto = require('crypto');
 const { env, pipe, clean, rid, send, readBody } = require('./_lib');
@@ -55,7 +55,7 @@ module.exports = async function handler(req, res) {
       const all = board(obj(r[1]));
       const isHost = key && key === room.key;
       const out = { ...v, count: all.length };
-      if (isHost) out.players = all.map(p => ({ n: p.n, sid: p.sid, s: p.s, si: p.si, d: p.d ? 1 : 0, t: p.t || 0 }));
+      if (isHost) out.players = all.map(p => ({ n: p.n, sid: p.sid, s: p.s, si: p.si, cb: p.cb || 1, d: p.d ? 1 : 0, t: p.t || 0 }));
       else out.top = all.slice(0, 10).map(p => ({ n: p.n, s: p.s, me: me && p.sid === me ? 1 : 0 }));
       if (me) { const i = all.findIndex(p => p.sid === me); out.rank = i < 0 ? 0 : i + 1; }
       return send(res, 200, out);
@@ -135,7 +135,8 @@ module.exports = async function handler(req, res) {
         const si = Math.max(0, Math.min(3, Math.round(+b.si || 0)));
         const sb = Math.max(0, Math.min(s, Math.round(+b.sb || 0)));
         if (s !== p.s) p.t = now;          // ai đạt điểm đó trước thì xếp trên
-        Object.assign(p, { s, si, sb, d: b.done ? 1 : p.d });
+        const cb = Math.max(1, Math.min(3, Math.round(+b.cb || 1)));
+        Object.assign(p, { s, si, sb, cb, d: b.done ? 1 : p.d });
         const r2 = await pipe([['HSET', P(code), sid, JSON.stringify(p)], ['HGETALL', P(code)]]);
         pmap = obj(r2[1]);
       } else {

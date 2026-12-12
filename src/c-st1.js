@@ -13,8 +13,15 @@ const MENU={fxN:160,init(){scene.fog=new THREE.Fog(0xc0805a,50,190);
 /* ================= CHẶNG 1: ĐƯỜNG TRƯỜNG SƠN (đêm, 4 làn) ================= */
 const T1L=160;
 function h1(x,w){const a=Math.abs(x),e=sstep(8,26,a);return e*(fbm(x*.025+3.1,w*.014,4)*42+(a-8)*.14)}
+/* sự kiện bất ngờ chặng 1: bám kịch bản (Mỹ mở rộng chiến tranh sang Lào, ném bom chặn tuyến chi viện; Đường 9 – Nam Lào 1971) */
+const EV1=[s=>({tag:'TRƯỜNG SƠN · BÁO ĐỘNG',title:'Máy bay Mỹ ném bom chặn đường!',fact:'Mỹ mở rộng chiến tranh sang Lào, ném bom ngày đêm hòng cắt đứt tuyến chi viện từ hậu phương miền Bắc. Bấm để vượt trọng điểm trước khi bom rơi!',btn:'VƯỢT!',
+  start(){for(let i=0;i<7;i++)setTimeout(()=>{if(stage===s)boom(new V3(rnd(-9,9),.6,-rnd(30,90)),rnd(1.4,2.2),null,{ground:true,dirt:0x6b4a30})},200+i*380)},
+  okMsg:'Lao qua trọng điểm an toàn!',ok(){s.boost=3},failMsg:'Bom rơi sát xe, mất 8% hàng.',fail(){s.cargo=Math.max(0,s.cargo-8);boom(new V3(s.x+2.5,.6,-5),1.8,null,{ground:true,dirt:0x6b4a30});shake(.6,.5)}}),
+ s=>({tag:'1971 · ĐƯỜNG 9 – NAM LÀO',title:'Địch hành quân cắt đường chi viện!',fact:'Quân dân ba nước Đông Dương phối hợp đập tan cuộc hành quân lớn Đường 9 – Nam Lào. Bấm để mở đường vòng, giữ mạch chi viện!',btn:'MỞ ĐƯỜNG!',
+  start(){for(let i=0;i<5;i++)setTimeout(()=>{if(stage===s)boom(new V3(rnd(-30,30),1,-rnd(80,160)),2.4,null,{ground:true})},300+i*450)},
+  okMsg:'Đường chi viện thông suốt!',ok(){s.boost=3;s.cargo=Math.min(100,s.cargo+5)},failMsg:'Xe phải dừng chờ, chậm tiến độ.',fail(){s.slow=2}})];
 const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:1250,d:0,v:26,lane:1,x:LANES1[1],cargo:40,inv:0,slow:0,shield:0,boost:0,ci:0,spawnT:2.2,itemT:4,jetT:6,ambT:2,obs:[],items:[],jets:[],t:0,done:false,flT:1.5,signs:[]});
- s.cps=[.25,.5,.75].map(k=>k*s.L);s.qs=QB[1].map(g=>pick(g));
+ s.cps=[.25,.5,.75].map(k=>k*s.L);s.evs=[{at:.37,o:EV1[0]},{at:.62,o:EV1[1]}];s.qs=QB[1].map(g=>pick(g));
  scene.fog=new THREE.FogExp2(0x1a2438,.0092);
  const sky=makeSky(0x050a18,0x1a2438,0x0c1220,new V3(-.35,.32,-1),0x9fb4e0,700);stars(1500);
  const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xeef2ff,fog:false,transparent:true,depthWrite:false}));moon.position.copy(new V3(-.35,.32,-1).normalize().multiplyScalar(1350));moon.scale.set(70,70,1);sky.add(moon);
@@ -65,8 +72,9 @@ const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:1250,d:0,v:26,l
   g.position.set(LANES1[ln],0,-115);scene.add(g);s.items.push({type,ln,x:LANES1[ln],z:-115,m:g,sp,t:rnd(0,6)})},
  jet(){const s=this,m=s.jetM.clone();m.position.set(rnd(-14,14),rnd(40,55),70);scene.add(m);const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xff9a40,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));gl.scale.set(3,3,1);gl.position.set(0,-.1,10.4);m.add(gl);
   s.jets.push({m,vx:rnd(-3,3),drop:false});sfx('jet',.8)},
- hit(dmg,msg,crater){const s=this;if(s.inv>0)return;if(s.shield>0){s.inv=.6;toast('Khiên bảo vệ!','#8cf0a0');fx.flash(new V3(s.x,2,0),3,20,.3,0x60ff90);return}
-  s.inv=1.6;s.slow=1;s.cargo=Math.max(0,s.cargo-dmg*.4);addScore(-dmg);toast(msg+' −'+dmg,'#ff8a7a');shake(crater?.25:.5,.5);if(crater)dust(new V3(s.x,.5,-1),1.2,0x6a4a30)},
+ evTick(){const s=this;for(const e of s.evs)if(!e.done&&s.d>=e.at*s.L&&surprise(e.o.call?e.o(s):e.o))e.done=true},
+ hit(dmg,msg,crater){const s=this;if(s.inv>0||EV.on)return;if(s.shield>0){s.inv=.6;toast('Khiên bảo vệ!','#8cf0a0');fx.flash(new V3(s.x,2,0),3,20,.3,0x60ff90);return}
+  s.inv=1.6;s.slow=1;s.cargo=Math.max(0,s.cargo-dmg*.4);comboBreak();addScore(-dmg);toast(msg+' −'+dmg,'#ff8a7a');shake(crater?.25:.5,.5);if(crater)dust(new V3(s.x,.5,-1),1.2,0x6a4a30)},
  update(dt){const s=this;s.t+=dt;['slow','shield','boost'].forEach(k=>{if(s[k]>0)s[k]-=dt});s.inv-=dt;
   const v=s.v*(s.slow>0?.6:1)*(s.boost>0?1.6:1);s.d+=v*dt;fx.flowZ=v;
   for(const c of s.ch){if(c.wc+T1L/2<s.d-25){c.wc+=3*T1L;s.build(c)}c.m.position.z=s.d-c.wc}
@@ -78,22 +86,24 @@ const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:1250,d:0,v:26,l
   if(Math.random()<.7)fx.spawn(new V3(s.x+rnd(-1.1,1.1),.25,3.4),{v:new V3(rnd(-.6,.6),rnd(.3,.9),2),life:rnd(1,1.8),s0:.7,s1:2.6,c0:0x7a5236,a:.4,smoke:true});
   if(s.boost>0)for(let i=0;i<2;i++)fx.spawn(new V3(s.x+rnd(-2,2),rnd(.3,3),rnd(-6,4)),{v:new V3(0,0,60),life:.25,s0:.18,c0:0xffe7a0,add:true,a:.6});
   cam.fov=lerp(cam.fov,s.boost>0?70:60,dt*3);cam.updateProjectionMatrix();
-  if(s.d<s.L-90){s.spawnT-=dt;if(s.spawnT<=0){s.spawn();s.spawnT=rnd(.95,1.45)*(26/v)}
+  s.evTick();
+  if(s.d<s.L-90&&!EV.on){s.spawnT-=dt;if(s.spawnT<=0){s.spawn();s.spawnT=rnd(.95,1.45)*(26/v)}
    s.itemT-=dt;if(s.itemT<=0){s.item();s.itemT=rnd(5,8)}s.jetT-=dt;if(s.jetT<=0){s.jet();s.jetT=rnd(8,12)}}
   for(let i=s.jets.length-1;i>=0;i--){const j=s.jets[i];j.m.position.z-=94*dt;j.m.position.x+=j.vx*dt;
    if(!j.drop&&j.m.position.z<-12){j.drop=true;const ls=shuffle([0,1,2,3]).slice(0,Math.random()<.5?1:2);if(Math.random()<.5&&!ls.includes(s.lane))ls[0]=s.lane;ls.forEach((ln,k)=>s.addObs('fall',ln,-rnd(60,80)-k*9,false,j.m.position.y))}
    if(j.m.position.z<-600){rm(j.m);s.jets.splice(i,1)}}
   for(let i=s.obs.length-1;i>=0;i--){const o=s.obs[i];o.z+=v*dt;o.m.position.z=o.z;
    if(o.type==='fall'){o.t+=dt;const k=o.t/o.T;o.bomb.position.y=o.y0*(1-k*k);o.ring.material.opacity=.45+.4*Math.sin(o.t*18);o.ring.scale.setScalar(1+.12*Math.sin(o.t*18));
-    if(k>=1){boom(new V3(o.x,.6,o.z),1.6,null,{ground:true,dirt:0x6b4a30});shake(.35,.35);if(Math.abs(o.x-s.x)<1.9&&Math.abs(o.z)<3.6)s.hit(30,'Trúng bom!');rm(o.m);s.obs.splice(i,1);s.addObs('crater',o.ln,o.z,true);continue}}
+    if(k>=1){boom(new V3(o.x,.6,o.z),1.6,null,{ground:true,dirt:0x6b4a30});shake(.35,.35);if(Math.abs(o.x-s.x)<1.9&&Math.abs(o.z)<3.6)s.hit(30,'Trúng bom!');else if(Math.abs(o.x-s.x)<4.2&&Math.abs(o.z)<7)comboUp();rm(o.m);s.obs.splice(i,1);s.addObs('crater',o.ln,o.z,true);continue}}
    else if(!o.hit&&Math.abs(o.z)<(o.type==='crater'?2:2.3)&&Math.abs(o.x-s.x)<1.7){o.hit=true;
     if(o.type==='ubomb'){boom(new V3(o.x,.8,o.z),1.5,null,{ground:true});shake(.5,.5);rm(o.m);s.obs.splice(i,1);s.hit(30,'Bom nổ chậm!');s.addObs('crater',o.ln,o.z,true);continue}
     else if(o.type==='log')s.hit(20,'Vướng cây đổ!');else s.hit(15,'Sa xuống hố bom!',true)}
    if(o.smk>0){o.smk-=dt;if(Math.random()<.35)fx.spawn(new V3(o.x+rnd(-.6,.6),.4,o.z+rnd(-.6,.6)),{v:new V3(rnd(-.3,.3),rnd(1,2),0),life:rnd(2,3),s0:1,s1:3.8,c0:0x3a3430,a:.5,smoke:true});if(Math.random()<.25)fx.spawn(new V3(o.x+rnd(-.9,.9),.2,o.z+rnd(-.9,.9)),{v:new V3(0,rnd(.5,1.5),0),life:.8,s0:.25,c0:0xffa040,c1:0xff3000,add:true})}
+   if(!o.hit&&!o.dg&&o.type!=='fall'&&o.z>2.6){o.dg=true;if(Math.abs(o.x-s.x)<3.4)comboUp()}
    if(o.z>25){rm(o.m);s.obs.splice(i,1)}}
   for(let i=s.items.length-1;i>=0;i--){const it=s.items[i];it.z+=v*dt;it.t+=dt;it.m.position.z=it.z;it.sp.position.y=1.5+Math.sin(it.t*3)*.25;
    if(Math.abs(it.z)<2.3&&Math.abs(it.x-s.x)<1.7){sfx('pick');fx.flash(new V3(it.x,2,it.z),3,20,.4,0xffffff);
-    if(it.type==='shield'){s.shield=7;toast('Khiên bảo vệ 7 giây','#8cf0a0')}else if(it.type==='boost'){s.boost=4;toast('Tăng tốc!','#ffd27a');addScore(15)}else{s.cargo=Math.min(100,s.cargo+6);addScore(20);toast('+6% hàng chi viện','#ffb890')}
+    comboUp();if(it.type==='shield'){s.shield=7;toast('Khiên bảo vệ 7 giây','#8cf0a0')}else if(it.type==='boost'){s.boost=4;toast('Tăng tốc!','#ffd27a');addScore(15)}else{s.cargo=Math.min(100,s.cargo+6);addScore(20);toast('+6% hàng chi viện','#ffb890')}
     rm(it.m);s.items.splice(i,1);continue}
    if(it.z>25){rm(it.m);s.items.splice(i,1)}}
   s.ambT-=dt;if(s.ambT<=0){s.ambT=rnd(1.8,4);const x=(Math.random()<.5?-1:1)*rnd(28,90),z=-rnd(70,220);boom(new V3(x,h1(x,s.d-z)+2,z),2.6,.2,{ground:true})}
