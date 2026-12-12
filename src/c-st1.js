@@ -20,7 +20,7 @@ const EV1=[s=>({tag:'TRƯỜNG SƠN · BÁO ĐỘNG',title:'Bom cày nát mặt 
  s=>({tag:'1971 · ĐƯỜNG 9 – NAM LÀO',title:'Địch hành quân cắt đường chi viện!',fact:'Quân dân ba nước Đông Dương phối hợp đập tan cuộc hành quân lớn Đường 9 – Nam Lào. Theo hướng giao liên chỉ để rẽ sang đường vòng, giữ mạch chi viện!',act:{type:'seq',n:4},
   start(){for(let i=0;i<5;i++)setTimeout(()=>{if(stage===s)boom(new V3(rnd(-30,30),1,-rnd(80,160)),2.4,null,{ground:true})},300+i*450)},
   okMsg:'Đường chi viện thông suốt!',ok(){s.boost=3;s.cargo=Math.min(100,s.cargo+5)},failMsg:'Xe phải dừng chờ, chậm tiến độ.',fail(){s.slow=2}})];
-const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:1250,d:0,v:26,lane:1,x:LANES1[1],cargo:40,inv:0,slow:0,shield:0,boost:0,ci:0,spawnT:2.2,itemT:4,jetT:6,ambT:2,obs:[],items:[],jets:[],t:0,done:false,flT:1.5,signs:[]});
+const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:1050,d:0,v:26,lane:1,x:LANES1[1],cargo:40,inv:0,slow:0,shield:0,boost:0,ci:0,spawnT:2.2,itemT:4,jetT:6,ambT:2,obs:[],items:[],jets:[],t:0,done:false,flT:1.5,signs:[]});
  s.cps=[.25,.5,.75].map(k=>k*s.L);s.evs=[{at:.37,o:EV1[0]},{at:.62,o:EV1[1]}];s.qs=QB[1].map(g=>pick(g));
  scene.fog=new THREE.FogExp2(0x1a2438,.0092);
  const sky=makeSky(0x050a18,0x1a2438,0x0c1220,new V3(-.35,.32,-1),0x9fb4e0,700);stars(1500);

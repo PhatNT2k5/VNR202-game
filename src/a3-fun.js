@@ -14,7 +14,7 @@ function comboUp(n,why){if(G.locked||!stage||stage===MENU||stage===END)return;co
  if(m>m0){comboHud('lvl');sfx('combo',m);toast('COMBO x'+m+'!','#ffd27a');if(RM.on&&RM.started)rmSync()}else comboHud('pop')}
 function comboBreak(){const m0=cMult();if(G.combo>=3){comboHud('brk');sfx('bad',.5)}G.combo=0;comboHud();if(m0>1&&RM.on&&RM.started)rmSync()}
 /* ---- sự kiện bất ngờ ---- */
-const EV={on:false,iv:0};
+const EV={on:false,iv:0};  // EV.on: màn chơi tạm dừng (vật cản, địch, xe đứng yên) trong lúc làm sự kiện
 /* Ba kiểu thao tác (bàn phím và màn hình chạm đều chơi được):
    mash: bấm liên tục Space / chạm nút cho đủ số lần;  seq: bấm đúng chuỗi mũi tên (sai thì chỉ rung, không mất tiến độ);
    hold: giữ Space / giữ nút cho đầy thanh (thả ra thì thanh tụt chậm). */
@@ -42,7 +42,7 @@ function surprise(o){if(EV.on||G.locked||paused)return false;EV.on=true;const A=
  function fin(){end(true,(performance.now()-t0)/1000<T*.5)}
  function end(ok,quick){if(done)return;done=true;off();e.classList.add(ok?'ok':'no');
   const r=e.querySelector('.sr');if(ok){const pts=(o.pts||80)+(quick?40:0),m=cMult();addScore(pts);comboUp(2);sfx('ok');r.textContent=(quick?'THẦN TỐC! ':'')+o.okMsg+' +'+pts*m+(m>1?' (x'+m+')':'')}else{comboBreak();sfx('bad');r.textContent=o.failMsg}
-  if(ok&&o.ok)o.ok();if(!ok&&o.fail)o.fail();setTimeout(()=>{e.className='';EV.on=false},1400)}
+  if(ok&&o.ok)o.ok();if(!ok&&o.fail)o.fail();setTimeout(()=>{e.className='';EV.on=false},900)}
  let last=performance.now(),hs=0;
  EV.iv=setInterval(()=>{if(paused&&!done){done=true;off();e.className='';EV.on=false;return}const now=performance.now(),dt=(now-last)/1000;last=now;
   if(A.type==='hold'){hp=held?hp+dt:Math.max(0,hp-dt*.5);if(held&&now-hs>140){hs=now;sfx('tick',.4)}box.classList.toggle('hd',held);show();if(hp>=need)fin()}

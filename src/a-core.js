@@ -238,7 +238,7 @@ window.addEventListener('resize',resize);
 function disposeScene(){if(!scene)return;scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())})}
 let onGo=null;
 function go(st){disposeScene();{const am=document.getElementById('aims');if(am)am.innerHTML=''}scene=new THREE.Scene();sun=null;cam=new THREE.PerspectiveCamera(60,1,.1,3200);fx=new FX(st.fxN||500);stage=st;resize();paused=false;caption('');$('#c').classList.remove('cross');st.init();audioStage(st);comboHud();if(onGo)onGo(st);if(ADM.on)ADM.onGo(st)}
-function step(dt){dt*=ADM.ts;audioTick(dt);if(stage&&!paused){stage.update(dt);fx.update(dt);if(shk.t>0){shk.t-=dt;const a=shk.a*Math.min(1,shk.t*3);cam.position.x+=rnd(-a,a);cam.position.y+=rnd(-a,a)}}
+function step(dt){dt*=ADM.ts;audioTick(dt);if(stage&&!paused){if(!EV.on)stage.update(dt);fx.update(dt);if(shk.t>0&&!EV.on){shk.t-=dt;const a=shk.a*Math.min(1,shk.t*3);cam.position.x+=rnd(-a,a);cam.position.y+=rnd(-a,a)}}
  if(ADM.fly&&cam)ADM.flyCam(dt/ADM.ts);if(scene){const u=scene.userData;if(u.sky)u.sky.position.copy(cam.position);if(u.ridges)u.ridges.position.set(cam.position.x,0,cam.position.z)}}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);if(scene&&cam)R.render(scene,cam)}
 const KEYS=['Space','ArrowLeft','ArrowRight','ArrowUp','KeyA','KeyD'];
