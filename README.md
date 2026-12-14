@@ -10,13 +10,13 @@ Game 3D trên trình duyệt cho phần thuyết trình VNR202, nhóm 9: kháng 
 
 **Sự kiện bất ngờ:** còi báo động, màn hình đỏ, có khoảng 4 giây để xử lý. Mỗi sự kiện gắn một mốc trong kịch bản thuyết trình: ném bom chặn đường Trường Sơn, Đường 9 – Nam Lào 1971, B‑52 tập kích Hà Nội 12 ngày đêm, Buôn Ma Thuột 10/3/1975, truy kích trên đường số 7, Đà Nẵng 29/3/1975. Trong lúc làm sự kiện, màn chơi tạm dừng (vật cản, địch, xe đứng yên) nên không lo bị trúng đòn. Mỗi sự kiện một thao tác hợp với tình huống: bấm liên tục để san lấp hố bom hay truy kích, bấm đúng chuỗi phím mũi tên để đài radar khoá mục tiêu hay chọn đường vòng, giữ phím cho đầy thanh để pháo binh bắn chuẩn bị hay bám sát B‑52. Trên điện thoại có nút chạm tương ứng. Làm xong trong nửa thời gian đầu được thêm điểm "thần tốc".
 
-Cả lượt chơi có tối đa 10 câu hỏi (chặng 1: 3, chặng 2: 3, chặng 3: 4), chọn từ bộ đề ôn tập VNR202, chỉ lấy phần nhóm 9 thuyết trình (tiến trình 1954–1975, ý nghĩa đối với Việt Nam, kinh nghiệm lãnh đạo và hạn chế của Đảng). Một lượt chơi khoảng 5 phút. Model, texture và âm thanh đều dựng bằng mã, theo tư liệu ghi trong [docs/tu-lieu-model.md](docs/tu-lieu-model.md).
+Cả lượt chơi có tối đa 10 câu hỏi (chặng 1: 3, chặng 2: 3, chặng 3: 4), chọn từ bộ đề ôn tập VNR202, chỉ lấy phần nhóm 9 thuyết trình (tiến trình 1954–1975, ý nghĩa đối với Việt Nam, kinh nghiệm lãnh đạo và hạn chế của Đảng). Một lượt chơi khoảng 10 phút, nhịp thư thả: xe chạy chậm vừa phải, chặng 1 dài 2.300 m, chặng 2 hạ 20 chiếc B‑52, chặng 3 dài 3.000 m. Model, texture và âm thanh đều dựng bằng mã, theo tư liệu ghi trong [docs/tu-lieu-model.md](docs/tu-lieu-model.md).
 
 ## Hai cách chơi
 
 - **Chơi một mình:** mở trang chủ `/`, nhập họ tên và MSSV rồi bấm Bắt đầu.
 - **Phòng chơi cả lớp, kiểu Kahoot:**
-  1. Người dẫn mở `/host` trên máy nối máy chiếu, chọn thời gian (mặc định 5 phút), rồi bấm **Tạo phòng**.
+  1. Người dẫn mở `/host` trên máy nối máy chiếu, chọn thời gian (6, 8 hoặc 10 phút, mặc định 10 phút), rồi bấm **Tạo phòng**.
   2. Màn hình hiện mã QR và mã phòng 6 số. Cả lớp quét mã, nhập họ tên và MSSV. Tên từng người hiện lên màn hình chiếu.
   3. Người dẫn bấm **Bắt đầu**. Game trên mọi máy tự chạy, đồng hồ đếm ngược trên màn hình chiếu và trên máy từng người.
   4. Trong lúc chơi, bảng xếp hạng top 10 trên màn hình chiếu cập nhật khoảng 2 giây một lần. Điểm từ máy người chơi gửi lên 3 giây một lần.

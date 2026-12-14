@@ -807,8 +807,8 @@ const EV1=[s=>({tag:'TRƯỜNG SƠN · BÁO ĐỘNG',title:'Bom cày nát mặt 
  s=>({tag:'1971 · ĐƯỜNG 9 – NAM LÀO',title:'Địch hành quân cắt đường chi viện!',fact:'Quân dân ba nước Đông Dương phối hợp đập tan cuộc hành quân lớn Đường 9 – Nam Lào. Theo hướng giao liên chỉ để rẽ sang đường vòng, giữ mạch chi viện!',act:{type:'seq',n:4},
   start(){for(let i=0;i<5;i++)setTimeout(()=>{if(stage===s)boom(new V3(rnd(-30,30),1,-rnd(80,160)),2.4,null,{ground:true})},300+i*450)},
   okMsg:'Đường chi viện thông suốt!',ok(){s.boost=3;s.cargo=Math.min(100,s.cargo+5)},failMsg:'Xe phải dừng chờ, chậm tiến độ.',fail(){s.slow=2}})];
-const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:1050,d:0,v:26,lane:1,x:LANES1[1],cargo:40,inv:0,slow:0,shield:0,boost:0,ci:0,spawnT:2.2,itemT:4,jetT:6,ambT:2,obs:[],items:[],jets:[],t:0,done:false,flT:1.5,signs:[]});
- s.cps=[.25,.5,.75].map(k=>k*s.L);s.evs=[{at:.37,o:EV1[0]},{at:.62,o:EV1[1]}];s.qs=QB[1].map(g=>pick(g));
+const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:2300,d:0,v:22,lane:1,x:LANES1[1],cargo:40,inv:0,slow:0,shield:0,boost:0,ci:0,spawnT:2.2,itemT:4,jetT:6,ambT:2,obs:[],items:[],jets:[],t:0,done:false,flT:1.5,signs:[]});
+ s.cps=[.22,.5,.78].map(k=>k*s.L);s.evs=[{at:.36,o:EV1[0]},{at:.64,o:EV1[1]}];s.qs=QB[1].map(g=>pick(g));
  scene.fog=new THREE.FogExp2(0x1a2438,.0092);
  const sky=makeSky(0x050a18,0x1a2438,0x0c1220,new V3(-.35,.32,-1),0x9fb4e0,700);stars(1500);
  const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xeef2ff,fog:false,transparent:true,depthWrite:false}));moon.position.copy(new V3(-.35,.32,-1).normalize().multiplyScalar(1350));moon.scale.set(70,70,1);sky.add(moon);
@@ -921,8 +921,8 @@ const EV2=[s=>({tag:'HÀ NỘI · 12 NGÀY ĐÊM',title:'Tốp B‑52 lọt vào
   okMsg:'Loạt tên lửa trúng đích!',ok(){ev2Kill(s,1)},failMsg:'B‑52 cắt bom, trận địa mất 2 quả tên lửa.',fail(){ev2Carpet(s)}}),
  s=>({tag:'ĐIỆN BIÊN PHỦ TRÊN KHÔNG',title:'B‑52 rải thảm bom nội thành!',fact:'Quân dân miền Bắc làm nên “Điện Biên Phủ trên không”, buộc Mỹ ký Hiệp định Paris ngày 27-1-1973. Giữ để bám sát mục tiêu trên màn radar, đủ thì tên lửa tự phóng!',btn:'GIỮ ĐỂ BÁM SÁT',act:{type:'hold',need:1.4},pts:60,
   okMsg:'Bắn rơi tại chỗ!',ok(){ev2Kill(s,2)},failMsg:'Bom rơi xuống phố, trận địa mất 2 quả tên lửa.',fail(){ev2Carpet(s)}})];
-const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,goal:13,ammo:12,qi:0,planes:[],ms:[],bombs:[],deb:[],fires:[],spT:1,t:0,refill:0,qPend:0,endT:0,done:false,flakT:0,ringT:null});
- s.qs=QB[2].map(g=>pick(g));s.qAt=[2,6,10];s.evs=[{at:4,o:EV2[0]},{at:8,o:EV2[1]}];s.cz=40;s.camY=h2(0,40)+3.2;
+const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,goal:20,ammo:12,qi:0,planes:[],ms:[],bombs:[],deb:[],fires:[],spT:1,t:0,refill:0,qPend:0,endT:0,done:false,flakT:0,ringT:null});
+ s.qs=QB[2].map(g=>pick(g));s.qAt=[3,9,15];s.evs=[{at:6,o:EV2[0]},{at:12,o:EV2[1]}];s.cz=40;s.camY=h2(0,40)+3.2;
  scene.fog=new THREE.Fog(0x141c30,320,1700);fx.flowZ=0;
  const sky=makeSky(0x03060f,0x1a2236,0x0c0e14,new V3(.5,.5,-1),0x8fa6d8,900);stars(1800);
  const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xe8eeff,fog:false,transparent:true,depthWrite:false}));moon.position.copy(new V3(.5,.5,-1).normalize().multiplyScalar(1350));moon.scale.set(60,60,1);sky.add(moon);
@@ -950,7 +950,7 @@ const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,g
  const rd=makeRadar();rd.position.set(14,h2(14,30)-.2,30);rd.rotation.y=.5;scene.add(rd);s.radar=rd;
  s.ring=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.ring,transparent:true,depthTest:false,fog:false}));s.ring.visible=false;s.ring.renderOrder=5;scene.add(s.ring);
  cam.position.set(0,s.camY,s.cz);cam.lookAt(0,s.camY+62,-300);$('#c').classList.add('cross');
- setHud({name:'Chặng 2 · Hà Nội 12 ngày đêm',sub:'B‑52 bị hạ: 0/13',date:'18/12/1972',stat:'12',statL:'Tên lửa SAM‑2',prog:0});pad(null);
+ setHud({name:'Chặng 2 · Hà Nội 12 ngày đêm',sub:'B‑52 bị hạ: 0/20',date:'18/12/1972',stat:'12',statL:'Tên lửa SAM‑2',prog:0});pad(null);
  intro('CHẶNG 2 · 18 – 30/12/1972','Hà Nội – Điện Biên Phủ trên không',`<p>Mỹ dùng pháo đài bay <b>B‑52</b> rải thảm bom Hà Nội, Hải Phòng trong 12 ngày đêm. Trận địa tên lửa của ta đặt trên các ngọn đồi ven thành phố.</p><p><b>Bấm hoặc chạm vào máy bay</b> để phóng tên lửa <b>SAM‑2</b>. Máy bay ở xa trông nhỏ và khó trúng hơn; máy bay chiến thuật nhỏ, bay nhanh. Tên lửa bám mục tiêu, tầng đẩy tách ra, đầu đạn nổ khi tới gần. Trong 12 ngày đêm, quân dân ta bắn rơi 34 chiếc B‑52; nhiệm vụ của bạn là hạ <b>13 chiếc B‑52</b>. Trả lời đúng để nạp thêm đạn.</p>`)},
  spawnPlane(){const s=this,kind=Math.random()<.72?'b52':'jet';
   for(let tr=0;tr<10;tr++){const D=rnd(170,540),e=rnd(13,34)*PI/180,y=s.camY+D*Math.tan(e),z=s.cz-D;
@@ -978,7 +978,7 @@ const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,g
  update(dt){const s=this;s.t+=dt;cam.position.set(Math.sin(s.t*.3)*.15,s.camY,s.cz);cam.lookAt(0,s.camY+62,-300);
   s.sl.forEach((c,i)=>{c.rotation.z=Math.sin(s.t*.3+i*1.7)*.5;c.rotation.x=-.2+Math.sin(s.t*.23+i)*.22});s.radar.userData.ant.rotation.y=Math.sin(s.t*.5)*.8;
   s.cl.forEach((c,i)=>{c.position.x+=dt*(3+i%3);if(c.position.x>1200)c.position.x=-1200});
-  s.spT-=dt;if(s.spT<=0&&s.kills<s.goal){if(s.planes.filter(p=>p.alive).length<9)s.spawnPlane();s.spT=Math.max(1.2,2.4-s.kills*.06)*rnd(.7,1.3)}
+  s.spT-=dt;if(s.spT<=0&&s.kills<s.goal){if(s.planes.filter(p=>p.alive).length<9)s.spawnPlane();s.spT=Math.max(1.5,2.6-s.kills*.05)*rnd(.7,1.3)}
   for(let i=s.planes.length-1;i>=0;i--){const p=s.planes[i],g=p.g;
    if(p.alive){g.position.addScaledVector(p.v,dt);
     if(p.kind==='b52'&&!p.bombed&&Math.abs(g.position.x)<260&&Math.random()<dt*.8){p.bombed=true;p.drop=16;p.dropT=0}
@@ -1038,7 +1038,7 @@ const ST3={fxN:650,
  build(c){const s=this,p=c.m.geometry.attributes.position,col=c.m.geometry.attributes.color;for(let i=0;i<p.count;i++){const X=p.getX(i),w=c.wc-p.getZ(i),y=s.h3(X,w);p.setY(i,y);const b=s.bioAt(w),a=Math.abs(X-cx3(w)),n=fbm(X*.06,w*.06,3),T=TCOL[b];
    const k=_c.set(T[n>.5?1:0]);if(b==='caonguyen'&&n>.58)k.set(0x4a6a2a);if(a<9.5)k.lerp(_c2.set(SHC[b]),.6);if(y<-.25)k.set(0xb0a070);if(y>10)k.lerp(_c2.set(0x2a4420),.5);k.convertSRGBToLinear();col.setXYZ(i,k.r,k.g,k.b)}
   p.needsUpdate=col.needsUpdate=true;c.m.geometry.computeVertexNormals();c.m.geometry.computeBoundingSphere()},
- init(){const s=this;G.si=2;Object.assign(s,{L:1450,d:0,base:30,boost:0,slow:0,shield:0,inv:0,lane:1,x:0,vx:0,yo:0,roll:0,cx:0,obs:[],sh:[],es:[],items:[],spT:2.5,itT:5,rl:0,t:0,done:false,recoil:0,bio:'rung',pend:[]});aimLayer();
+ init(){const s=this;G.si=2;Object.assign(s,{L:3000,d:0,base:25,boost:0,slow:0,shield:0,inv:0,lane:1,x:0,vx:0,yo:0,roll:0,cx:0,obs:[],sh:[],es:[],items:[],spT:2.5,itT:5,rl:0,t:0,done:false,recoil:0,bio:'rung',pend:[]});aimLayer();
  s.evs=[{at:1.55/6,o:EV3[0]},{at:2.45/6,o:EV3[1]},{at:3.5/6,o:EV3[2]}];s.st=QB[3].map((x,i)=>({name:x[0],date:x[1],q:x.length>2?pick(x.slice(2)):null,at:(i+1)/6*s.L,sign:null,asked:false}));
  s.bioAt=w=>BIO[clamp(Math.floor(w/(s.L/6)),0,5)];s.off=w=>cx3(w)-cx3(s.d);
  scene.fog=new THREE.Fog(0xbcd2e2,110,520);
