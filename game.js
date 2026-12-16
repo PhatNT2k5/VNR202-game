@@ -43,10 +43,10 @@ TX.ring=ctex(128,128,x=>{x.strokeStyle='#ff3b30';x.lineWidth=6;x.beginPath();x.a
 /* đường đất đỏ Trường Sơn: 14 m, 4 làn, vệt bánh xe */
 TX.dirt=ptex(256,512,(u,v)=>{const xm=(u-.5)*14,n=tn(u,v,6,12,4),n2=tn(u,v,24,48,2);let r=132+n*64-32,g=80+n*38-19,b=50+n*24-12;let rut=0;
  for(const lc of LANES1)for(const o of[-.95,.95]){const dx=(xm-lc-o)/.3;rut=Math.max(rut,Math.exp(-dx*dx))}
- const k=1-rut*.36-(n2-.5)*.18;r*=k;g*=k;b*=k;const e=sstep(5.8,7,Math.abs(xm));r=lerp(r,64,e*.7);g=lerp(g,70,e*.7);b=lerp(b,38,e*.7);
+ const k=1-rut*.36-(n2-.5)*.34+(hash(u*620,v*1220)-.5)*.15;r*=k;g*=k;b*=k;const e=sstep(5.8,7,Math.abs(xm));r=lerp(r,64,e*.7);g=lerp(g,70,e*.7);b=lerp(b,38,e*.7);
  if(hash(u*977,v*1531)>.985){r+=40;g+=34;b+=28}return[r,g,b]},true);
 /* đường nhựa quốc lộ: 10 m, 3 làn */
-TX.asph=ptex(256,512,(u,v)=>{const xm=(u-.5)*10,n=tn(u,v,8,16,4),n2=tn(u,v,2,4,2);const c=96+n*42-21-(n2>.62?16:0);let r=c,g=c,b=c*.96;
+TX.asph=ptex(256,512,(u,v)=>{const xm=(u-.5)*10,n=tn(u,v,8,16,4),n2=tn(u,v,2,4,2);const c=88+n*42-21+(hash(u*512,v*1024)-.5)*23-(n2>.62?16:0);let r=c,g=c,b=c*.96;
  if((v*10%1)<.45)for(const lx of[-1.5,1.5])if(Math.abs(xm-lx)<.08){r=g=196;b=172}
  for(const lx of[-4.65,4.65])if(Math.abs(xm-lx)<.07){r=g=190;b=168}
  if(hash(u*733,v*911)>.975){r+=18;g+=18;b+=18}return[r,g,b]},true);
@@ -138,10 +138,36 @@ function makeFlag(w,h,tex){const g=new THREE.PlaneGeometry(w,h,14,7).translate(w
  return m}
 
 /* ================= BẦU TRỜI, MÂY ================= */
-function makeSky(top,mid,bot,sd,sc,pw){const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
- uniforms:{top:{value:new THREE.Color(top)},mid:{value:new THREE.Color(mid)},bot:{value:new THREE.Color(bot)},sd:{value:sd.clone().normalize()},sc:{value:new THREE.Color(sc)},pw:{value:pw||300}},
+// Mây chiếu lên vòm trời. Dùng lại bản đồ nhiễu giữa các cảnh.
+const skyNoise=ptex(256,256,(u,v)=>{
+ const n=255*tn(u,v,6,6,5);
+ return [n,n,n];
+},true,true);
+function makeSky(top,mid,bot,sd,sc,pw){
+ const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+ uniforms:{top:{value:new THREE.Color(top)},mid:{value:new THREE.Color(mid)},bot:{value:new THREE.Color(bot)},sd:{value:sd.clone().normalize()},sc:{value:new THREE.Color(sc)},pw:{value:pw||300},weather:{value:skyNoise}},
  vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
- fragmentShader:'uniform vec3 top,mid,bot,sd,sc;uniform float pw;varying vec3 vP;void main(){float h=vP.y;vec3 c=h>0.0?mix(mid,top,pow(clamp(h,0.0,1.0),0.55)):mix(mid,bot,clamp(-h*5.0,0.0,1.0));float s=max(dot(vP,sd),0.0);c+=sc*(pow(s,pw)*1.6+pow(s,10.0)*0.22);gl_FragColor=vec4(c,1.0);}'});
+ fragmentShader:`
+ uniform vec3 top,mid,bot,sd,sc;
+ uniform float pw;
+ uniform sampler2D weather;
+ varying vec3 vP;
+ void main(){
+   vec3 ray=normalize(vP);
+   float h=ray.y, s=max(dot(ray,sd),0.);
+   float night=1.-step(.3,mid.r);
+   vec3 c=mix(mid,top,pow(max(0.,h),.55));
+   c=mix(c,bot,clamp(-h*5.,0.,1.));
+   vec2 uv=ray.xz*.105/(max(h,0.)+.08);
+   float n=texture2D(weather,uv).r*.76+texture2D(weather,uv*3.7).r*.24;
+   float rim=texture2D(weather,uv+sd.xz*.012).r;
+   float cover=smoothstep(.44,.67,n)*smoothstep(.0,.17,h);
+   vec3 shade=mix(mid*.76,sc,clamp(.48+(n-rim)*1.6+.46*pow(s,6.),0.,1.));
+   c=mix(c,shade*mix(1.,.34,night),cover*.86);
+   c+=sc*(.16*pow(s,9.)+.48*pow(s,pw*.24))*(1.-cover*.8);
+   c+=sc*(1.-smoothstep(.016,.019,length(ray-sd)));
+   gl_FragColor=vec4(c,1.);
+ }`});
  const s=new THREE.Mesh(new THREE.SphereGeometry(1500,32,16),m);s.renderOrder=-10;s.frustumCulled=false;scene.add(s);scene.userData.sky=s;return s}
 function clouds(n,yr,rr,col,op,zc){const a=[];for(let i=0;i<n;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.cloud,color:col,transparent:true,opacity:op*rnd(.6,1),depthWrite:false,fog:false}));
  const an=rnd(-PI*.85,-PI*.15),r=rnd(rr[0],rr[1]);sp.position.set(Math.cos(an)*r,rnd(yr[0],yr[1]),Math.sin(an)*r+(zc||0));const w=rnd(160,340);sp.scale.set(w,w*.42,1);scene.add(sp);a.push(sp)}return a}
@@ -152,6 +178,9 @@ function ridges(layers){const g=new THREE.Group();layers.forEach((L,li)=>{const 
 
 /* ================= ÁNH SÁNG ================= */
 function lights(sky,gnd,hi,sc,si,dir,sh){scene.add(new THREE.HemisphereLight(sky,gnd,hi));const d=new THREE.DirectionalLight(sc,si);d.userData.dir=dir.clone().normalize().multiplyScalar(90);d.position.copy(d.userData.dir);scene.add(d,d.target);
+ // Ánh sáng hắt từ phía đối diện giúp tách hình khối khỏi nền.
+ const fill=new THREE.DirectionalLight(si<1?0x849fd6:0xbcdcff,.36);
+ fill.position.set(-dir.x,.28,-dir.z);scene.add(fill);
  if(sh){d.castShadow=true;d.shadow.mapSize.set(2048,2048);const c=d.shadow.camera;c.left=-sh;c.right=sh;c.top=sh;c.bottom=-sh;c.near=1;c.far=260;d.shadow.bias=-.0006;d.shadow.normalBias=.04}sun=d;return d}
 function sunFollow(x,y,z){if(!sun)return;sun.target.position.set(x,y,z);sun.position.copy(sun.target.position).add(sun.userData.dir)}
 
@@ -526,7 +555,18 @@ function makeZil(){const g=new THREE.Group(),OL=0x56613c,DK=0x1d1d1b,CH=0x2b2b27
  const wg=wheelGeo(.55,.36,0x5a6342),wheels=[];
  for(const z of[-2.4,1.0,2.12])for(const s of[-1,1]){const w=mk(wg,VM({roughness:.9}),g,s*1.0,.55,z);w.castShadow=true;wheels.push(w)}
  const sh=mk(new THREE.SphereGeometry(4.3,28,14,0,PI*2,0,PI/2),new THREE.MeshBasicMaterial({color:0x60ff90,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),g,0,0,0);sh.scale.set(.75,.8,1.1);sh.visible=false;
- shadowAll(g);sh.castShadow=false;g.userData={wheels,shield:sh};return g}
+ shadowAll(g);sh.castShadow=false;
+ contactShade(g,4.8,9);
+ const tail=new THREE.MeshBasicMaterial({color:0xff4823});
+ for(const side of [-1,1]){
+  const x=side*.96;
+  mk(B(.32,.18,.09),mat(0x231e1b),g,x,1.12,3.37);
+  mk(B(.23,.105,.04),tail,g,x,1.12,3.43);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xff3819,opacity:.58,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  glow.position.set(x,1.12,3.49);glow.scale.set(.76,.55,1);g.add(glow);
+  mk(B(.09,.62,.045),mat(0x35352a),g,side*.76,1.62,3.405);
+ }
+ g.userData={wheels,shield:sh};return g}
 
 /* Máy bay cường kích F-4 (dùng làm máy bay Mỹ ném bom chặng 1, hộ tống chặng 2): dài ~19 m, sải 11,7 m, cánh mút vểnh, đuôi ngang chúc xuống, ngụy trang Đông Nam Á */
 function makeJet(){const b=new MB(),cf=(x,y,z)=>y<-.12?0xbcbdb4:camoCol(x,z,.35);
@@ -655,7 +695,7 @@ function makeTank(num,t54,crew){const g=new THREE.Group(),GR=0x4c5c32,DK=0x1f211
   wheels.push({m:mk(sG,wM,g,s*1.33,.62,2.82),r:.33});wheels.push({m:mk(iG,mat(0x3d4a2a),g,s*1.33,.62,-2.85),r:.3})}
  const N=Math.floor(TRK.L/.165),sp=TRK.L/N,lk=new THREE.InstancedMesh(linkGeo(),VM({roughness:.9,metalness:.35}),N*2);lk.castShadow=true;lk.receiveShadow=true;lk.frustumCulled=false;g.add(lk);const o3=new THREE.Object3D();
  const roll=d=>{for(let i=0;i<N;i++){const r=trackAt(i*sp-d);for(let s=0;s<2;s++){o3.position.set(s?1.33:-1.33,r[1],r[0]);o3.rotation.set(r[2],0,0);o3.updateMatrix();lk.setMatrixAt(i*2+s,o3.matrix)}}lk.instanceMatrix.needsUpdate=true;for(const w of wheels)w.m.rotation.x=-d/w.r};
- roll(0);shadowAll(g);g.userData={tur,gun,muz,flag,tick:t=>flag.userData.wave(t),roll};return g}
+ roll(0);shadowAll(g);contactShade(g,5.6,8.4);g.userData={tur,gun,muz,flag,tick:t=>flag.userData.wave(t),roll};return g}
 
 /* Xe tăng địch (kiểu M48A3 của quân đội Sài Gòn, không ghi phù hiệu): thân hình thuyền, tháp pháo đúc hình trứng dài,
    pháo 90 mm hãm nòng chữ T, đèn pha lớn trên nòng, tháp chỉ huy có súng máy, giỏ đồ sau tháp,
@@ -730,8 +770,58 @@ function makeBridge(len,sp){const b=new MB(),IR=0x2a2c30,n=Math.round(len/sp),Y=
  return b.mesh(VM({roughness:.6,metalness:.4}),true)}
 
 /* ================= CÂY, NHÀ (dùng chung cho InstancedMesh) ================= */
+// Một cụm cỏ dùng chung, mỗi lá uốn theo hai đoạn, màu tối dần về gốc.
+function vergeGrass(){
+ const pos=[],colors=[];
+ for(let i=0;i<32;i++){
+  const x=hash(i,1)*2-1,z=hash(i,2)*2-1,h=.13+.46*hash(i,3);
+  const a=i*2.4,dx=Math.sin(a),dz=Math.cos(a),w=.032;
+  const blade=(u,t)=>[x+dx*u+dz*t*t*h*.64,h*t-.025,z+dz*u-dx*t*t*h*.64];
+  const v=[blade(-w,0),blade(w,0),blade(-w*.65,.58),blade(w*.65,.58),blade(0,1)];
+  const tip=LIN(i%4?0x89984a:0xd9a853);
+  for(const j of [0,1,2,2,1,3,2,3,4]){
+   pos.push(...v[j]);
+   const light=j<2?.09:j<4?.56:1;
+   colors.push(tip.r*light,tip.g*light,tip.b*light);
+  }
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ g.computeVertexNormals();
+ return g;
+}
+function roadsideGrass(edge,height,urban){
+ return new Deco(tg('verge'),VM({side:THREE.DoubleSide}),360,w=>{
+  const x=(hash(w,2)<.5?-1:1)*(edge+hash(w,3)*2.8);
+  return {x,y:height(x,w),s:urban&&urban(w)?0:.65+hash(w,5)*.8,r:hash(w,4)*6};
+ },360,30,{grid:true});
+}
+function meadow(){
+ const grass=new THREE.InstancedMesh(tg('verge'),VM({side:THREE.DoubleSide}),500);
+ const o=new THREE.Object3D();
+ for(let i=0;i<grass.count;i++){
+  const a=i*2.4,r=4+hash(i,9)*25;
+  o.position.set(Math.sin(a)*r,0,Math.cos(a)*r);
+  o.rotation.y=a;o.scale.setScalar(.4+hash(i,10)*1.4);
+  o.updateMatrix();grass.setMatrixAt(i,o.matrix);
+ }
+ grass.receiveShadow=true;scene.add(grass);
+}
+function contactShade(parent,w,l){
+ const m=new THREE.MeshBasicMaterial({map:TX.soft,color:0x100c08,transparent:true,opacity:.84,depthWrite:false});
+ mk(new THREE.PlaneGeometry(w,l).rotateX(-PI/2),m,parent,0,.095,0);
+}
 const TREE={
- jungle:()=>{const m=new MB(true);m.add(C(.22,.42,10,7),0x9a8a78,{y:5,t:ATL.bark});m.add(C(.1,.16,3.5,5),0x9a8a78,{x:.9,y:8.2,rz:-.7,t:ATL.bark});m.add(C(.1,.16,3,5),0x9a8a78,{x:-.8,y:7.6,rz:.75,t:ATL.bark});
+ verge:vergeGrass,
+ jungle:()=>{const m=new MB(true);
+  for(let i=0;i<7;i++){
+   const a=i*2.4,x=Math.cos(a),z=Math.sin(a);
+   beam(m,new V3(0,5+i*.35,0),new V3(x*2,8+i*.43,z*2),.19,0x66513b);
+   m.add(blobG(1.35,1,.38,i),i%2?0x467531:0x345b24,{x:x*2.45,y:8.3+i*.43,z:z*2.45,sy:.61,vary:.17});
+   m.add(C(.12,.34,1.65,5),0x655338,{x:x*.42,z:z*.42,y:.58,rz:x*.5,rx:-z*.5});
+  }
+ m.add(C(.22,.42,10,7),0x9a8a78,{y:5,t:ATL.bark});m.add(C(.1,.16,3.5,5),0x9a8a78,{x:.9,y:8.2,rz:-.7,t:ATL.bark});m.add(C(.1,.16,3,5),0x9a8a78,{x:-.8,y:7.6,rz:.75,t:ATL.bark});
   [[0,10.6,0,3,0x234a1e],[1.9,9.4,.6,2.2,0x2f5a26],[-1.8,9.1,-.7,2.1,0x1d3d18],[.4,11.8,.3,1.8,0x386a2c],[-.6,8.4,1.4,1.5,0x2a5222]].forEach((b,i)=>m.add(blobG(b[3],1,.38,i+1),b[4],{x:b[0],y:b[1],z:b[2],sy:.72,vary:.14}));return m.geo()},
  bamboo:()=>{const m=new MB(true);for(let i=0;i<9;i++){const a=i/9*PI*2+rnd(0,.5),r=rnd(.1,.5),h=rnd(7,10);m.add(C(.05,.08,h,5),0x8a9a42,{x:Math.cos(a)*(r+h*.08),y:h/2,z:Math.sin(a)*(r+h*.08),rz:-Math.cos(a)*.16,rx:Math.sin(a)*.16})}
   for(let i=0;i<8;i++){const a=i/8*PI*2;m.add(blobG(1.3,1,.45,i),0x4f7a2e,{x:Math.cos(a)*1.4,y:rnd(6.5,9.5),z:Math.sin(a)*1.4,sx:.8,sy:1.5,vary:.15})}return m.geo()},
@@ -779,6 +869,14 @@ const TREE={
 function shopG(fl,sg){const m=new MB(true),H=fl*3.4,W=4.6;m.add(B(W,H,10),0xffffff,{y:H/2,z:-5,t:ATL.plaster});m.add(B(W-.6,2.8,.08),0xffffff,{y:1.5,z:.04,t:ATL.shopfront});
  for(const s of[-1,1])m.add(B(.3,H,.3),0xf4f0e6,{x:s*(W/2-.15),y:H/2,z:.12,t:ATL.plaster});m.add(B(W,.08,1.5),0xffffff,{y:3.0,z:.72,rx:.2,t:ATL.tin});m.add(B(W-.4,.75,.1),0xffffff,{y:3.55,z:.16,t:sg});
  for(let f=1;f<fl;f++){const y=f*3.4;for(const s of[-1,1])m.add(B(1.15,1.6,.06),0xffffff,{x:s*1.05,y:y+1.6,z:.04,t:ATL.window});m.add(B(W,.12,.9),0xd8d0c0,{y:y+.12,z:.45});m.add(B(W,.06,.06),0x2a2a28,{y:y+1.0,z:.88});for(let k=0;k<12;k++)m.add(B(.03,.85,.03),0x2a2a28,{x:-W/2+.2+k*.385,y:y+.55,z:.88})}
+ const trim=fl===2?0x24706c:0xab4a32;
+ for(let i=0;i<13;i++)m.add(B(.35,.27,.07),i%2?0xffedc0:trim,{x:(i-6)*.35,y:2.73,z:1.44});
+ for(let f=1;f<fl;f++)for(const side of [-1,1]){
+  const y=f*3.4,x=side*1.05;
+  for(const edge of [-1,1])m.add(B(.36,1.65,.08),trim,{x:x+edge*.78,y:y+1.6,z:.11});
+  m.add(B(1.05,.27,.32),0xb26949,{x,y:y+.33,z:.62});
+  for(let j=-1;j<=1;j++)m.add(blobG(.23,0,.25,j+4),0x4d8035,{x:x+j*.3,y:y+.56,z:.66});
+ }
  m.add(B(W,.7,.22),0xf0ebe0,{y:H+.35,z:-.1,t:ATL.plaster});m.add(B(W,.12,.3),0xd8d0c0,{y:H-.3,z:0});m.add(C(.5,.5,1.1,10),0x9a9a94,{x:1.2,y:H+.55,z:-6});return m.geo()}
 const TG={};function tg(k){return TG[k]||(TG[k]=TREE[k]())}
 /* biển báo bên đường */
@@ -792,8 +890,17 @@ const MENU={fxN:160,init(){scene.fog=new THREE.Fog(0xc0805a,50,190);
  ridges([{r:1000,h:110,f:.05,c:0x4a3038},{r:800,h:60,f:.09,c:0x2e2026}]);
  lights(0xffd9b0,0x2a2016,.6,0xffc890,1.7,new V3(-1,.45,-.5),18);
  TX.field.repeat.set(14,14);flat(220,220,new THREE.MeshStandardMaterial({map:TX.field,color:LIN(0x6a5a3a),roughness:1}),0,0,0);
- const tr=new THREE.InstancedMesh(tg('jungle'),VMF(),46),o=new THREE.Object3D();for(let i=0;i<46;i++){const a=rnd(0,PI*2),r=rnd(24,90);o.position.set(Math.cos(a)*r,0,Math.sin(a)*r);o.rotation.y=rnd(0,6);o.scale.setScalar(rnd(.8,1.5));o.updateMatrix();tr.setMatrixAt(i,o.matrix)}tr.castShadow=true;scene.add(tr);
- this.t=makeTank('390');scene.add(this.t);this.time=0;this.sm=0;pad(null);$('#hud').classList.remove('on')},
+ const tr=new THREE.InstancedMesh(tg('jungle'),AM({flatShading:true}),46),o=new THREE.Object3D();for(let i=0;i<46;i++){const a=rnd(0,PI*2),r=rnd(24,90);o.position.set(Math.cos(a)*r,0,Math.sin(a)*r);o.rotation.y=rnd(0,6);o.scale.setScalar(rnd(.8,1.5));o.updateMatrix();tr.setMatrixAt(i,o.matrix)}tr.castShadow=true;scene.add(tr);
+ // Tầng cây xa bao quanh bãi đất, không đổ bóng động.
+ const forest=new THREE.InstancedMesh(tg('jungle'),AM({flatShading:true}),120);
+ for(let i=0;i<forest.count;i++){
+  const a=i*2.4,r=58+hash(i,7)*53;
+  o.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
+  o.rotation.y=a;o.scale.setScalar(1+hash(i,8)*1.2);
+  o.updateMatrix();forest.setMatrixAt(i,o.matrix);
+ }
+ scene.add(forest);
+ meadow();this.t=makeTank('390');scene.add(this.t);this.time=0;this.sm=0;pad(null);$('#hud').classList.remove('on')},
  update(dt){this.time+=dt;cam.position.set(Math.sin(this.time*.13)*10.5,3.2,Math.cos(this.time*.13)*10.5);cam.lookAt(0,1.3,0);this.t.userData.tick(this.time);
   this.sm-=dt;if(this.sm<=0){this.sm=.3;fx.spawn(new V3(rnd(-40,40),0,rnd(-40,-15)),{v:new V3(rnd(-.5,.5),rnd(.8,1.6),0),life:7,s0:5,s1:14,c0:0x5a4a40,a:.3,smoke:true,fadeIn:1})}}};
 
@@ -816,9 +923,9 @@ const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:2300,d:0,v:22,l
  lights(0x4a6290,0x141a0c,.75,0xa8bce8,.95,new V3(-.35,.8,-1),42);
  TX.field.repeat.set(26,16);s.tm=VM({map:TX.field,roughness:1});
  s.ch=[0,1,2].map(i=>{const ge=new THREE.PlaneGeometry(260,T1L,60,36).rotateX(-PI/2);ge.setAttribute('color',new THREE.BufferAttribute(new Float32Array(ge.attributes.position.count*3),3));const m=new THREE.Mesh(ge,s.tm);m.receiveShadow=true;scene.add(m);const c={m,wc:i*T1L+T1L/2-60};s.build(c);return c});
- TX.dirt.repeat.set(1,300/28);TX.dirt.offset.y=0;s.road=flat(14,300,new THREE.MeshStandardMaterial({map:TX.dirt,roughness:1}),0,.03,-130);
- const sd=()=>Math.random()<.5?-1:1,F=VMF();
- s.deco=[new Deco(tg('jungle'),F,170,w=>{const x=sd()*rnd(10.5,75);return{x,y:h1(x,w)-.3,s:rnd(.8,1.6),r:rnd(0,6)}},330,30,{cast:true}),
+ TX.dirt.repeat.set(1,300/28);TX.dirt.offset.y=0;s.road=flat(14,300,new THREE.MeshStandardMaterial({map:TX.dirt,bumpMap:TX.dirt,bumpScale:.15,roughness:.84}),0,.03,-130);
+ const sd=()=>Math.random()<.5?-1:1,F=AM({flatShading:true});
+ s.deco=[roadsideGrass(7.65,h1),new Deco(tg('jungle'),F,170,w=>{const x=sd()*rnd(10.5,75);return{x,y:h1(x,w)-.3,s:rnd(.8,1.6),r:rnd(0,6)}},330,30,{cast:true}),
   new Deco(tg('bamboo'),F,46,w=>{const x=sd()*rnd(8.6,22);return{x,y:h1(x,w),s:rnd(.8,1.2),r:rnd(0,6)}},330,30,{cast:true}),
   new Deco(tg('dead'),F,34,w=>{const x=sd()*rnd(8.4,40);return{x,y:h1(x,w),s:rnd(.8,1.4),r:rnd(0,6)}},330,30,{cast:true}),
   new Deco(tg('bush'),F,130,w=>{const x=sd()*rnd(7.4,16);return{x,y:h1(x,w),s:rnd(.6,1.3),r:rnd(0,6)}},330,30),
@@ -834,6 +941,7 @@ const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:2300,d:0,v:22,l
  s.jetM=makeJet();
  s.fl=[0,1].map(()=>{const l=new THREE.PointLight(0xffe2a8,0,110,1.3);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xfff2c8,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(6,6,1);sp.visible=false;scene.add(l,sp);return{l,sp,on:false,t:0,p:new V3()}});
  setHud({name:'Chặng 1 · Đường Trường Sơn',sub:'Hậu phương lớn chi viện tiền tuyến lớn',date:'1969',stat:'40%',statL:'Hàng chi viện',prog:0});$('#hud').classList.add('on');pad('lr');
+ cam.position.set(s.x*.55,5.2,11.5);cam.lookAt(s.x*.4,1.2,-12);sunFollow(s.x,0,-12);
  intro('CHẶNG 1 · 1969 – 1972','Đường Trường Sơn',`<p>Từ năm 1969, Mỹ thực hiện chiến lược “Việt Nam hóa chiến tranh”, đánh phá ác liệt tuyến chi viện của miền Bắc cho miền Nam.</p><p>Đồng chí lái chiếc <b>ZIL‑157</b> chở hàng vào tiền tuyến trong đêm, trên con đường 4 làn có cọc tiêu dẫn đường. Né <b>hố bom</b>, <b>cây đổ</b>, <b>bom nổ chậm</b> (cờ đỏ đánh dấu) và <b>vòng đỏ</b> báo bom từ máy bay địch sắp rơi.</p><ul class="steps"><li><b>Khiên xanh:</b> chống bom 7 giây.</li><li><b>Tia sét vàng:</b> tăng tốc 4 giây.</li><li><b>Thùng hàng:</b> thêm 6% hàng chi viện.</li></ul><p class="note">Điều khiển: ◀ ▶ hoặc A / D (nút trên màn hình cảm ứng). Qua mỗi binh trạm, trả lời đúng để nhận thêm hàng.</p>`)},
  build(c){const p=c.m.geometry.attributes.position,col=c.m.geometry.attributes.color;for(let i=0;i<p.count;i++){const x=p.getX(i),w=c.wc-p.getZ(i),y=h1(x,w);p.setY(i,y);const a=Math.abs(x),n=fbm(x*.08,w*.08,3);
    let k=_c.set(a<8.3?0x5e4230:n>.55?0x3a5a2a:0x2c4820);if(a>=8.3&&a<10)k.lerp(_c2.set(0x4a3a26),.5);if(y>20)k.lerp(_c2.set(0x203a1c),.6);k.convertSRGBToLinear();col.setXYZ(i,k.r,k.g,k.b)}
@@ -938,8 +1046,8 @@ const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,g
   o.position.set(x,0,z);o.rotation.y=rnd(-.15,.15);o.scale.set(w,h,d);o.updateMatrix();ci.setMatrixAt(i,o.matrix);ci.setColorAt(i,LIN(pick([0x2a2e36,0x33363a,0x262a30,0x3a3630,0x2e3238])));
   if(Math.random()<.35)for(let k=0;k<2;k++){wp.push(x+rnd(-w/2,w/2),rnd(1.5,h-1),z+d/2+.2);const c=new THREE.Color(pick([0xffc870,0xffb050,0xffe0a0]));wc.push(c.r,c.g,c.b)}}
  ci.frustumCulled=false;scene.add(ci);if(ci.instanceColor)ci.instanceColor.needsUpdate=true;
- const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setAttribute('color',new THREE.Float32BufferAttribute(wc,3));scene.add(new THREE.Points(wg,new THREE.PointsMaterial({size:2.2,sizeAttenuation:false,vertexColors:true})));
- const F=VMF(),plant=(geo,cnt,f)=>{const im=new THREE.InstancedMesh(geo,F,cnt);for(let i=0;i<cnt;i++){let x,z,k=0;do{x=rnd(-260,260);z=rnd(-140,90);k++}while((Math.abs(x)<14&&Math.abs(z-40)<14)||k<1);
+ const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setAttribute('color',new THREE.Float32BufferAttribute(wc,3));scene.add(new THREE.Points(wg,new THREE.PointsMaterial({size:4.5,map:TX.soft,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:false,vertexColors:true})));
+ const F=AM({flatShading:true}),plant=(geo,cnt,f)=>{const im=new THREE.InstancedMesh(geo,F,cnt);for(let i=0;i<cnt;i++){let x,z,k=0;do{x=rnd(-260,260);z=rnd(-140,90);k++}while((Math.abs(x)<24&&Math.abs(z-40)<56)||k<1);
    if(HILLS2.slice(1,5).some(b=>Math.hypot(x-b[0],z-b[1])<12)){i--;continue}o.position.set(x,h2(x,z)-.3,z);o.rotation.set(0,rnd(0,6),0);o.scale.setScalar(rnd(.7,1.4)*f);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;scene.add(im)};
  plant(tg('jungle'),130,1);plant(tg('bush'),160,1.2);plant(tg('bamboo'),30,1);
  s.cl=clouds(18,[230,330],[350,900],0x6a7490,.5);
@@ -1049,13 +1157,13 @@ const ST3={fxN:650,
  s.ch=[0,1,2].map(i=>{const ge=new THREE.PlaneGeometry(700,T3L,90,34).rotateX(-PI/2);ge.setAttribute('color',new THREE.BufferAttribute(new Float32Array(ge.attributes.position.count*3),3));const m=new THREE.Mesh(ge,s.tm);m.receiveShadow=true;scene.add(m);const c={m,wc:i*T3L+T3L/2-60};s.build(c);return c});
  s.sea=flat(1400,1400,mat(0x2c6a8c,{roughness:.12,metalness:.4}),0,-.6,-400);s.sea.visible=false;
  const rg=new THREE.PlaneGeometry(10,340,1,85).rotateX(-PI/2).translate(0,0,-150),sg=new THREE.PlaneGeometry(17,340,1,85).rotateX(-PI/2).translate(0,0,-150);
- TX.asph.repeat.set(1,17);s.road=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({map:TX.asph,roughness:.95}));s.road.position.y=.04;s.road.receiveShadow=true;scene.add(s.road);
+ TX.asph.repeat.set(1,17);s.road=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({map:TX.asph,bumpMap:TX.asph,bumpScale:.065,roughness:.84}));s.road.position.y=.04;s.road.receiveShadow=true;scene.add(s.road);
  s.shm=mat(SHC.rung,{roughness:1});s.shoulder=new THREE.Mesh(sg,s.shm);s.shoulder.position.y=.015;s.shoulder.receiveShadow=true;scene.add(s.shoulder);
  s.rx0=Float32Array.from(rg.attributes.position.array.filter((v,i)=>i%3===0));s.sx0=Float32Array.from(sg.attributes.position.array.filter((v,i)=>i%3===0));
  const sd=()=>Math.random()<.5?-1:1,F=AM({flatShading:true}),bi=(w,set)=>set.includes(s.bioAt(w)),face=(x,w)=>(x<0?PI/2:-PI/2)-Math.atan(dcx3(w));
  const D=(k,n,set,xf,o,op)=>new Deco(tg(k),F,n,w=>{const b=s.bioAt(w),on=set.includes(b),x=on?xf(b,w):0;return Object.assign({x,y:s.h3(cx3(w)+x,w),s:on?rnd(.8,1.3):0,r:rnd(0,6)},o&&on?o(x,w):{})},360,30,Object.assign({cast:true},op||{}));
  const PAST=[0xf2e2a8,0xd8e4ea,0xf0d0c8,0xf4f0e6,0xd8ecd0,0xe8d8b8];
- s.deco=[D('jungle',110,['rung'],()=>sd()*rnd(10,70)),D('bamboo',46,['rung','dongbang'],b=>sd()*(b==='rung'?rnd(8,30):rnd(55,72))),
+ s.deco=[roadsideGrass(6.55,(x,w)=>s.h3(cx3(w)+x,w),w=>s.bioAt(w)==='dothi'),D('jungle',110,['rung'],()=>sd()*rnd(10,70)),D('bamboo',46,['rung','dongbang'],b=>sd()*(b==='rung'?rnd(8,30):rnd(55,72))),
   D('rubber',140,['rung','caonguyen'],()=>sd()*(10+4*Math.floor(rnd(0,12)))),D('pine',60,['caonguyen'],()=>sd()*rnd(16,80)),D('coffee',200,['caonguyen'],()=>sd()*rnd(7.5,40)),
   D('palm',100,['dongbang','venbien'],b=>b==='dongbang'?sd()*rnd(52,75):(Math.random()<.5?-rnd(9,38):rnd(9,55))),
   D('house',44,['dongbang','venbien'],b=>b==='dongbang'?sd()*rnd(57,76):(Math.random()<.35?-rnd(14,30):rnd(14,50)),x=>({r:(x<0?PI/2:-PI/2)+rnd(-.25,.25),s:rnd(.9,1.1)})),
@@ -1064,7 +1172,7 @@ const ST3={fxN:650,
   D('shop2',80,['dothi'],()=>11.3,(x,w)=>({r:face(x,w),s:Math.random()<.1?0:1,sy:pick([.67,1,1]),c:LIN(pick(PAST))}),{grid:true,colored:true}),
   D('street',60,['dothi'],()=>sd()*rnd(7.8,8.8)),D('pole',40,['dongbang','venbien','dothi'],()=>sd()*6.9,null,{cast:false}),
   D('bush',140,['rung','caonguyen','dongbang','venbien'],b=>sd()*(b==='dongbang'?rnd(52,70):rnd(7.5,25))),D('rock',30,['caonguyen','venbien'],()=>sd()*rnd(8,40)),
-  D('grass',520,['rung','caonguyen','dongbang','venbien'],()=>sd()*rnd(8.3,15),null,{cast:false}),D('km',4,BIO,()=>6.6,(x,w)=>({r:-PI/2-Math.atan(dcx3(w)),s:1}),{grid:true}),
+  D('km',4,BIO,()=>6.6,(x,w)=>({r:-PI/2-Math.atan(dcx3(w)),s:1}),{grid:true}),
   D('person',90,['dongbang','venbien','dothi'],()=>sd()*rnd(6.4,7.8),(x,w)=>({r:face(x,w)+rnd(-.3,.3),s:rnd(.92,1.05),c:LIN(pick([0xffffff,0xd8e4f0,0x3a3a3a,0x8a6a4a,0xf0e0c0]))}),{colored:true,cast:false}),
   D('flagger',44,['dongbang','venbien','dothi'],()=>sd()*rnd(6.4,7.8),(x,w)=>({r:face(x,w)+rnd(-.3,.3),s:rnd(.92,1.05),c:LIN(pick([0xffffff,0xd8e4f0,0x3a3a3a,0xf0e0c0]))}),{colored:true,cast:false}),
   D('boat',24,['venbien'],()=>-rnd(40,46),null,{cast:false}),D('paddy',80,['dongbang'],()=>0,(x,w)=>({r:-Math.atan(dcx3(w)),s:1,y:0}),{grid:true,cast:false}),
@@ -1081,6 +1189,7 @@ const ST3={fxN:650,
  s.M={vm:VM({roughness:1}),vmf:VMF(),decal:new THREE.MeshStandardMaterial({map:TX.crater,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}),shell:new THREE.MeshBasicMaterial({color:0xffe9a0}),eshell:new THREE.MeshBasicMaterial({color:0xff7050}),red:new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false})};
  s.etM=makeEnemyTank();
  setHud({name:'Chặng 3 · Tiến về Sài Gòn',sub:'Tiếp theo: '+s.st[0].name,date:'1-1975',stat:'Bình thường',statL:'Tốc độ',prog:0});pad('lrf');
+ cam.position.set(1.6,5.4,12.5);cam.lookAt(0,1.6,-18);sunFollow(0,0,-10);
  intro('CHẶNG 3 · 1 – 4/1975','Tiến về Sài Gòn',`<p>Hiệp định Paris đã buộc Mỹ rút quân, nhưng chính quyền Sài Gòn phá hoại hiệp định. Bộ Chính trị quyết tâm giải phóng hoàn toàn miền Nam.</p><p>Lái xe tăng <b>390</b> qua rừng Phước Long, cao nguyên đất đỏ Buôn Ma Thuột, đồng bằng và Kỳ Đài Huế, bờ biển Đà Nẵng tới cửa ngõ Sài Gòn. ◀ ▶ hoặc A / D để đổi làn, <b>Space</b> hoặc nút <b>BẮN</b> để phá vật cản. <b>Pháo thủ:</b> xe tăng địch hiện kèm <b>vòng ngắm co lại</b>, khi vòng chuyển xanh thì bấm Space hoặc chạm thẳng vào xe địch để bắn trúng (+100). Hố bom không phá được, phải tránh.</p><p>Tới mỗi thành phố, trả lời câu hỏi, đúng thì được <b>“thần tốc”</b>.</p>`)},
  key(c){if(c==='Space')this.fire();const l0=this.lane;if(c==='ArrowLeft'||c==='KeyA')this.lane=Math.max(0,this.lane-1);if(c==='ArrowRight'||c==='KeyD')this.lane=Math.min(2,this.lane+1);if(this.lane!==l0)sfx('clank',.45)},point(e){const s=this;const o=s.obs.find(o=>o.type==='etank'&&!o.fired&&!o.dead&&o.el&&o.scr&&Math.hypot(o.scr[0]-e.clientX,o.scr[1]-e.clientY)<95);if(o)return s.aimShot(o,o.aim.t>=AIM1);this.fire()},
  aimShot(o,perfect){const s=this;if(s.rl>0||s.done)return;s.rl=.45;s.recoil=.45;o.dead=true;const u=s.tk.userData,p=new V3();

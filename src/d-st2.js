@@ -26,8 +26,8 @@ const ST2={fxN:800,init(){const s=this;G.si=1;Object.assign(s,{kills:0,other:0,g
   o.position.set(x,0,z);o.rotation.y=rnd(-.15,.15);o.scale.set(w,h,d);o.updateMatrix();ci.setMatrixAt(i,o.matrix);ci.setColorAt(i,LIN(pick([0x2a2e36,0x33363a,0x262a30,0x3a3630,0x2e3238])));
   if(Math.random()<.35)for(let k=0;k<2;k++){wp.push(x+rnd(-w/2,w/2),rnd(1.5,h-1),z+d/2+.2);const c=new THREE.Color(pick([0xffc870,0xffb050,0xffe0a0]));wc.push(c.r,c.g,c.b)}}
  ci.frustumCulled=false;scene.add(ci);if(ci.instanceColor)ci.instanceColor.needsUpdate=true;
- const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setAttribute('color',new THREE.Float32BufferAttribute(wc,3));scene.add(new THREE.Points(wg,new THREE.PointsMaterial({size:2.2,sizeAttenuation:false,vertexColors:true})));
- const F=VMF(),plant=(geo,cnt,f)=>{const im=new THREE.InstancedMesh(geo,F,cnt);for(let i=0;i<cnt;i++){let x,z,k=0;do{x=rnd(-260,260);z=rnd(-140,90);k++}while((Math.abs(x)<14&&Math.abs(z-40)<14)||k<1);
+ const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setAttribute('color',new THREE.Float32BufferAttribute(wc,3));scene.add(new THREE.Points(wg,new THREE.PointsMaterial({size:4.5,map:TX.soft,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:false,vertexColors:true})));
+ const F=AM({flatShading:true}),plant=(geo,cnt,f)=>{const im=new THREE.InstancedMesh(geo,F,cnt);for(let i=0;i<cnt;i++){let x,z,k=0;do{x=rnd(-260,260);z=rnd(-140,90);k++}while((Math.abs(x)<24&&Math.abs(z-40)<56)||k<1);
    if(HILLS2.slice(1,5).some(b=>Math.hypot(x-b[0],z-b[1])<12)){i--;continue}o.position.set(x,h2(x,z)-.3,z);o.rotation.set(0,rnd(0,6),0);o.scale.setScalar(rnd(.7,1.4)*f);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;scene.add(im)};
  plant(tg('jungle'),130,1);plant(tg('bush'),160,1.2);plant(tg('bamboo'),30,1);
  s.cl=clouds(18,[230,330],[350,900],0x6a7490,.5);
