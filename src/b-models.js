@@ -41,7 +41,18 @@ function makeZil(){const g=new THREE.Group(),OL=0x56613c,DK=0x1d1d1b,CH=0x2b2b27
  const wg=wheelGeo(.55,.36,0x5a6342),wheels=[];
  for(const z of[-2.4,1.0,2.12])for(const s of[-1,1]){const w=mk(wg,VM({roughness:.9}),g,s*1.0,.55,z);w.castShadow=true;wheels.push(w)}
  const sh=mk(new THREE.SphereGeometry(4.3,28,14,0,PI*2,0,PI/2),new THREE.MeshBasicMaterial({color:0x60ff90,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),g,0,0,0);sh.scale.set(.75,.8,1.1);sh.visible=false;
- shadowAll(g);sh.castShadow=false;g.userData={wheels,shield:sh};return g}
+ shadowAll(g);sh.castShadow=false;
+ contactShade(g,4.8,9);
+ const tail=new THREE.MeshBasicMaterial({color:0xff4823});
+ for(const side of [-1,1]){
+  const x=side*.96;
+  mk(B(.32,.18,.09),mat(0x231e1b),g,x,1.12,3.37);
+  mk(B(.23,.105,.04),tail,g,x,1.12,3.43);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xff3819,opacity:.58,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  glow.position.set(x,1.12,3.49);glow.scale.set(.76,.55,1);g.add(glow);
+  mk(B(.09,.62,.045),mat(0x35352a),g,side*.76,1.62,3.405);
+ }
+ g.userData={wheels,shield:sh};return g}
 
 /* Máy bay cường kích F-4 (dùng làm máy bay Mỹ ném bom chặng 1, hộ tống chặng 2): dài ~19 m, sải 11,7 m, cánh mút vểnh, đuôi ngang chúc xuống, ngụy trang Đông Nam Á */
 function makeJet(){const b=new MB(),cf=(x,y,z)=>y<-.12?0xbcbdb4:camoCol(x,z,.35);
@@ -170,7 +181,7 @@ function makeTank(num,t54,crew){const g=new THREE.Group(),GR=0x4c5c32,DK=0x1f211
   wheels.push({m:mk(sG,wM,g,s*1.33,.62,2.82),r:.33});wheels.push({m:mk(iG,mat(0x3d4a2a),g,s*1.33,.62,-2.85),r:.3})}
  const N=Math.floor(TRK.L/.165),sp=TRK.L/N,lk=new THREE.InstancedMesh(linkGeo(),VM({roughness:.9,metalness:.35}),N*2);lk.castShadow=true;lk.receiveShadow=true;lk.frustumCulled=false;g.add(lk);const o3=new THREE.Object3D();
  const roll=d=>{for(let i=0;i<N;i++){const r=trackAt(i*sp-d);for(let s=0;s<2;s++){o3.position.set(s?1.33:-1.33,r[1],r[0]);o3.rotation.set(r[2],0,0);o3.updateMatrix();lk.setMatrixAt(i*2+s,o3.matrix)}}lk.instanceMatrix.needsUpdate=true;for(const w of wheels)w.m.rotation.x=-d/w.r};
- roll(0);shadowAll(g);g.userData={tur,gun,muz,flag,tick:t=>flag.userData.wave(t),roll};return g}
+ roll(0);shadowAll(g);contactShade(g,5.6,8.4);g.userData={tur,gun,muz,flag,tick:t=>flag.userData.wave(t),roll};return g}
 
 /* Xe tăng địch (kiểu M48A3 của quân đội Sài Gòn, không ghi phù hiệu): thân hình thuyền, tháp pháo đúc hình trứng dài,
    pháo 90 mm hãm nòng chữ T, đèn pha lớn trên nòng, tháp chỉ huy có súng máy, giỏ đồ sau tháp,
@@ -245,8 +256,58 @@ function makeBridge(len,sp){const b=new MB(),IR=0x2a2c30,n=Math.round(len/sp),Y=
  return b.mesh(VM({roughness:.6,metalness:.4}),true)}
 
 /* ================= CÂY, NHÀ (dùng chung cho InstancedMesh) ================= */
+// Một cụm cỏ dùng chung, mỗi lá uốn theo hai đoạn, màu tối dần về gốc.
+function vergeGrass(){
+ const pos=[],colors=[];
+ for(let i=0;i<32;i++){
+  const x=hash(i,1)*2-1,z=hash(i,2)*2-1,h=.13+.46*hash(i,3);
+  const a=i*2.4,dx=Math.sin(a),dz=Math.cos(a),w=.032;
+  const blade=(u,t)=>[x+dx*u+dz*t*t*h*.64,h*t-.025,z+dz*u-dx*t*t*h*.64];
+  const v=[blade(-w,0),blade(w,0),blade(-w*.65,.58),blade(w*.65,.58),blade(0,1)];
+  const tip=LIN(i%4?0x89984a:0xd9a853);
+  for(const j of [0,1,2,2,1,3,2,3,4]){
+   pos.push(...v[j]);
+   const light=j<2?.09:j<4?.56:1;
+   colors.push(tip.r*light,tip.g*light,tip.b*light);
+  }
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ g.computeVertexNormals();
+ return g;
+}
+function roadsideGrass(edge,height,urban){
+ return new Deco(tg('verge'),VM({side:THREE.DoubleSide}),360,w=>{
+  const x=(hash(w,2)<.5?-1:1)*(edge+hash(w,3)*2.8);
+  return {x,y:height(x,w),s:urban&&urban(w)?0:.65+hash(w,5)*.8,r:hash(w,4)*6};
+ },360,30,{grid:true});
+}
+function meadow(){
+ const grass=new THREE.InstancedMesh(tg('verge'),VM({side:THREE.DoubleSide}),500);
+ const o=new THREE.Object3D();
+ for(let i=0;i<grass.count;i++){
+  const a=i*2.4,r=4+hash(i,9)*25;
+  o.position.set(Math.sin(a)*r,0,Math.cos(a)*r);
+  o.rotation.y=a;o.scale.setScalar(.4+hash(i,10)*1.4);
+  o.updateMatrix();grass.setMatrixAt(i,o.matrix);
+ }
+ grass.receiveShadow=true;scene.add(grass);
+}
+function contactShade(parent,w,l){
+ const m=new THREE.MeshBasicMaterial({map:TX.soft,color:0x100c08,transparent:true,opacity:.84,depthWrite:false});
+ mk(new THREE.PlaneGeometry(w,l).rotateX(-PI/2),m,parent,0,.095,0);
+}
 const TREE={
- jungle:()=>{const m=new MB(true);m.add(C(.22,.42,10,7),0x9a8a78,{y:5,t:ATL.bark});m.add(C(.1,.16,3.5,5),0x9a8a78,{x:.9,y:8.2,rz:-.7,t:ATL.bark});m.add(C(.1,.16,3,5),0x9a8a78,{x:-.8,y:7.6,rz:.75,t:ATL.bark});
+ verge:vergeGrass,
+ jungle:()=>{const m=new MB(true);
+  for(let i=0;i<7;i++){
+   const a=i*2.4,x=Math.cos(a),z=Math.sin(a);
+   beam(m,new V3(0,5+i*.35,0),new V3(x*2,8+i*.43,z*2),.19,0x66513b);
+   m.add(blobG(1.35,1,.38,i),i%2?0x467531:0x345b24,{x:x*2.45,y:8.3+i*.43,z:z*2.45,sy:.61,vary:.17});
+   m.add(C(.12,.34,1.65,5),0x655338,{x:x*.42,z:z*.42,y:.58,rz:x*.5,rx:-z*.5});
+  }
+ m.add(C(.22,.42,10,7),0x9a8a78,{y:5,t:ATL.bark});m.add(C(.1,.16,3.5,5),0x9a8a78,{x:.9,y:8.2,rz:-.7,t:ATL.bark});m.add(C(.1,.16,3,5),0x9a8a78,{x:-.8,y:7.6,rz:.75,t:ATL.bark});
   [[0,10.6,0,3,0x234a1e],[1.9,9.4,.6,2.2,0x2f5a26],[-1.8,9.1,-.7,2.1,0x1d3d18],[.4,11.8,.3,1.8,0x386a2c],[-.6,8.4,1.4,1.5,0x2a5222]].forEach((b,i)=>m.add(blobG(b[3],1,.38,i+1),b[4],{x:b[0],y:b[1],z:b[2],sy:.72,vary:.14}));return m.geo()},
  bamboo:()=>{const m=new MB(true);for(let i=0;i<9;i++){const a=i/9*PI*2+rnd(0,.5),r=rnd(.1,.5),h=rnd(7,10);m.add(C(.05,.08,h,5),0x8a9a42,{x:Math.cos(a)*(r+h*.08),y:h/2,z:Math.sin(a)*(r+h*.08),rz:-Math.cos(a)*.16,rx:Math.sin(a)*.16})}
   for(let i=0;i<8;i++){const a=i/8*PI*2;m.add(blobG(1.3,1,.45,i),0x4f7a2e,{x:Math.cos(a)*1.4,y:rnd(6.5,9.5),z:Math.sin(a)*1.4,sx:.8,sy:1.5,vary:.15})}return m.geo()},
@@ -294,6 +355,14 @@ const TREE={
 function shopG(fl,sg){const m=new MB(true),H=fl*3.4,W=4.6;m.add(B(W,H,10),0xffffff,{y:H/2,z:-5,t:ATL.plaster});m.add(B(W-.6,2.8,.08),0xffffff,{y:1.5,z:.04,t:ATL.shopfront});
  for(const s of[-1,1])m.add(B(.3,H,.3),0xf4f0e6,{x:s*(W/2-.15),y:H/2,z:.12,t:ATL.plaster});m.add(B(W,.08,1.5),0xffffff,{y:3.0,z:.72,rx:.2,t:ATL.tin});m.add(B(W-.4,.75,.1),0xffffff,{y:3.55,z:.16,t:sg});
  for(let f=1;f<fl;f++){const y=f*3.4;for(const s of[-1,1])m.add(B(1.15,1.6,.06),0xffffff,{x:s*1.05,y:y+1.6,z:.04,t:ATL.window});m.add(B(W,.12,.9),0xd8d0c0,{y:y+.12,z:.45});m.add(B(W,.06,.06),0x2a2a28,{y:y+1.0,z:.88});for(let k=0;k<12;k++)m.add(B(.03,.85,.03),0x2a2a28,{x:-W/2+.2+k*.385,y:y+.55,z:.88})}
+ const trim=fl===2?0x24706c:0xab4a32;
+ for(let i=0;i<13;i++)m.add(B(.35,.27,.07),i%2?0xffedc0:trim,{x:(i-6)*.35,y:2.73,z:1.44});
+ for(let f=1;f<fl;f++)for(const side of [-1,1]){
+  const y=f*3.4,x=side*1.05;
+  for(const edge of [-1,1])m.add(B(.36,1.65,.08),trim,{x:x+edge*.78,y:y+1.6,z:.11});
+  m.add(B(1.05,.27,.32),0xb26949,{x,y:y+.33,z:.62});
+  for(let j=-1;j<=1;j++)m.add(blobG(.23,0,.25,j+4),0x4d8035,{x:x+j*.3,y:y+.56,z:.66});
+ }
  m.add(B(W,.7,.22),0xf0ebe0,{y:H+.35,z:-.1,t:ATL.plaster});m.add(B(W,.12,.3),0xd8d0c0,{y:H-.3,z:0});m.add(C(.5,.5,1.1,10),0x9a9a94,{x:1.2,y:H+.55,z:-6});return m.geo()}
 const TG={};function tg(k){return TG[k]||(TG[k]=TREE[k]())}
 /* biển báo bên đường */

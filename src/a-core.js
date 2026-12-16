@@ -42,10 +42,10 @@ TX.ring=ctex(128,128,x=>{x.strokeStyle='#ff3b30';x.lineWidth=6;x.beginPath();x.a
 /* đường đất đỏ Trường Sơn: 14 m, 4 làn, vệt bánh xe */
 TX.dirt=ptex(256,512,(u,v)=>{const xm=(u-.5)*14,n=tn(u,v,6,12,4),n2=tn(u,v,24,48,2);let r=132+n*64-32,g=80+n*38-19,b=50+n*24-12;let rut=0;
  for(const lc of LANES1)for(const o of[-.95,.95]){const dx=(xm-lc-o)/.3;rut=Math.max(rut,Math.exp(-dx*dx))}
- const k=1-rut*.36-(n2-.5)*.18;r*=k;g*=k;b*=k;const e=sstep(5.8,7,Math.abs(xm));r=lerp(r,64,e*.7);g=lerp(g,70,e*.7);b=lerp(b,38,e*.7);
+ const k=1-rut*.36-(n2-.5)*.34+(hash(u*620,v*1220)-.5)*.15;r*=k;g*=k;b*=k;const e=sstep(5.8,7,Math.abs(xm));r=lerp(r,64,e*.7);g=lerp(g,70,e*.7);b=lerp(b,38,e*.7);
  if(hash(u*977,v*1531)>.985){r+=40;g+=34;b+=28}return[r,g,b]},true);
 /* đường nhựa quốc lộ: 10 m, 3 làn */
-TX.asph=ptex(256,512,(u,v)=>{const xm=(u-.5)*10,n=tn(u,v,8,16,4),n2=tn(u,v,2,4,2);const c=96+n*42-21-(n2>.62?16:0);let r=c,g=c,b=c*.96;
+TX.asph=ptex(256,512,(u,v)=>{const xm=(u-.5)*10,n=tn(u,v,8,16,4),n2=tn(u,v,2,4,2);const c=88+n*42-21+(hash(u*512,v*1024)-.5)*23-(n2>.62?16:0);let r=c,g=c,b=c*.96;
  if((v*10%1)<.45)for(const lx of[-1.5,1.5])if(Math.abs(xm-lx)<.08){r=g=196;b=172}
  for(const lx of[-4.65,4.65])if(Math.abs(xm-lx)<.07){r=g=190;b=168}
  if(hash(u*733,v*911)>.975){r+=18;g+=18;b+=18}return[r,g,b]},true);
@@ -137,10 +137,36 @@ function makeFlag(w,h,tex){const g=new THREE.PlaneGeometry(w,h,14,7).translate(w
  return m}
 
 /* ================= BẦU TRỜI, MÂY ================= */
-function makeSky(top,mid,bot,sd,sc,pw){const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
- uniforms:{top:{value:new THREE.Color(top)},mid:{value:new THREE.Color(mid)},bot:{value:new THREE.Color(bot)},sd:{value:sd.clone().normalize()},sc:{value:new THREE.Color(sc)},pw:{value:pw||300}},
+// Mây chiếu lên vòm trời. Dùng lại bản đồ nhiễu giữa các cảnh.
+const skyNoise=ptex(256,256,(u,v)=>{
+ const n=255*tn(u,v,6,6,5);
+ return [n,n,n];
+},true,true);
+function makeSky(top,mid,bot,sd,sc,pw){
+ const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+ uniforms:{top:{value:new THREE.Color(top)},mid:{value:new THREE.Color(mid)},bot:{value:new THREE.Color(bot)},sd:{value:sd.clone().normalize()},sc:{value:new THREE.Color(sc)},pw:{value:pw||300},weather:{value:skyNoise}},
  vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
- fragmentShader:'uniform vec3 top,mid,bot,sd,sc;uniform float pw;varying vec3 vP;void main(){float h=vP.y;vec3 c=h>0.0?mix(mid,top,pow(clamp(h,0.0,1.0),0.55)):mix(mid,bot,clamp(-h*5.0,0.0,1.0));float s=max(dot(vP,sd),0.0);c+=sc*(pow(s,pw)*1.6+pow(s,10.0)*0.22);gl_FragColor=vec4(c,1.0);}'});
+ fragmentShader:`
+ uniform vec3 top,mid,bot,sd,sc;
+ uniform float pw;
+ uniform sampler2D weather;
+ varying vec3 vP;
+ void main(){
+   vec3 ray=normalize(vP);
+   float h=ray.y, s=max(dot(ray,sd),0.);
+   float night=1.-step(.3,mid.r);
+   vec3 c=mix(mid,top,pow(max(0.,h),.55));
+   c=mix(c,bot,clamp(-h*5.,0.,1.));
+   vec2 uv=ray.xz*.105/(max(h,0.)+.08);
+   float n=texture2D(weather,uv).r*.76+texture2D(weather,uv*3.7).r*.24;
+   float rim=texture2D(weather,uv+sd.xz*.012).r;
+   float cover=smoothstep(.44,.67,n)*smoothstep(.0,.17,h);
+   vec3 shade=mix(mid*.76,sc,clamp(.48+(n-rim)*1.6+.46*pow(s,6.),0.,1.));
+   c=mix(c,shade*mix(1.,.34,night),cover*.86);
+   c+=sc*(.16*pow(s,9.)+.48*pow(s,pw*.24))*(1.-cover*.8);
+   c+=sc*(1.-smoothstep(.016,.019,length(ray-sd)));
+   gl_FragColor=vec4(c,1.);
+ }`});
  const s=new THREE.Mesh(new THREE.SphereGeometry(1500,32,16),m);s.renderOrder=-10;s.frustumCulled=false;scene.add(s);scene.userData.sky=s;return s}
 function clouds(n,yr,rr,col,op,zc){const a=[];for(let i=0;i<n;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.cloud,color:col,transparent:true,opacity:op*rnd(.6,1),depthWrite:false,fog:false}));
  const an=rnd(-PI*.85,-PI*.15),r=rnd(rr[0],rr[1]);sp.position.set(Math.cos(an)*r,rnd(yr[0],yr[1]),Math.sin(an)*r+(zc||0));const w=rnd(160,340);sp.scale.set(w,w*.42,1);scene.add(sp);a.push(sp)}return a}
@@ -151,6 +177,9 @@ function ridges(layers){const g=new THREE.Group();layers.forEach((L,li)=>{const 
 
 /* ================= ÁNH SÁNG ================= */
 function lights(sky,gnd,hi,sc,si,dir,sh){scene.add(new THREE.HemisphereLight(sky,gnd,hi));const d=new THREE.DirectionalLight(sc,si);d.userData.dir=dir.clone().normalize().multiplyScalar(90);d.position.copy(d.userData.dir);scene.add(d,d.target);
+ // Ánh sáng hắt từ phía đối diện giúp tách hình khối khỏi nền.
+ const fill=new THREE.DirectionalLight(si<1?0x849fd6:0xbcdcff,.36);
+ fill.position.set(-dir.x,.28,-dir.z);scene.add(fill);
  if(sh){d.castShadow=true;d.shadow.mapSize.set(2048,2048);const c=d.shadow.camera;c.left=-sh;c.right=sh;c.top=sh;c.bottom=-sh;c.near=1;c.far=260;d.shadow.bias=-.0006;d.shadow.normalBias=.04}sun=d;return d}
 function sunFollow(x,y,z){if(!sun)return;sun.target.position.set(x,y,z);sun.position.copy(sun.target.position).add(sun.userData.dir)}
 

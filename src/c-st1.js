@@ -5,8 +5,17 @@ const MENU={fxN:160,init(){scene.fog=new THREE.Fog(0xc0805a,50,190);
  ridges([{r:1000,h:110,f:.05,c:0x4a3038},{r:800,h:60,f:.09,c:0x2e2026}]);
  lights(0xffd9b0,0x2a2016,.6,0xffc890,1.7,new V3(-1,.45,-.5),18);
  TX.field.repeat.set(14,14);flat(220,220,new THREE.MeshStandardMaterial({map:TX.field,color:LIN(0x6a5a3a),roughness:1}),0,0,0);
- const tr=new THREE.InstancedMesh(tg('jungle'),VMF(),46),o=new THREE.Object3D();for(let i=0;i<46;i++){const a=rnd(0,PI*2),r=rnd(24,90);o.position.set(Math.cos(a)*r,0,Math.sin(a)*r);o.rotation.y=rnd(0,6);o.scale.setScalar(rnd(.8,1.5));o.updateMatrix();tr.setMatrixAt(i,o.matrix)}tr.castShadow=true;scene.add(tr);
- this.t=makeTank('390');scene.add(this.t);this.time=0;this.sm=0;pad(null);$('#hud').classList.remove('on')},
+ const tr=new THREE.InstancedMesh(tg('jungle'),AM({flatShading:true}),46),o=new THREE.Object3D();for(let i=0;i<46;i++){const a=rnd(0,PI*2),r=rnd(24,90);o.position.set(Math.cos(a)*r,0,Math.sin(a)*r);o.rotation.y=rnd(0,6);o.scale.setScalar(rnd(.8,1.5));o.updateMatrix();tr.setMatrixAt(i,o.matrix)}tr.castShadow=true;scene.add(tr);
+ // Tầng cây xa bao quanh bãi đất, không đổ bóng động.
+ const forest=new THREE.InstancedMesh(tg('jungle'),AM({flatShading:true}),120);
+ for(let i=0;i<forest.count;i++){
+  const a=i*2.4,r=58+hash(i,7)*53;
+  o.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
+  o.rotation.y=a;o.scale.setScalar(1+hash(i,8)*1.2);
+  o.updateMatrix();forest.setMatrixAt(i,o.matrix);
+ }
+ scene.add(forest);
+ meadow();this.t=makeTank('390');scene.add(this.t);this.time=0;this.sm=0;pad(null);$('#hud').classList.remove('on')},
  update(dt){this.time+=dt;cam.position.set(Math.sin(this.time*.13)*10.5,3.2,Math.cos(this.time*.13)*10.5);cam.lookAt(0,1.3,0);this.t.userData.tick(this.time);
   this.sm-=dt;if(this.sm<=0){this.sm=.3;fx.spawn(new V3(rnd(-40,40),0,rnd(-40,-15)),{v:new V3(rnd(-.5,.5),rnd(.8,1.6),0),life:7,s0:5,s1:14,c0:0x5a4a40,a:.3,smoke:true,fadeIn:1})}}};
 
@@ -29,9 +38,9 @@ const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:2300,d:0,v:22,l
  lights(0x4a6290,0x141a0c,.75,0xa8bce8,.95,new V3(-.35,.8,-1),42);
  TX.field.repeat.set(26,16);s.tm=VM({map:TX.field,roughness:1});
  s.ch=[0,1,2].map(i=>{const ge=new THREE.PlaneGeometry(260,T1L,60,36).rotateX(-PI/2);ge.setAttribute('color',new THREE.BufferAttribute(new Float32Array(ge.attributes.position.count*3),3));const m=new THREE.Mesh(ge,s.tm);m.receiveShadow=true;scene.add(m);const c={m,wc:i*T1L+T1L/2-60};s.build(c);return c});
- TX.dirt.repeat.set(1,300/28);TX.dirt.offset.y=0;s.road=flat(14,300,new THREE.MeshStandardMaterial({map:TX.dirt,roughness:1}),0,.03,-130);
- const sd=()=>Math.random()<.5?-1:1,F=VMF();
- s.deco=[new Deco(tg('jungle'),F,170,w=>{const x=sd()*rnd(10.5,75);return{x,y:h1(x,w)-.3,s:rnd(.8,1.6),r:rnd(0,6)}},330,30,{cast:true}),
+ TX.dirt.repeat.set(1,300/28);TX.dirt.offset.y=0;s.road=flat(14,300,new THREE.MeshStandardMaterial({map:TX.dirt,bumpMap:TX.dirt,bumpScale:.15,roughness:.84}),0,.03,-130);
+ const sd=()=>Math.random()<.5?-1:1,F=AM({flatShading:true});
+ s.deco=[roadsideGrass(7.65,h1),new Deco(tg('jungle'),F,170,w=>{const x=sd()*rnd(10.5,75);return{x,y:h1(x,w)-.3,s:rnd(.8,1.6),r:rnd(0,6)}},330,30,{cast:true}),
   new Deco(tg('bamboo'),F,46,w=>{const x=sd()*rnd(8.6,22);return{x,y:h1(x,w),s:rnd(.8,1.2),r:rnd(0,6)}},330,30,{cast:true}),
   new Deco(tg('dead'),F,34,w=>{const x=sd()*rnd(8.4,40);return{x,y:h1(x,w),s:rnd(.8,1.4),r:rnd(0,6)}},330,30,{cast:true}),
   new Deco(tg('bush'),F,130,w=>{const x=sd()*rnd(7.4,16);return{x,y:h1(x,w),s:rnd(.6,1.3),r:rnd(0,6)}},330,30),
@@ -47,6 +56,7 @@ const ST1={fxN:650,init(){const s=this;G.si=0;Object.assign(s,{L:2300,d:0,v:22,l
  s.jetM=makeJet();
  s.fl=[0,1].map(()=>{const l=new THREE.PointLight(0xffe2a8,0,110,1.3);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TX.soft,color:0xfff2c8,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(6,6,1);sp.visible=false;scene.add(l,sp);return{l,sp,on:false,t:0,p:new V3()}});
  setHud({name:'Chặng 1 · Đường Trường Sơn',sub:'Hậu phương lớn chi viện tiền tuyến lớn',date:'1969',stat:'40%',statL:'Hàng chi viện',prog:0});$('#hud').classList.add('on');pad('lr');
+ cam.position.set(s.x*.55,5.2,11.5);cam.lookAt(s.x*.4,1.2,-12);sunFollow(s.x,0,-12);
  intro('CHẶNG 1 · 1969 – 1972','Đường Trường Sơn',`<p>Từ năm 1969, Mỹ thực hiện chiến lược “Việt Nam hóa chiến tranh”, đánh phá ác liệt tuyến chi viện của miền Bắc cho miền Nam.</p><p>Đồng chí lái chiếc <b>ZIL‑157</b> chở hàng vào tiền tuyến trong đêm, trên con đường 4 làn có cọc tiêu dẫn đường. Né <b>hố bom</b>, <b>cây đổ</b>, <b>bom nổ chậm</b> (cờ đỏ đánh dấu) và <b>vòng đỏ</b> báo bom từ máy bay địch sắp rơi.</p><ul class="steps"><li><b>Khiên xanh:</b> chống bom 7 giây.</li><li><b>Tia sét vàng:</b> tăng tốc 4 giây.</li><li><b>Thùng hàng:</b> thêm 6% hàng chi viện.</li></ul><p class="note">Điều khiển: ◀ ▶ hoặc A / D (nút trên màn hình cảm ứng). Qua mỗi binh trạm, trả lời đúng để nhận thêm hàng.</p>`)},
  build(c){const p=c.m.geometry.attributes.position,col=c.m.geometry.attributes.color;for(let i=0;i<p.count;i++){const x=p.getX(i),w=c.wc-p.getZ(i),y=h1(x,w);p.setY(i,y);const a=Math.abs(x),n=fbm(x*.08,w*.08,3);
    let k=_c.set(a<8.3?0x5e4230:n>.55?0x3a5a2a:0x2c4820);if(a>=8.3&&a<10)k.lerp(_c2.set(0x4a3a26),.5);if(y>20)k.lerp(_c2.set(0x203a1c),.6);k.convertSRGBToLinear();col.setXYZ(i,k.r,k.g,k.b)}

@@ -33,13 +33,13 @@ const ST3={fxN:650,
  s.ch=[0,1,2].map(i=>{const ge=new THREE.PlaneGeometry(700,T3L,90,34).rotateX(-PI/2);ge.setAttribute('color',new THREE.BufferAttribute(new Float32Array(ge.attributes.position.count*3),3));const m=new THREE.Mesh(ge,s.tm);m.receiveShadow=true;scene.add(m);const c={m,wc:i*T3L+T3L/2-60};s.build(c);return c});
  s.sea=flat(1400,1400,mat(0x2c6a8c,{roughness:.12,metalness:.4}),0,-.6,-400);s.sea.visible=false;
  const rg=new THREE.PlaneGeometry(10,340,1,85).rotateX(-PI/2).translate(0,0,-150),sg=new THREE.PlaneGeometry(17,340,1,85).rotateX(-PI/2).translate(0,0,-150);
- TX.asph.repeat.set(1,17);s.road=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({map:TX.asph,roughness:.95}));s.road.position.y=.04;s.road.receiveShadow=true;scene.add(s.road);
+ TX.asph.repeat.set(1,17);s.road=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({map:TX.asph,bumpMap:TX.asph,bumpScale:.065,roughness:.84}));s.road.position.y=.04;s.road.receiveShadow=true;scene.add(s.road);
  s.shm=mat(SHC.rung,{roughness:1});s.shoulder=new THREE.Mesh(sg,s.shm);s.shoulder.position.y=.015;s.shoulder.receiveShadow=true;scene.add(s.shoulder);
  s.rx0=Float32Array.from(rg.attributes.position.array.filter((v,i)=>i%3===0));s.sx0=Float32Array.from(sg.attributes.position.array.filter((v,i)=>i%3===0));
  const sd=()=>Math.random()<.5?-1:1,F=AM({flatShading:true}),bi=(w,set)=>set.includes(s.bioAt(w)),face=(x,w)=>(x<0?PI/2:-PI/2)-Math.atan(dcx3(w));
  const D=(k,n,set,xf,o,op)=>new Deco(tg(k),F,n,w=>{const b=s.bioAt(w),on=set.includes(b),x=on?xf(b,w):0;return Object.assign({x,y:s.h3(cx3(w)+x,w),s:on?rnd(.8,1.3):0,r:rnd(0,6)},o&&on?o(x,w):{})},360,30,Object.assign({cast:true},op||{}));
  const PAST=[0xf2e2a8,0xd8e4ea,0xf0d0c8,0xf4f0e6,0xd8ecd0,0xe8d8b8];
- s.deco=[D('jungle',110,['rung'],()=>sd()*rnd(10,70)),D('bamboo',46,['rung','dongbang'],b=>sd()*(b==='rung'?rnd(8,30):rnd(55,72))),
+ s.deco=[roadsideGrass(6.55,(x,w)=>s.h3(cx3(w)+x,w),w=>s.bioAt(w)==='dothi'),D('jungle',110,['rung'],()=>sd()*rnd(10,70)),D('bamboo',46,['rung','dongbang'],b=>sd()*(b==='rung'?rnd(8,30):rnd(55,72))),
   D('rubber',140,['rung','caonguyen'],()=>sd()*(10+4*Math.floor(rnd(0,12)))),D('pine',60,['caonguyen'],()=>sd()*rnd(16,80)),D('coffee',200,['caonguyen'],()=>sd()*rnd(7.5,40)),
   D('palm',100,['dongbang','venbien'],b=>b==='dongbang'?sd()*rnd(52,75):(Math.random()<.5?-rnd(9,38):rnd(9,55))),
   D('house',44,['dongbang','venbien'],b=>b==='dongbang'?sd()*rnd(57,76):(Math.random()<.35?-rnd(14,30):rnd(14,50)),x=>({r:(x<0?PI/2:-PI/2)+rnd(-.25,.25),s:rnd(.9,1.1)})),
@@ -48,7 +48,7 @@ const ST3={fxN:650,
   D('shop2',80,['dothi'],()=>11.3,(x,w)=>({r:face(x,w),s:Math.random()<.1?0:1,sy:pick([.67,1,1]),c:LIN(pick(PAST))}),{grid:true,colored:true}),
   D('street',60,['dothi'],()=>sd()*rnd(7.8,8.8)),D('pole',40,['dongbang','venbien','dothi'],()=>sd()*6.9,null,{cast:false}),
   D('bush',140,['rung','caonguyen','dongbang','venbien'],b=>sd()*(b==='dongbang'?rnd(52,70):rnd(7.5,25))),D('rock',30,['caonguyen','venbien'],()=>sd()*rnd(8,40)),
-  D('grass',520,['rung','caonguyen','dongbang','venbien'],()=>sd()*rnd(8.3,15),null,{cast:false}),D('km',4,BIO,()=>6.6,(x,w)=>({r:-PI/2-Math.atan(dcx3(w)),s:1}),{grid:true}),
+  D('km',4,BIO,()=>6.6,(x,w)=>({r:-PI/2-Math.atan(dcx3(w)),s:1}),{grid:true}),
   D('person',90,['dongbang','venbien','dothi'],()=>sd()*rnd(6.4,7.8),(x,w)=>({r:face(x,w)+rnd(-.3,.3),s:rnd(.92,1.05),c:LIN(pick([0xffffff,0xd8e4f0,0x3a3a3a,0x8a6a4a,0xf0e0c0]))}),{colored:true,cast:false}),
   D('flagger',44,['dongbang','venbien','dothi'],()=>sd()*rnd(6.4,7.8),(x,w)=>({r:face(x,w)+rnd(-.3,.3),s:rnd(.92,1.05),c:LIN(pick([0xffffff,0xd8e4f0,0x3a3a3a,0xf0e0c0]))}),{colored:true,cast:false}),
   D('boat',24,['venbien'],()=>-rnd(40,46),null,{cast:false}),D('paddy',80,['dongbang'],()=>0,(x,w)=>({r:-Math.atan(dcx3(w)),s:1,y:0}),{grid:true,cast:false}),
@@ -65,6 +65,7 @@ const ST3={fxN:650,
  s.M={vm:VM({roughness:1}),vmf:VMF(),decal:new THREE.MeshStandardMaterial({map:TX.crater,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}),shell:new THREE.MeshBasicMaterial({color:0xffe9a0}),eshell:new THREE.MeshBasicMaterial({color:0xff7050}),red:new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,depthWrite:false})};
  s.etM=makeEnemyTank();
  setHud({name:'Chặng 3 · Tiến về Sài Gòn',sub:'Tiếp theo: '+s.st[0].name,date:'1-1975',stat:'Bình thường',statL:'Tốc độ',prog:0});pad('lrf');
+ cam.position.set(1.6,5.4,12.5);cam.lookAt(0,1.6,-18);sunFollow(0,0,-10);
  intro('CHẶNG 3 · 1 – 4/1975','Tiến về Sài Gòn',`<p>Hiệp định Paris đã buộc Mỹ rút quân, nhưng chính quyền Sài Gòn phá hoại hiệp định. Bộ Chính trị quyết tâm giải phóng hoàn toàn miền Nam.</p><p>Lái xe tăng <b>390</b> qua rừng Phước Long, cao nguyên đất đỏ Buôn Ma Thuột, đồng bằng và Kỳ Đài Huế, bờ biển Đà Nẵng tới cửa ngõ Sài Gòn. ◀ ▶ hoặc A / D để đổi làn, <b>Space</b> hoặc nút <b>BẮN</b> để phá vật cản. <b>Pháo thủ:</b> xe tăng địch hiện kèm <b>vòng ngắm co lại</b>, khi vòng chuyển xanh thì bấm Space hoặc chạm thẳng vào xe địch để bắn trúng (+100). Hố bom không phá được, phải tránh.</p><p>Tới mỗi thành phố, trả lời câu hỏi, đúng thì được <b>“thần tốc”</b>.</p>`)},
  key(c){if(c==='Space')this.fire();const l0=this.lane;if(c==='ArrowLeft'||c==='KeyA')this.lane=Math.max(0,this.lane-1);if(c==='ArrowRight'||c==='KeyD')this.lane=Math.min(2,this.lane+1);if(this.lane!==l0)sfx('clank',.45)},point(e){const s=this;const o=s.obs.find(o=>o.type==='etank'&&!o.fired&&!o.dead&&o.el&&o.scr&&Math.hypot(o.scr[0]-e.clientX,o.scr[1]-e.clientY)<95);if(o)return s.aimShot(o,o.aim.t>=AIM1);this.fire()},
  aimShot(o,perfect){const s=this;if(s.rl>0||s.done)return;s.rl=.45;s.recoil=.45;o.dead=true;const u=s.tk.userData,p=new V3();
